@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" style="--accent: #0EA5E9; --accent-dark: #0284C7; --accent-soft: #E0F2FE; --accent-border: #BAE6FD;" data-immersive-translate-page-theme="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>2027 會考全科 A++ 衝刺總入口</title>
+
+  <!-- iOS PWA 全螢幕主畫面設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="2027會考全科A++">
+  <meta name="theme-color" id="meta-theme-color" content="#E0F2FE">
+
+  <style>
+    :root {
+      --accent: #0EA5E9;
+      --accent-dark: #0284C7;
+      --accent-soft: #E0F2FE;
+      --accent-border: #BAE6FD;
+      --bg-page: #EAF6FF;
+      --bg-dot: #BAE6FD;
+      --bar-bg: rgba(255, 255, 255, 0.92);
+      --card-bg: #FFFFFF;
+      --card-border: #D4ECFA;
+      --card-shadow: rgba(14, 165, 233, 0.16);
+      --text-main: #2D3436;
+      --text-sub: #52606D;
+      --text-muted: #7B8794;
+      --pill-bg: #F1F5F9;
+      --pill-text: #475569;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html.dark {
+      --bg-page: #0B192C;
+      --bg-dot: #1E3A5F;
+      --bar-bg: rgba(15, 28, 46, 0.94);
+      --card-bg: #132742;
+      --card-border: #1E3A5F;
+      --card-shadow: rgba(0, 0, 0, 0.45);
+      --text-main: #F1F5F9;
+      --text-sub: #CBD5E1;
+      --text-muted: #94A3B8;
+      --pill-bg: #1E293B;
+      --pill-text: #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: ui-rounded, "SF Pro Rounded", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* 滿版彈性外殼：頂部精簡導覽列 + 下方滿版科目舞台 */
+    .hub-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* 頂部精簡導覽列（適配 iOS 瀏海 / 動態島） */
+    .hub-header {
+      flex-shrink: 0;
+      z-index: 30;
+      background: var(--bar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 2px solid var(--accent-border);
+      padding: max(6px, var(--sat)) 10px 7px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .hub-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 var(--accent-dark);
+      transition: background-color 0.25s ease;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 右側精簡工具按鈕 */
+    .hub-tools {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tool-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 27px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--accent-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .tool-chip:active { transform: scale(0.94); }
+
+    .tool-chip.countdown {
+      background: #FEF3C7;
+      border-color: #FCD34D;
+      color: #92400E;
+      cursor: default;
+    }
+    html.dark .tool-chip.countdown {
+      background: rgba(180, 83, 9, 0.28);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #FDE68A;
+    }
+
+    .tool-chip.primary {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #fff;
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .tool-chip.icon-only {
+      width: 27px;
+      padding: 0;
+      font-size: 13px;
+    }
+
+    /* 水平可捲動科目藥丸頁籤列 */
+    .subject-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 0 2px;
+    }
+    .subject-tabs::-webkit-scrollbar { display: none; }
+
+    .subj-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      position: relative;
+    }
+    .subj-pill:active { transform: translateY(1px) scale(0.97); }
+
+    .subj-pill.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent-dark);
+      box-shadow: 0 3px 0 var(--accent-dark);
+    }
+
+    .subj-pill.coming {
+      opacity: 0.78;
+    }
+    .subj-pill.coming.active {
+      opacity: 1;
+    }
+
+    .soon-dot {
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      color: inherit;
+    }
+    .subj-pill.active .soon-dot {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* 下方滿版科目舞台 */
+    .hub-stage {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .subject-pane {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+    .subject-pane.active {
+      display: block;
+    }
+
+    .subject-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--bg-page);
+    }
+
+    /* 預覽提示卡 / 預留席位卡容器 */
+    .fallback-scroll {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px 16px max(28px, var(--sab));
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .clay-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      border-radius: 26px;
+      border: 2px solid var(--card-border);
+      box-shadow: 0 6px 0 var(--card-border), 0 14px 28px var(--card-shadow);
+      padding: 22px 18px;
+      margin-top: 8px;
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hero-emoji {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 22px;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+    html.dark .hero-emoji {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1.5px solid var(--accent-border);
+      margin-bottom: 8px;
+    }
+    html.dark .card-badge {
+      background: rgba(255, 255, 255, 0.1);
+      color: #E2E8F0;
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 900;
+      text-align: center;
+      color: var(--text-main);
+    }
+
+    .card-sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+      color: var(--text-sub);
+    }
+
+    .info-box {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--pill-bg);
+      border: 1.5px dashed var(--accent-border);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+    }
+
+    .info-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--card-bg);
+      color: var(--accent-dark);
+    }
+    html.dark .info-box code {
+      color: #7DD3FC;
+    }
+
+    .btn-3d {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      margin-bottom: 9px;
+    }
+    .btn-3d:last-child { margin-bottom: 0; }
+    .btn-3d:active { transform: translateY(2px); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--accent-dark);
+    }
+    .btn-accent:active { box-shadow: 0 1px 0 var(--accent-dark); }
+
+    .btn-soft {
+      background: var(--pill-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--card-border);
+      box-shadow: 0 3px 0 var(--card-border);
+    }
+
+    /* 載入中提示 */
+    .loading-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 10px;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* 彈窗 Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--card-bg);
+      border-radius: 26px;
+      border: 2px solid var(--accent-border);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+      padding: 18px;
+      animation: popIn 0.22s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--pill-bg);
+      color: var(--text-sub);
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .file-tree {
+      background: var(--pill-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.85;
+      margin-bottom: 12px;
+    }
+
+    .step-card {
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: var(--pill-bg);
+      border-left: 4px solid var(--accent);
+      font-size: 12.5px;
+      line-height: 1.65;
+      margin-bottom: 10px;
+      color: var(--text-sub);
+    }
+    .step-card strong { color: var(--text-main); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: max(18px, var(--sab));
+      left: 50%;
+      z-index: 60;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      background: #1E293B;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+      transition: all 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+<style data-id="immersive-translate-input-injected-css"></style></head>
+<body>
+  <div class="hub-shell">
+    <!-- 頂部精簡導覽列與各科頁籤 -->
+    <header class="hub-header">
+      <div class="hub-top-row">
+        <div class="hub-brand">
+          <span id="brandDot" class="brand-dot">🐶</span>
+          <span class="brand-title">2027 會考全科 A++</span>
+        </div>
+        <div class="hub-tools">
+          <span id="countdownChip" class="tool-chip countdown">⏳ 142天</span>
+          <button class="tool-chip primary" onclick="downloadCleanIndex()">⬇️ 下載</button>
+          <button class="tool-chip" onclick="openDeployModal()">📲 部署</button>
+          <button id="themeBtn" class="tool-chip icon-only" aria-label="切換深淺模式" onclick="toggleTheme()">🌙</button>
+        </div>
+      </div>
+
+      <!-- 水平可捲動科目頁籤列 -->
+      <nav id="subjectTabs" class="subject-tabs" aria-label="科目切換">
+        <button id="tab-english" class="subj-pill active " onclick="selectSubject('english')">
+          <span>🐶</span>
+          <span>英文</span>
+          
+        </button>
+      
+        <button id="tab-chinese" class="subj-pill  " onclick="selectSubject('chinese')">
+          <span>📜</span>
+          <span>國文</span>
+          
+        </button>
+      
+        <button id="tab-math" class="subj-pill  coming" onclick="selectSubject('math')">
+          <span>📐</span>
+          <span>數學</span>
+          <span class="soon-dot">預留</span>
+        </button>
+      
+        <button id="tab-science" class="subj-pill  coming" onclick="selectSubject('science')">
+          <span>🧪</span>
+          <span>自然</span>
+          <span class="soon-dot">預留</span>
+        </button>
+      
+        <button id="tab-social" class="subj-pill  coming" onclick="selectSubject('social')">
+          <span>🌍</span>
+          <span>社會</span>
+          <span class="soon-dot">預留</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- 下方滿版科目舞台（Keep-Alive 切換不重載） -->
+    <main id="stage" class="hub-stage"></main>
+  </div>
+
+  <!-- 部署＆iPhone 裝機教學彈窗 -->
+  <div id="deployModal" class="modal-overlay" onclick="closeDeployBackdrop(event)">
+    <div class="modal-panel" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h2 class="modal-title">📲 GitHub 部署 ＆ iPhone 裝機教學</h2>
+        <button class="close-btn" onclick="closeDeployModal()">✕</button>
+      </div>
+
+      <div class="file-tree">
+        <div style="font-weight:900;margin-bottom:4px;color:var(--text-main);">📁 GitHub 專案根目錄結構（例如 <code>cap2027</code>）</div>
+        <div>📄 <code>index.html</code> ── 本全科總入口（最上方頁籤外殼）</div>
+        <div>🐶 <code>english.html</code> ── 原本的英文版 <code>index.html</code> 改名</div>
+        <div>📜 <code>chinese.html</code> ── 國文階段 3A <code>index.html</code> 改名</div>
+        <div style="opacity:0.78;">📐 <code>math.html</code> ／ 🧪 <code>science.html</code> ／ 🌍 <code>social.html</code>（未來陸續加入）</div>
+      </div>
+
+      <div class="step-card">
+        <strong>1️⃣ 步驟一：下載並上傳三個檔案</strong><br>
+        點右上角「⬇️ 下載」取得乾淨的 <code>index.html</code>，再把英文版改名 <code>english.html</code>、國文版改名 <code>chinese.html</code>，三個檔案一起拖曳上傳到同一個 GitHub 專案根目錄並 Commit。
+      </div>
+
+      <div class="step-card">
+        <strong>2️⃣ 步驟二：裝到 iPhone / iPad 桌面</strong><br>
+        用孩子的 iPhone <strong>Safari</strong> 打開 GitHub Pages 網址 → 點下方「<strong>分享 ⬆️</strong>」→ 選「<strong>加入主畫面</strong>」→ 點「新增」，桌面就會出現「2027會考全科A++」專屬 App！
+      </div>
+
+      <div class="step-card" style="border-left-color:#10B981;">
+        <strong>💾 原本的英文學習進度會不見嗎？</strong><br>
+        完全不會！只要在同一個 GitHub 帳號網域（<code>mengchienwu.github.io</code>）下，英文版的 <code>cap2027_*</code> 與國文版的 <code>cap2027_zh_*</code> 本機存檔彼此隔離且自動保留，換科切換時進度與計時器也不會重載！
+      </div>
+
+      <button class="btn-3d btn-accent" onclick="downloadCleanIndex()">⬇️ 立即下載乾淨版 index.html</button>
+    </div>
+  </div>
+
+  <!-- 輕量提示條 -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 科目集中設定陣列（未來新增科目只需修改 enabled 或直接上傳檔案）
+    // =========================================================================
+    const SUBJECTS = [
+      {
+        id: 'english',
+        name: '英文',
+        emoji: '🐶',
+        file: './english.html',
+        onlineFallback: 'https://mengchienwu.github.io/cap2027-english/',
+        enabled: true,
+        accent: '#0EA5E9',
+        accentDark: '#0284C7',
+        accentSoft: '#E0F2FE',
+        accentBorder: '#BAE6FD',
+        subtitle: '110–115 歷屆真題・171 高頻單字・閱讀克漏字與重組',
+        highlights: '支援點字美式發音、動詞三態停頓朗讀、每日 5 題快閃與錯題自動存檔。'
+      },
+      {
+        id: 'chinese',
+        name: '國文',
+        emoji: '📜',
+        file: './chinese.html',
+        onlineFallback: null,
+        enabled: true,
+        accent: '#0D9488',
+        accentDark: '#0F766E',
+        accentSoft: '#CCFBF1',
+        accentBorder: '#99F6E4',
+        subtitle: '110–115 歷屆真題・155 組字詞成語・文言點查與雙文對讀',
+        highlights: '支援文言關鍵字詞點查、文章段落高亮語音破題、10 字自動測驗小遊戲與 6 套微課。'
+      },
+      {
+        id: 'math',
+        name: '數學',
+        emoji: '📐',
+        file: './math.html',
+        onlineFallback: null,
+        enabled: false,
+        accent: '#6366F1',
+        accentDark: '#4338CA',
+        accentSoft: '#E0E7FF',
+        accentBorder: '#C7D2FE',
+        subtitle: '幾何圖形、代數計算與非選題特訓',
+        highlights: '規劃收錄 110–115 年會考幾何輔助線拆解、函數圖形互動與非選題步驟給分檢核。'
+      },
+      {
+        id: 'science',
+        name: '自然',
+        emoji: '🧪',
+        file: './science.html',
+        onlineFallback: null,
+        enabled: false,
+        accent: '#10B981',
+        accentDark: '#047857',
+        accentSoft: '#D1FAE5',
+        accentBorder: '#A7F3D0',
+        subtitle: '理化公式、生物圖表與地科實驗推論',
+        highlights: '規劃收錄必考理化公式卡、實驗變因控制題組與地科星象板塊圖解。'
+      },
+      {
+        id: 'social',
+        name: '社會',
+        emoji: '🌍',
+        file: './social.html',
+        onlineFallback: null,
+        accent: '#F59E0B',
+        accentDark: '#B45309',
+        accentSoft: '#FEF3C7',
+        accentBorder: '#FDE68A',
+        enabled: false,
+        subtitle: '歷史時間軸、地理氣候圖與公民時事',
+        highlights: '規劃收錄臺灣／中國／世界史時間軸對照、氣候圖判讀與公民法規情境題。'
+      }
+    ];
+
+    const LS_KEYS = {
+      LAST_SUBJECT: 'cap2027_hub_last_subject',
+      THEME: 'cap2027_hub_theme'
+    };
+
+    // 紀錄已掛載的科目分頁（Keep-Alive：切換時不重載 iframe）
+    const mountedPanes = {};
+    let currentSubjectId = null;
+    let toastTimer = null;
+
+    // =========================================================================
+    // 2. 工具函式：倒數計時、主題色切換、深淺模式、Toast
+    // =========================================================================
+    function updateCountdown() {
+      const examDate = new Date('2027-05-15T00:00:00+08:00');
+      const diffDays = Math.max(0, Math.ceil((examDate - new Date()) / 86400000));
+      const el = document.getElementById('countdownChip');
+      if (el) el.textContent = diffDays > 0 ? `⏳ ${diffDays}天` : '🎉 加油';
+    }
+
+    function applySubjectTheme(subj) {
+      const root = document.documentElement;
+      root.style.setProperty('--accent', subj.accent);
+      root.style.setProperty('--accent-dark', subj.accentDark);
+      root.style.setProperty('--accent-soft', subj.accentSoft);
+      root.style.setProperty('--accent-border', subj.accentBorder);
+
+      const dot = document.getElementById('brandDot');
+      if (dot) dot.textContent = subj.emoji;
+
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) {
+        meta.setAttribute('content', root.classList.contains('dark') ? '#0B192C' : subj.accentSoft);
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+      try { localStorage.setItem(LS_KEYS.THEME, isDark ? 'dark' : 'light'); } catch (e) {}
+      const activeSubj = SUBJECTS.find(s => s.id === currentSubjectId);
+      if (activeSubj) applySubjectTheme(activeSubj);
+      showToast(isDark ? '🌙 已切換深色護眼模式' : '☀️ 已切換淺色清爽模式');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // =========================================================================
+    // 3. 頁籤渲染與 Keep-Alive 無縫切換引擎
+    // =========================================================================
+    function renderSubjectTabs() {
+      const nav = document.getElementById('subjectTabs');
+      nav.innerHTML = SUBJECTS.map(s => `
+        <button
+          id="tab-${s.id}"
+          class="subj-pill ${s.id === currentSubjectId ? 'active' : ''} ${s.enabled ? '' : 'coming'}"
+          onclick="selectSubject('${s.id}')"
+        >
+          <span>${s.emoji}</span>
+          <span>${s.name}</span>
+          ${s.enabled ? '' : '<span class="soon-dot">預留</span>'}
+        </button>
+      `).join('');
+    }
+
+    function selectSubject(id) {
+      const subj = SUBJECTS.find(s => s.id === id);
+      if (!subj) return;
+
+      currentSubjectId = id;
+      try { localStorage.setItem(LS_KEYS.LAST_SUBJECT, id); } catch (e) {}
+
+      applySubjectTheme(subj);
+      renderSubjectTabs();
+
+      // 切換舞台顯示（Keep-Alive：隱藏其他頁，不移除 iframe）
+      Object.keys(mountedPanes).forEach(k => {
+        mountedPanes[k].classList.toggle('active', k === id);
+      });
+
+      // 首次開啟該科目時才動態建立分頁
+      if (!mountedPanes[id]) {
+        const pane = document.createElement('section');
+        pane.id = `pane-${id}`;
+        pane.className = 'subject-pane active';
+        document.getElementById('stage').appendChild(pane);
+        mountedPanes[id] = pane;
+
+        if (subj.enabled) {
+          mountEnabledSubject(subj, pane);
+        } else {
+          renderComingSoonCard(subj, pane);
+        }
+      }
+
+      // 將選中頁籤平滑捲入可視範圍
+      const tabBtn = document.getElementById(`tab-${id}`);
+      if (tabBtn && tabBtn.scrollIntoView) {
+        tabBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    // 智慧檢查同目錄檔案是否存在，避免在單頁預覽環境出現 404 破圖
+    async function checkLocalFileExists(url) {
+      const proto = window.location.protocol;
+      // 若使用者直接從本機硬碟雙擊開啟 (file://)，直接交給 iframe 載入
+      if (proto === 'file:') return true;
+      // 預覽沙盒環境 (about: / blob: / data:) 直接進入預覽卡，避免等待逾時
+      if (proto !== 'http:' && proto !== 'https:') return false;
+
+      try {
+        let res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+        if (res.status === 405 || res.status === 501) {
+          res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        }
+        return res.ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function mountIframe(pane, src, title) {
+      pane.innerHTML = `<iframe class="subject-frame" src="${src}" title="${title}" allow="autoplay; clipboard-write"></iframe>`;
+    }
+
+    async function mountEnabledSubject(subj, pane) {
+      pane.innerHTML = `<div class="loading-box"><div style="font-size:30px;">${subj.emoji}</div><div>正在載入${subj.name}衝刺 App...</div></div>`;
+      const exists = await checkLocalFileExists(subj.file);
+      if (exists) {
+        mountIframe(pane, subj.file, `2027 會考${subj.name} A++`);
+      } else {
+        renderPreviewFallbackCard(subj, pane);
+      }
+    }
+
+    function renderPreviewFallbackCard(subj, pane) {
+      const cleanName = subj.file.replace('./', '');
+      const onlineBtn = subj.onlineFallback
+        ? `<button class="btn-3d btn-accent" onclick="loadOnlineFallback('${subj.id}')">🌐 預覽線上${subj.name}版（實測跨科切換）</button>`
+        : '';
+
+      pane.innerHTML = `
+        <div class="fallback-scroll">
+          <div class="clay-card">
+            <div class="hero-emoji">${subj.emoji}</div>
+            <div style="text-align:center;"><span class="card-badge">📦 預覽模式・掛載點已就緒</span></div>
+            <h2 class="card-title">2027 會考${subj.name} A++ 衝刺</h2>
+            <p class="card-sub">${subj.subtitle}</p>
+            <div class="info-box">
+              <strong>✅ 已成功接好 <code>${subj.file}</code> 掛載點！</strong><br />
+              目前是在單頁預覽器中試玩，同資料夾尚未放置 <code>${cleanName}</code>。只要將 <code>index.html</code>、<code>english.html</code>、<code>chinese.html</code> 一起上傳至 GitHub 專案，這裡就會自動滿版顯示完整${subj.name} App！<br /><br />
+              ✨ ${subj.highlights}
+            </div>
+            ${onlineBtn}
+            <button class="btn-3d ${subj.onlineFallback ? 'btn-soft' : 'btn-accent'}" onclick="retryLocalMount('${subj.id}')">🔄 重新偵測本地 ${cleanName}</button>
+            <button class="btn-3d btn-soft" onclick="openDeployModal()">📲 查看 GitHub 部署步驟</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComingSoonCard(subj, pane) {
+      const cleanName = subj.file.replace('./', '');
+      pane.innerHTML = `
+        <div class="fallback-scroll">
+          <div class="clay-card">
+            <div class="hero-emoji">${subj.emoji}</div>
+            <div style="text-align:center;"><span class="card-badge">🚧 衝刺科別預留席位</span></div>
+            <h2 class="card-title">2027 會考${subj.name} A++ 特訓</h2>
+            <p class="card-sub">${subj.subtitle}</p>
+            <div class="info-box">
+              <strong>📌 規劃亮點：</strong>${subj.highlights}<br /><br />
+              <strong>📂 建議檔案名稱：</strong><code>${cleanName}</code><br />
+              未來完成${subj.name}版單頁 App 後，直接把檔案命名為 <code>${cleanName}</code> 放進同一個 GitHub 專案，免改這份總入口也能直接點下方按鈕載入！
+            </div>
+            <button class="btn-3d btn-accent" onclick="tryLoadReservedSubject('${subj.id}')">🔌 我已上傳 ${cleanName}，立即嘗試載入</button>
+            <button class="btn-3d btn-soft" onclick="openDeployModal()">📲 查看全科檔案結構</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function loadOnlineFallback(id) {
+      const subj = SUBJECTS.find(s => s.id === id);
+      const pane = mountedPanes[id];
+      if (!subj || !pane || !subj.onlineFallback) return;
+      mountIframe(pane, subj.onlineFallback, `2027 會考${subj.name}線上版`);
+      showToast(`🌐 已載入線上${subj.name}版！切去其他科再切回來也不會重載喔`);
+    }
+
+    async function retryLocalMount(id) {
+      const subj = SUBJECTS.find(s => s.id === id);
+      const pane = mountedPanes[id];
+      if (!subj || !pane) return;
+      showToast(`🔍 正在偵測 ${subj.file}...`);
+      const exists = await checkLocalFileExists(subj.file);
+      if (exists) {
+        mountIframe(pane, subj.file, `2027 會考${subj.name} A++`);
+        showToast(`🎉 已成功載入 ${subj.file}！`);
+      } else {
+        showToast(`尚未在同目錄找到 ${subj.file}，上傳 GitHub 後就會自動顯示！`);
+      }
+    }
+
+    async function tryLoadReservedSubject(id) {
+      const subj = SUBJECTS.find(s => s.id === id);
+      const pane = mountedPanes[id];
+      if (!subj || !pane) return;
+      showToast(`🔌 正在偵測 ${subj.file}...`);
+      const exists = await checkLocalFileExists(subj.file);
+      if (exists) {
+        subj.enabled = true;
+        renderSubjectTabs();
+        mountIframe(pane, subj.file, `2027 會考${subj.name} A++`);
+        showToast(`🎉 偵測成功！已無縫掛載 ${subj.name} App！`);
+      } else {
+        showToast(`尚未偵測到 ${subj.file}，上傳到 GitHub 同資料夾後即可立即啟用！`);
+      }
+    }
+
+    // =========================================================================
+    // 4. 部署彈窗 ＆ 一鍵下載乾淨版 index.html
+    // =========================================================================
+    function openDeployModal() {
+      document.getElementById('deployModal').classList.add('open');
+    }
+
+    function closeDeployModal() {
+      document.getElementById('deployModal').classList.remove('open');
+    }
+
+    function closeDeployBackdrop(e) {
+      if (e.target.id === 'deployModal') closeDeployModal();
+    }
+
+    function downloadCleanIndex() {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        clone.classList.remove('dark');
+
+        // 清除預覽環境可能注入的任何腳本
+        clone.querySelectorAll('[data-bard-client-injected="true"], script[src]').forEach(el => el.remove());
+
+        // 清空動態產生的 iframe 與狀態，確保檔案純淨
+        const stageEl = clone.querySelector('#stage');
+        if (stageEl) stageEl.innerHTML = '';
+
+        const modalEl = clone.querySelector('#deployModal');
+        if (modalEl) modalEl.classList.remove('open');
+
+        const toastEl = clone.querySelector('#toast');
+        if (toastEl) toastEl.classList.remove('show');
+
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+
+        showToast('✅ 已下載乾淨版 index.html！可直接上傳 GitHub');
+      } catch (err) {
+        showToast('⚠️ 下載受瀏覽器限制，請再試一次');
+      }
+    }
+
+    // =========================================================================
+    // 5. 啟動初始化
+    // =========================================================================
+    // 5. 啟動初始化（雙重保險，確保任何預覽環境都能立即渲染）
+    // =========================================================================
+    let hubInitialized = false;
+    function initHub() {
+      if (hubInitialized) return;
+      hubInitialized = true;
+
+      try {
+        if (localStorage.getItem(LS_KEYS.THEME) === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.getElementById('themeBtn').textContent = '☀️';
+        }
+      } catch (e) {}
+
+      updateCountdown();
+
+      let initialId = 'english';
+      try {
+        const saved = localStorage.getItem(LS_KEYS.LAST_SUBJECT);
+        if (saved && SUBJECTS.some(s => s.id === saved)) initialId = saved;
+      } catch (e) {}
+
+      selectSubject(initialId);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initHub);
+    } else {
+      initHub();
+    }
+    window.onload = initHub;
+  </script>
+
+</body></html>
