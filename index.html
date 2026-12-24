@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="2027會考小柴" />
+  <meta name="theme-color" content="#e0f2fe" />
+  <title>2027 會考五科 A++ 小柴總部</title>
+  <style>
+    :root {
+      --bg-top: #e0f2fe;
+      --bg-mid: #e6f7f5;
+      --bg-bot: #f0fdf4;
+      --text-main: #262b33;
+      --text-sub: #4b5563;
+      --text-muted: #6b7280;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: ui-rounded, "SF Pro Rounded", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.85) 2px, transparent 2px),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      background-size: 24px 24px, 100% 100%;
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    .shell {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: max(14px, var(--sat)) 14px calc(32px + var(--sab));
+    }
+
+    /* Clay 3D Card */
+    .clay-card {
+      background: #ffffff;
+      border-radius: 24px;
+      border: 2px solid #bae6fd;
+      box-shadow: 0 6px 0 #bae6fd, 0 12px 24px rgba(14, 165, 233, 0.10);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn:active { transform: translateY(2px) scale(0.98); }
+    .btn-sm { font-size: 12px; padding: 7px 11px; border-radius: 12px; }
+    .btn-md { font-size: 13.5px; padding: 10px 14px; }
+    .btn-full { width: 100%; font-size: 14px; padding: 11px 16px; }
+
+    .btn-sky { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #0369a1; }
+    .btn-mint { background: linear-gradient(180deg, #2dd4bf, #0d9488); color: #fff; box-shadow: 0 3px 0 #0f766e; }
+    .btn-soft { background: #f0f9ff; color: #0369a1; border: 1.5px solid #bae6fd; box-shadow: 0 2px 0 #bae6fd; }
+    .btn-amber { background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #fff; box-shadow: 0 3px 0 #b45309; }
+
+    /* Hero Header */
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .mascot {
+      width: 56px;
+      height: 56px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%);
+      border: 3px solid #fff;
+      box-shadow: 0 4px 0 #0284c7, 0 8px 18px rgba(14, 165, 233, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      animation: floatShiba 3s ease-in-out infinite;
+    }
+    @keyframes floatShiba {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: var(--text-main);
+    }
+    .hero-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Countdown & Cheer Strip */
+    .countdown-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #fcd34d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cd-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cd-days {
+      font-size: 24px;
+      font-weight: 900;
+      color: #b45309;
+      line-height: 1;
+    }
+    .cheer-box {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: #f0fdfa;
+      border: 1.5px dashed #5eead4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f766e;
+    }
+
+    /* Section Title */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 4px 10px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f766e;
+    }
+    .sec-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #99f6e4;
+      color: #0f766e;
+    }
+
+    /* 5-Subject Responsive Grid */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 13px;
+    }
+    @media (min-width: 560px) {
+      .subject-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .sub-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text-main);
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 16px;
+      border: 2.5px solid #cbd5e1;
+      box-shadow: 0 6px 0 #cbd5e1, 0 10px 20px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .sub-card:hover { transform: translateY(-2px); }
+    .sub-card:active { transform: translateY(3px); }
+
+    /* Subject Themes */
+    .theme-en { border-color: #7dd3fc; box-shadow: 0 6px 0 #7dd3fc, 0 12px 22px rgba(14, 165, 233, 0.14); background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%); }
+    .theme-zh { border-color: #5eead4; box-shadow: 0 6px 0 #5eead4, 0 12px 22px rgba(20, 184, 166, 0.14); background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%); }
+    .theme-ma { border-color: #fcd34d; box-shadow: 0 6px 0 #fde68a, 0 10px 18px rgba(245, 158, 11, 0.08); background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%); }
+    .theme-sc { border-color: #c4b5fd; box-shadow: 0 6px 0 #ddd6fe, 0 10px 18px rgba(139, 92, 246, 0.08); background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%); }
+    .theme-so { border-color: #fda4af; box-shadow: 0 6px 0 #fecdd3, 0 10px 18px rgba(244, 63, 94, 0.08); background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%); }
+
+    .sub-card.coming {
+      opacity: 0.88;
+    }
+
+    .sub-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sub-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+    }
+    .ico-en { background: linear-gradient(135deg, #bae6fd, #38bdf8); }
+    .ico-zh { background: linear-gradient(135deg, #99f6e4, #14b8a6); }
+    .ico-ma { background: linear-gradient(135deg, #fde68a, #f59e0b); }
+    .ico-sc { background: linear-gradient(135deg, #ddd6fe, #8b5cf6); }
+    .ico-so { background: linear-gradient(135deg, #fecdd3, #f43f5e); }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .st-live { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .st-soon { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    .sub-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .sub-desc {
+      margin: 4px 0 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+    .sub-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1.5px dashed rgba(148, 163, 184, 0.35);
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .meta-stat {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .go-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    /* Footer Tip */
+    .footer-card {
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #cbd5e1;
+      font-size: 12px;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.65;
+    }
+
+    /* Modal & Toast */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 460px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 24px;
+      border: 2px solid #bae6fd;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      padding: 18px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .close-x {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      z-index: 60;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      background: #1e293b;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+      transition: all 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- HERO HEADER -->
+    <header class="clay-card">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="mascot" aria-label="會考小柴總部">🐕</div>
+          <div>
+            <h1 class="hero-title">2027 會考五科 A++ 小柴總部</h1>
+            <div class="hero-sub">單一入口・五科分流・離線記憶衝刺系統</div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-soft btn-sm" onclick="openInstallModal()">📲 裝進 iPhone</button>
+          <button class="btn btn-sky btn-sm" onclick="downloadPortalHtml()">⬇️ 下載 index.html</button>
+        </div>
+      </div>
+
+      <!-- COUNTDOWN -->
+      <div class="countdown-banner">
+        <div class="cd-left">
+          <span style="font-size:24px;">⏳</span>
+          <div>
+            <div style="font-size:11.5px;font-weight:800;color:#92400e;">距離 2027 國中教育會考（5/15）</div>
+            <div style="font-size:12px;font-weight:700;color:#78350f;">每天進步一點點，五科 A++ 穩穩到手！</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <span id="cdDays" class="cd-days">--</span>
+          <span style="font-size:13px;font-weight:900;color:#92400e;">天</span>
+        </div>
+      </div>
+
+      <!-- DAILY CHEER -->
+      <div class="cheer-box">
+        <span id="cheerText">🐾 小柴打氣：今天也先刷 5 題暖暖身吧！</span>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button class="btn btn-soft btn-sm" style="padding:4px 8px;" onclick="nextCheer()">🎲</button>
+          <button class="btn btn-mint btn-sm" style="padding:4px 8px;" onclick="speakCheer()">🔊</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SUBJECTS SECTION -->
+    <div class="sec-head">
+      <h2 class="sec-title">🎯 選擇今日衝刺科目</h2>
+      <span class="sec-badge">已上線 2 / 5 科</span>
+    </div>
+
+    <section id="subjectGrid" class="subject-grid"></section>
+
+    <!-- FOOTER -->
+    <footer class="footer-card">
+      <strong>💡 單一入口小撇步：</strong>在 iPhone Safari 開啟此總部網址並「加入主畫面」，日後只要點同一個桌面圖示，就能直接進入國文、英文與未來陸續上線的數學、自然、社會衝刺 App！<br/>
+      <span style="font-size:11px;color:#6b7280;">各科學習紀錄與錯題本皆獨立儲存於手機本機，互不干擾。</span>
+    </footer>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalOverlay" class="modal-overlay" onclick="closeModalBackdrop(event)">
+    <div id="modalPanel" class="modal-panel" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 五科入口設定清單
+    //    未來做好 math.html / science.html / social.html 上傳後，
+    //    只要把對應科目的 ready 改成 true，卡片就會立刻變成「已上線」狀態！
+    // =========================================================================
+    const SUBJECTS = [
+      {
+        id: 'english',
+        name: '會考英文小柴衝刺',
+        icon: '📘',
+        file: './english.html',
+        ready: true,
+        theme: 'theme-en',
+        icoClass: 'ico-en',
+        btnColor: '#0284c7',
+        desc: '110–115 歷屆真題・171 高頻單字與動詞三態・文章閱讀・克漏字・積木句子重組'
+      },
+      {
+        id: 'chinese',
+        name: '會考國文小柴衝刺',
+        icon: '📜',
+        file: './chinese.html',
+        ready: true,
+        theme: 'theme-zh',
+        icoClass: 'ico-zh',
+        btnColor: '#0d9488',
+        desc: '110–115 全真單題・155 字詞成語庫・文言點字查義・雙文圖表・15 題限時模擬考'
+      },
+      {
+        id: 'math',
+        name: '會考數學小柴衝刺',
+        icon: '📐',
+        file: './math.html',
+        ready: false,
+        theme: 'theme-ma',
+        icoClass: 'ico-ma',
+        btnColor: '#d97706',
+        desc: '110–115 選擇與非選題・幾何圖形拆解・公式速記卡・計算陷阱雷達（籌備中）'
+      },
+      {
+        id: 'science',
+        name: '會考自然小柴衝刺',
+        icon: '🔬',
+        file: './science.html',
+        ready: false,
+        theme: 'theme-sc',
+        icoClass: 'ico-sc',
+        btnColor: '#7c3aed',
+        desc: '生物・理化・地球科學歷屆題組・實驗步驟與圖表判讀・素養跨科題（籌備中）'
+      },
+      {
+        id: 'social',
+        name: '會考社會小柴衝刺',
+        icon: '🌍',
+        file: './social.html',
+        ready: false,
+        theme: 'theme-so',
+        icoClass: 'ico-so',
+        btnColor: '#e11d48',
+        desc: '歷史時間軸・地理氣候地圖判讀・公民法條與經濟圖表・生活時事題組（籌備中）'
+      }
+    ];
+
+    const CHEERS = [
+      '🐾 小柴打氣：今天也先刷 5 題暖暖身，手感馬上就來！',
+      '🌟 小柴打氣：錯題不是失敗，是考前免費送你的提分藏寶圖！',
+      '🔥 小柴打氣：每天背 10 組字詞，15 天就能把高頻考點全部收服！',
+      '🏆 小柴打氣：國文看線索、英文抓時態，穩扎穩打衝向 5A++！',
+      '💪 小柴打氣：讀累了就休息 5 分鐘喝口水，小柴在總部等你回來！'
+    ];
+    let cheerIdx = 0;
+
+    // =========================================================================
+    // 2. 讀取同網域各科本機進度 (localStorage)
+    // =========================================================================
+    function safeReadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function getLiveStatText(subjectId) {
+      if (subjectId === 'chinese') {
+        const learnedA = safeReadJSON('cap2027_ch_learned_vocab', []);
+        const learnedB = safeReadJSON('cap2027_zh_learned_vocab', []);
+        const learned = Math.max(Array.isArray(learnedA) ? learnedA.length : 0, Array.isArray(learnedB) ? learnedB.length : 0);
+        const streakA = safeReadJSON('cap2027_ch_streak', { count: 0 });
+        const streakB = safeReadJSON('cap2027_zh_streak', { count: 0 });
+        const streak = Math.max(streakA.count || 0, streakB.count || 0);
+        if (learned > 0 || streak > 0) return `已學 ${learned}/155 字詞 ｜ 🔥 連勝 ${streak} 天`;
+        return '155 字詞・15 題模擬考就緒';
+      }
+      if (subjectId === 'english') {
+        // 偵測常見英文版 localStorage 紀錄
+        let learnedCnt = 0;
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i) || '';
+            if (!k.includes('_ch_') && !k.includes('_zh_') && k.toLowerCase().includes('learn')) {
+              const v = safeReadJSON(k, []);
+              if (Array.isArray(v) && v.length > learnedCnt) learnedCnt = v.length;
+            }
+          }
+        } catch (e) {}
+        if (learnedCnt > 0) return `已掌握 ${learnedCnt} 個高頻單字`;
+        return '171 高頻單字・閱讀克漏就緒';
+      }
+      return '即將加入小柴衝刺行列';
+    }
+
+    // =========================================================================
+    // 3. 畫面渲染
+    // =========================================================================
+    function renderSubjects() {
+      const grid = document.getElementById('subjectGrid');
+      grid.innerHTML = SUBJECTS.map((s, idx) => {
+        const statText = getLiveStatText(s.id);
+        if (s.ready) {
+          return `
+            <a class="sub-card ${s.theme}" href="${s.file}">
+              <div>
+                <div class="sub-top">
+                  <div class="sub-ico ${s.icoClass}">${s.icon}</div>
+                  <span class="status-pill st-live">✅ 已上線</span>
+                </div>
+                <h3 class="sub-name">${s.name}</h3>
+                <p class="sub-desc">${s.desc}</p>
+              </div>
+              <div class="sub-meta">
+                <span class="meta-stat">${statText}</span>
+                <span class="go-chip" style="background:${s.btnColor};">進入衝刺 →</span>
+              </div>
+            </a>
+          `;
+        }
+        return `
+          <div class="sub-card ${s.theme} coming" role="button" tabindex="0" onclick="openComingModal(${idx})">
+            <div>
+              <div class="sub-top">
+                <div class="sub-ico ${s.icoClass}">${s.icon}</div>
+                <span class="status-pill st-soon">🚧 籌備中</span>
+              </div>
+              <h3 class="sub-name">${s.name}</h3>
+              <p class="sub-desc">${s.desc}</p>
+            </div>
+            <div class="sub-meta">
+              <span class="meta-stat">${statText}</span>
+              <span class="go-chip" style="background:#94a3b8;">敬請期待</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCountdown() {
+      const target = new Date('2027-05-15T00:00:00+08:00');
+      const days = Math.max(0, Math.ceil((target - new Date()) / 86400000));
+      const el = document.getElementById('cdDays');
+      if (el) el.textContent = days;
+    }
+
+    function nextCheer() {
+      cheerIdx = (cheerIdx + 1) % CHEERS.length;
+      document.getElementById('cheerText').textContent = CHEERS[cheerIdx];
+    }
+
+    function speakCheer() {
+      try {
+        if (!('speechSynthesis' in window)) return showToast('此瀏覽器不支援語音朗讀');
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(CHEERS[cheerIdx].replace(/[^\u4e00-\u9fff0-9A-Za-z，。！、：]/g, ''));
+        u.lang = 'zh-TW';
+        u.rate = 1.0;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. 彈窗與下載乾淨的 index.html
+    // =========================================================================
+    function openModal(html) {
+      document.getElementById('modalPanel').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+
+    function closeModalBackdrop(e) {
+      if (e.target.id === 'modalOverlay') closeModal();
+    }
+
+    function openComingModal(idx) {
+      const s = SUBJECTS[idx];
+      if (!s) return;
+      openModal(`
+        <div class="modal-head">
+          <h3 style="margin:0;font-size:17px;font-weight:900;">${s.icon} ${s.name}</h3>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="padding:14px;border-radius:16px;background:#f8fafc;border:1.5px solid #e2e8f0;font-size:13.5px;line-height:1.7;margin-bottom:12px;">
+          書童小柴正在整理 <strong>${s.name}</strong> 的 110–115 年會考歷屆題庫中！<br/>
+          未來只要將檔案命名為 <code>${s.file.replace('./', '')}</code> 並上傳到同一個 GitHub 專案，就能從這裡直接進入喔！
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-soft btn-md" style="flex:1" onclick="closeModal()">先去練國文／英文</button>
+          <a class="btn btn-amber btn-md" style="flex:1" href="${s.file}">🔗 若已上傳點此測試</a>
+        </div>
+      `);
+    }
+
+    function openInstallModal() {
+      openModal(`
+        <div class="modal-head">
+          <h3 style="margin:0;font-size:17px;font-weight:900;">📲 把五科總部裝進 iPhone 桌面</h3>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.65;">
+          <div style="padding:12px;border-radius:15px;background:#f0f9ff;border:1.5px solid #bae6fd;">
+            <strong style="color:#0369a1;">步驟 1：覆蓋上傳 index.html 到 GitHub</strong><br/>
+            點下方「⬇️ 下載 index.html」取得入口頁檔案，拖曳上傳至你的 GitHub 專案根目錄覆蓋原本的 <code>index.html</code>（原本的 <code>english.html</code> 與 <code>chinese.html</code> 保持不動）。
+          </div>
+          <div style="padding:12px;border-radius:15px;background:#f0fdfa;border:1.5px solid #99f6e4;">
+            <strong style="color:#0f766e;">步驟 2：iPhone Safari 加入主畫面</strong><br/>
+            用孩子的 iPhone Safari 開啟專案主網址 → 點畫面下方「分享 ⬆️」→「加入主畫面」→「新增」。
+          </div>
+          <div style="padding:12px;border-radius:15px;background:#fffbeb;border:1.5px solid #fcd34d;">
+            <strong style="color:#92400e;">✨ 未來擴充超輕鬆</strong><br/>
+            之後完成數學（<code>math.html</code>）、自然（<code>science.html</code>）、社會（<code>social.html</code>）後，只要上傳到同一個專案並更新總部狀態，孩子的 iPhone 不用重裝就會自動解鎖新科目！
+          </div>
+          <button class="btn btn-sky btn-full" onclick="downloadPortalHtml()">⬇️ 立即下載乾淨的 index.html</button>
+        </div>
+      `);
+    }
+
+    function downloadPortalHtml() {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[data-bard-client-injected="true"], script[src]').forEach(el => el.remove());
+        const mo = clone.querySelector('#modalOverlay');
+        if (mo) mo.classList.remove('open');
+        const ts = clone.querySelector('#toast');
+        if (ts) ts.classList.remove('show');
+        const grid = clone.querySelector('#subjectGrid');
+        if (grid) grid.innerHTML = '';
+
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        showToast('✅ 已下載乾淨的 index.html！拖曳覆蓋 GitHub 即可');
+      } catch (e) {
+        showToast('⚠️ 下載失敗，請再試一次');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // =========================================================================
+    // 5. INIT
+    // =========================================================================
+    window.onload = function () {
+      updateCountdown();
+      renderSubjects();
+    };
+  </script>
+</body>
+</html>
