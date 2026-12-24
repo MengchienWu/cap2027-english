@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="會考數學小柴">
+  <meta name="theme-color" content="#fffbeb">
+  <title>2027 會考數學 A++ 解題小柴衝刺</title>
+  <style>
+    :root {
+      --bg-page: #fffbeb;
+      --bg-dot: #fde68a;
+      --card-bg: #ffffff;
+      --card-border: #fde68a;
+      --card-shadow: rgba(217, 119, 6, 0.13);
+      --amb-50: #fffbeb;
+      --amb-100: #fef3c7;
+      --amb-200: #fde68a;
+      --amb-500: #f59e0b;
+      --amb-600: #d97706;
+      --amb-700: #b45309;
+      --sky-500: #0ea5e9;
+      --sky-600: #0284c7;
+      --purple-500: #6366f1;
+      --purple-700: #4338ca;
+      --emerald-500: #10b981;
+      --emerald-700: #047857;
+      --text-main: #262b33;
+      --text-sub: #4b5563;
+      --text-muted: #6b7280;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      font-family: ui-rounded, "SF Pro Rounded", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.58;
+    }
+
+    /* Sticky Top Bar */
+    .top-bar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 251, 235, 0.92);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 2px solid var(--amb-200);
+      padding: max(8px, var(--sat)) 12px 10px;
+    }
+    .top-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-box { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .mascot {
+      width: 40px; height: 40px; border-radius: 15px; flex-shrink: 0;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      border: 2px solid #fff; box-shadow: 0 3px 0 #b45309, 0 6px 12px rgba(217, 119, 6, 0.24);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      animation: floatPet 2.8s ease-in-out infinite;
+    }
+    @keyframes floatPet { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .brand-title { font-size: 14.5px; font-weight: 900; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta-row { display: flex; align-items: center; gap: 5px; margin-top: 2px; flex-wrap: wrap; }
+    .chip-mini {
+      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: #fff; border: 1.5px solid var(--amb-200); color: var(--amb-700);
+    }
+    .chip-streak { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    /* Main Container */
+    .main-wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px calc(92px + var(--sab)); }
+
+    /* Clay 3D Card */
+    .clay-card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      border: 2px solid var(--card-border);
+      box-shadow: 0 5px 0 var(--card-border), 0 10px 20px var(--card-shadow);
+      padding: 15px;
+      margin-bottom: 13px;
+    }
+
+    /* 3D Buttons */
+    .btn {
+      border: none; border-radius: 14px; font-family: inherit; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      text-decoration: none; user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { font-size: 11.5px; padding: 6px 10px; border-radius: 11px; }
+    .btn-md { font-size: 13px; padding: 10px 13px; }
+    .btn-full { width: 100%; font-size: 13.5px; padding: 11px 14px; }
+
+    .btn-amb { background: var(--amb-600); color: #fff; box-shadow: 0 3px 0 var(--amb-700); }
+    .btn-sky { background: var(--sky-500); color: #fff; box-shadow: 0 3px 0 var(--sky-600); }
+    .btn-purple { background: var(--purple-500); color: #fff; box-shadow: 0 3px 0 var(--purple-700); }
+    .btn-emerald { background: var(--emerald-500); color: #fff; box-shadow: 0 3px 0 var(--emerald-700); }
+    .btn-soft { background: var(--amb-50); color: var(--amb-700); border: 1.5px solid var(--amb-200); box-shadow: 0 2px 0 var(--amb-200); }
+
+    /* Pills & Badges */
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      border: 1.5px solid var(--amb-200); background: #fff; color: var(--text-sub); cursor: pointer;
+    }
+    .pill.active { background: var(--amb-600); border-color: var(--amb-700); color: #fff; box-shadow: 0 2px 0 var(--amb-700); }
+    .pill.pill-alert { border-color: #f87171; background: #fef2f2; color: #b91c1c; }
+    .pill.pill-alert.active { background: #dc2626; border-color: #991b1b; color: #fff; box-shadow: 0 2px 0 #991b1b; }
+
+    .badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .badge-amb { background: var(--amb-100); color: var(--amb-700); }
+    .badge-num { background: #e0f2fe; color: #0369a1; }
+    .badge-alg { background: #ede9fe; color: #6d28d9; }
+    .badge-geo { background: #dcfce7; color: #166534; }
+    .badge-sta { background: #ffe4e6; color: #be123c; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+
+    /* Flex Utilities */
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .flex-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+
+    /* Options */
+    .opt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 15px;
+      border: 2px solid #e2e8f0; background: #f8fafc; color: var(--text-main);
+      font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1.5;
+      cursor: pointer; transition: all 0.14s;
+    }
+    .opt-btn:hover { border-color: var(--amb-500); background: var(--amb-50); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+    /* Reading & SVG Container */
+    .para-box {
+      padding: 10px 12px; border-radius: 14px; margin-bottom: 8px;
+      background: #f8fafc; border: 1.5px solid #e2e8f0;
+      font-size: 14.5px; line-height: 1.8; color: var(--text-main); transition: all 0.25s;
+    }
+    .para-box.hl {
+      background: #fef9c3; border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+    .para-tag { font-size: 11px; font-weight: 900; color: var(--amb-700); margin-right: 6px; }
+    .svg-box {
+      margin: 10px 0; padding: 10px; border-radius: 16px;
+      background: #fffbeb; border: 1.5px solid #fde68a;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .svg-box svg { max-width: 100%; height: auto; }
+    .tip-box {
+      margin-top: 10px; padding: 11px 13px; border-radius: 15px;
+      background: #fffbeb; border: 1.5px solid #fcd34d;
+      font-size: 13px; line-height: 1.65; color: #78350f;
+    }
+
+    /* Wrong Zone Banner & Similar Example Box */
+    .wrong-banner {
+      background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 100%);
+      border: 2px solid #fca5a5;
+      box-shadow: 0 5px 0 #fca5a5, 0 10px 20px rgba(239, 68, 68, 0.10);
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 13px;
+    }
+    .similar-box {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fffbeb 0%, #eef2ff 100%);
+      border: 2px dashed #f59e0b;
+    }
+
+    /* Tables */
+    .q-table-wrap { overflow-x: auto; margin: 9px 0; border-radius: 12px; border: 1.5px solid var(--amb-200); }
+    .q-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+    .q-table th, .q-table td { border-bottom: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; padding: 7px 8px; text-align: left; }
+    .q-table th { background: var(--amb-50); color: var(--amb-700); font-weight: 900; border-bottom: 1.5px solid var(--amb-200); }
+    .q-table tr:last-child td { border-bottom: none; }
+
+    /* Progress Track */
+    .progress-track { width: 100%; height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Search & Inputs */
+    .search-input {
+      width: 100%; padding: 9px 12px; border-radius: 13px;
+      border: 2px solid var(--amb-200); background: #fff; color: var(--text-main);
+      font-family: inherit; font-size: 13.5px; font-weight: 700; outline: none;
+    }
+    .search-input:focus { border-color: var(--amb-600); }
+
+    /* Reorder Blocks */
+    .block-zone {
+      min-height: 62px; padding: 10px; border-radius: 16px;
+      border: 2px dashed var(--amb-500); background: var(--amb-50);
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px;
+    }
+    .chip-block {
+      padding: 7px 11px; border-radius: 12px; border: 2px solid var(--amb-200);
+      background: #fff; color: var(--text-main); font-size: 13px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 2px 0 var(--amb-200);
+    }
+    .chip-block.placed { background: var(--amb-600); border-color: var(--amb-700); color: #fff; box-shadow: 0 2px 0 var(--amb-700); }
+    .chip-block.used { opacity: 0.28; pointer-events: none; }
+
+    /* Bottom Nav (5 Tabs) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 2px solid var(--amb-200);
+      padding: 6px 8px max(8px, var(--sab));
+    }
+    .nav-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+    .nav-btn {
+      border: none; background: transparent; border-radius: 15px;
+      padding: 7px 2px; display: flex; flex-direction: column; align-items: center;
+      color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn .lbl { font-size: 10.5px; font-weight: 800; margin-top: 4px; white-space: nowrap; }
+    .nav-btn.active { background: var(--amb-100); color: var(--amb-700); transform: scale(1.03); }
+
+    /* Diagnostic & Mock Exam Styles */
+    .diag-row {
+      padding: 11px 12px; border-radius: 16px;
+      background: #f8fafc; border: 1.5px solid #e2e8f0; margin-bottom: 9px;
+    }
+    .diag-row.weakest { background: #fef2f2; border-color: #fca5a5; }
+    .mock-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+    .mock-num {
+      height: 30px; border-radius: 10px; border: 2px solid #e2e8f0;
+      background: #f8fafc; color: #475569; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .mock-num.done { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
+    .mock-num.cur { background: #4f46e5; border-color: #3730a3; color: #fff; transform: scale(1.05); }
+    .grade-banner {
+      padding: 16px; border-radius: 20px; text-align: center;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #fcd34d; margin-bottom: 12px;
+    }
+    .backup-area {
+      width: 100%; min-height: 76px; padding: 10px; border-radius: 14px;
+      border: 2px solid var(--amb-200); background: #f8fafc; color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+      resize: vertical; outline: none;
+    }
+    .backup-area:focus { border-color: var(--amb-600); background: #fff; }
+
+    /* Modal & Toast */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-panel {
+      width: 100%; max-width: 500px; max-height: 86vh; overflow-y: auto;
+      background: #fff; border-radius: 24px; border: 2px solid var(--amb-200);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28); padding: 16px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .close-x {
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: #f1f5f9; color: #475569; font-weight: 900; cursor: pointer;
+    }
+    .toast {
+      position: fixed; bottom: calc(82px + var(--sab)); left: 50%; z-index: 60;
+      transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+      background: #1e293b; color: #fff; font-size: 12.5px; font-weight: 800;
+      padding: 9px 16px; border-radius: 999px; box-shadow: 0 8px 20px rgba(0,0,0,0.24);
+      transition: all 0.22s ease; max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="top-bar">
+    <div class="top-inner">
+      <div class="brand-box">
+        <div class="mascot" aria-label="解題小柴">🐕</div>
+        <div style="min-width:0;">
+          <div class="brand-title">2027 會考數學 A++ 解題小柴 📐</div>
+          <div class="meta-row">
+            <span id="countdownBadge" class="chip-mini">⏳ 距會考 142 天</span>
+            <span id="streakBadge" class="chip-mini chip-streak">🔥 連續 0 天</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="speedBtn" class="btn btn-soft btn-sm" onclick="toggleSpeed()">🐇 1.0x</button>
+        <button class="btn btn-amb btn-sm" onclick="downloadCleanHtml()">⬇️ 下載</button>
+        <button class="btn btn-soft btn-sm" onclick="openInstallModal()">📲 裝手機</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEW -->
+  <main id="mainView" class="main-wrap"></main>
+
+  <!-- BOTTOM NAVIGATION (5 TABS) -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button id="nav-quiz" class="nav-btn active" onclick="switchTab('quiz')"><span class="ico">🎯</span><span class="lbl">刷題闖關</span></button>
+      <button id="nav-reading" class="nav-btn" onclick="switchTab('reading')"><span class="ico">📐</span><span class="lbl">非選素養</span></button>
+      <button id="nav-vocab" class="nav-btn" onclick="switchTab('vocab')"><span class="ico">🐾</span><span class="lbl">公式觀念</span></button>
+      <button id="nav-lessons" class="nav-btn" onclick="switchTab('lessons')"><span class="ico">🎬</span><span class="lbl">互動微課</span></button>
+      <button id="nav-diag" class="nav-btn" onclick="switchTab('diag')"><span class="ico">📈</span><span class="lbl">弱點診斷</span></button>
+    </div>
+  </nav>
+
+  <!-- MODAL -->
+  <div id="modalOverlay" class="modal-overlay" onclick="closeModalBackdrop(event)">
+    <div id="modalPanel" class="modal-panel" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 110–115 年會考數學核心題庫 (40 題：數與量10 + 代數函數10 + 幾何12 + 統計機率8)
+    // =========================================================================
+    const QUIZ_DATA = [
+      // --- 數與量 (10) ---
+      { id:'ma_n01', year:'115年', subject:'數與量', boss:false,
+        q:'計算算式 (−2)³ ＋ |(−5) − 3| × (−2) 之值為何？',
+        opts:['(A) −24','(B) −8','(C) 8','(D) 24'], ans:0,
+        trap:'先算乘方與絕對值，再先乘除後加減！(−2)³ = −8（負數奇數次方為負），|(−5)−3| = |−8| = 8！',
+        steps:['算乘方：(−2)³ = −8。','算絕對值與乘法：|−8| × (−2) = 8 × (−2) = −16。','相加：−8 + (−16) = −24！'],
+        exp:'(−2)³ = −8，|(−5)−3|×(−2) = 8×(−2) = −16，總和 −8 − 16 = −24，故選 (A)。' },
+      { id:'ma_n02', year:'114年', subject:'數與量', boss:false,
+        q:'計算科學記號算式 (3.6 × 10⁻⁵) ÷ (9 × 10⁻⁸) 之結果為何？',
+        opts:['(A) 400（即 4 × 10²）','(B) 40（即 4 × 10¹）','(C) 0.04（即 4 × 10⁻²）','(D) 4000（即 4 × 10³）'], ans:0,
+        trap:'指數相除是「次方相減」！−5 − (−8) = −5 + 8 = +3，最後記得 0.4 × 10³ = 4 × 10² = 400！',
+        steps:['係數相除：3.6 ÷ 9 = 0.4。','次方相減：10^(−5 − (−8)) = 10³。','整理成標準科學記號：0.4 × 10³ = 4 × 10² = 400！'],
+        exp:'(3.6÷9) × 10^(−5+8) = 0.4 × 1000 = 400，故選 (A)。' },
+      { id:'ma_n03', year:'113年', subject:'數與量', boss:false,
+        q:'已知甲數 ＝ 2³ × 3² × 5，乙數 ＝ 2² × 3³ × 7。請問甲、乙兩數的「最大公因數」與「最小公倍數」分別為何？',
+        opts:['(A) 最大公因數 2²×3²・最小公倍數 2³×3³×5×7','(B) 最大公因數 2³×3³・最小公倍數 2²×3²×5×7','(C) 最大公因數 2²×3²×5×7・最小公倍數 2³×3³','(D) 最大公因數 6・最小公倍數 210'], ans:0,
+        trap:'標準分解式口訣：「最大公因數取『共有』且『次方小』；最小公倍數取『全部』且『次方大』」！',
+        steps:['最大公因數：共有質因數 2、3，取較小次方 → 2² × 3²（= 36）。','最小公倍數：所有質因數 2、3、5、7，取較大次方 → 2³ × 3³ × 5 × 7！'],
+        exp:'公因數取共有最小次方 2²×3²，公倍數取所有最大次方 2³×3³×5×7，故選 (A)。' },
+      { id:'ma_n04', year:'112年', subject:'數與量', boss:false,
+        q:'化簡根式 √50 − √18 ＋ √8 之值為何？',
+        opts:['(A) 4√2','(B) 2√2','(C) 6√2','(D) √40'], ans:0,
+        trap:'根號加減絕不能把裡面的數字直接加減（√50−√18 ≠ √32）！必須先化成「最簡根式」再合併同類方根！',
+        steps:['個別化簡：√50 = 5√2、√18 = 3√2、√8 = 2√2。','合併係數：(5 − 3 + 2)√2 = 4√2！'],
+        exp:'5√2 − 3√2 + 2√2 = 4√2，故選 (A)。' },
+      { id:'ma_n05', year:'111年', subject:'數與量', boss:true,
+        q:'若有一等差數列，首項 a₁ = 5，公差 d = 3。請問此數列的第 10 項（a₁₀）與前 10 項總和（S₁₀）各為何？',
+        opts:['(A) a₁₀ = 32・S₁₀ = 185','(B) a₁₀ = 35・S₁₀ = 200','(C) a₁₀ = 32・S₁₀ = 370','(D) a₁₀ = 30・S₁₀ = 175'], ans:0,
+        trap:'第 n 項公式是 aₙ = a₁ + (n−1)d（注意是 n−1，別乘成 10×3）！總和記得要「除以 2」！',
+        steps:['算第 10 項：a₁₀ = 5 + (10−1)×3 = 5 + 27 = 32。','算梯形總和：S₁₀ = (首項 5 + 末項 32) × 10 ÷ 2 = 37 × 5 = 185！'],
+        exp:'a₁₀ = 32，S₁₀ = (5+32)×10/2 = 185，故選 (A)。' },
+      { id:'ma_n06', year:'110年', subject:'數與量', boss:false,
+        q:'已知某數列的第 1 項為 3，且每一項都是前一項的 2 倍（公比 r = 2 的等比數列）。請問此數列的第 6 項（a₆）為多少？',
+        opts:['(A) 96','(B) 48','(C) 192','(D) 36'], ans:0,
+        trap:'等比數列公式 aₙ = a₁ × rⁿ⁻¹！第 6 項是乘以 2 的「5 次方」，不是 6 次方！',
+        steps:['代入公式：a₆ = 3 × 2^(6−1) = 3 × 2⁵。','計算：3 × 32 = 96！'],
+        exp:'3 × 2⁵ = 3 × 32 = 96，故選 (A)。' },
+      { id:'ma_n07', year:'115年', subject:'數與量', boss:true,
+        q:'判斷 √75 的數值會落在哪兩個連續整數之間？',
+        opts:['(A) 8 與 9 之間','(B) 7 與 8 之間','(C) 9 與 10 之間','(D) 37 與 38 之間'], ans:0,
+        trap:'夾擠法：直接找最接近 75 的兩個完全平方數！8² = 64，9² = 81！',
+        steps:['列出平方數：64 < 75 < 81。','同時開根號：√64 < √75 < √81 → 8 < √75 < 9！'],
+        exp:'因 8² = 64 < 75 < 81 = 9²，故 √75 介於 8 與 9 之間，選 (A)。' },
+      { id:'ma_n08', year:'114年', subject:'數與量', boss:false,
+        q:'已知 x : y = 3 : 4，且 y : z = 6 : 5。請問連比 x : y : z 化為最簡整數比為何？',
+        opts:['(A) 9 : 12 : 10','(B) 3 : 6 : 5','(C) 18 : 24 : 15','(D) 6 : 8 : 5'], ans:0,
+        trap:'連比必把中間重複的「y」通分成最小公倍數！[4, 6] = 12！',
+        steps:['統一 y 為 12：x:y = 3:4 = 9:12；y:z = 6:5 = 12:10。','合併連比：x : y : z = 9 : 12 : 10！'],
+        exp:'將 y 統一為 12 得 x : y : z = 9 : 12 : 10，故選 (A)。' },
+      { id:'ma_n09', year:'113年', subject:'數與量', boss:false,
+        q:'已知某項工程由甲單獨做需要 6 天完成，由乙單獨做需要 12 天完成。若甲、乙兩人合作，需要幾天可以完成全部工程？',
+        opts:['(A) 4 天','(B) 9 天','(C) 3 天','(D) 18 天'], ans:0,
+        trap:'工程問題別把天數相加除以 2！要先換成「每天完成的工作量（倒數）」再相加！',
+        steps:['甲每天做 1/6，乙每天做 1/12。','合作每天做：1/6 + 1/12 = 3/12 = 1/4 → 全部做完需要 4 天！'],
+        exp:'兩人合作每日完成 1/6 + 1/12 = 1/4，故共需 4 天，選 (A)。' },
+      { id:'ma_n10', year:'112年', subject:'數與量', boss:true,
+        q:'某商店將一件成本 500 元的外套，先照成本「加三成」作為定價，週年慶再照定價「打八折」賣出。請問這件外套賣出後是賺還是賠？賺或賠多少元？',
+        opts:['(A) 賺 20 元','(B) 賺 50 元','(C) 賠 20 元','(D) 不賺不賠'], ans:0,
+        trap:'加三成＝×1.3，打八折＝×0.8！注意 1.3 × 0.8 = 1.04（比 1 大所以有賺）！',
+        steps:['算定價：500 × 1.3 = 650 元。','算售價：650 × 0.8 = 520 元。','520 − 500 = 賺 20 元！'],
+        exp:'售價 = 500 × 1.3 × 0.8 = 520 元，淨賺 20 元，故選 (A)。' },
+
+      // --- 代數與函數 (10) ---
+      { id:'ma_a01', year:'115年', subject:'代數函數', boss:false,
+        q:'利用乘法公式計算 998² − 4 之值，結果最接近下列何者（或精確值為何）？',
+        opts:['(A) 996000','(B) 996004','(C) 998000','(D) 992000'], ans:0,
+        trap:'平方差公式 a² − b² = (a+b)(a−b) 秒殺！把 4 看成 2²！',
+        steps:['改寫：998² − 2² = (998 + 2)(998 − 2)。','計算：1000 × 996 = 996000！'],
+        exp:'998² − 2² = (998+2)(998−2) = 1000 × 996 = 996000，故選 (A)。' },
+      { id:'ma_a02', year:'114年', subject:'代數函數', boss:false,
+        q:'解一元二次方程式 x² − 6x + 5 = 0，其兩根之和與兩根之積分別為何？',
+        opts:['(A) 兩根之和 6・兩根之積 5','(B) 兩根之和 −6・兩根之積 5','(C) 兩根之和 5・兩根之積 6','(D) 兩根之和 1・兩根之積 5'], ans:0,
+        trap:'十字交乘 (x−1)(x−5)=0，兩根為 1 和 5（注意變號！）；或用韋達定理：兩根和 = −b/a = 6！',
+        steps:['因式分解：(x − 1)(x − 5) = 0 → x = 1 或 x = 5。','和 = 1 + 5 = 6；積 = 1 × 5 = 5！'],
+        exp:'方程式兩根為 1 與 5，和為 6、積為 5，故選 (A)。' },
+      { id:'ma_a03', year:'113年', subject:'代數函數', boss:true,
+        q:'已知二次函數 y = −2(x − 3)² + 5。關於此拋物線圖形的開口方向、頂點坐標與極值，下列何者正確？',
+        opts:['(A) 開口向下・頂點 (3, 5)・有最大值 5','(B) 開口向上・頂點 (−3, 5)・有最小值 5','(C) 開口向下・頂點 (−3, 5)・有最大值 5','(D) 開口向上・頂點 (3, −5)・有最小值 −5'], ans:0,
+        trap:'頂點式 y = a(x − h)² + k：a < 0 開口向下（有最高點最大值）；括號內 x−3 令它為 0 得 h = +3！',
+        steps:['看領導係數 a = −2 < 0 → 開口向下，有最大值。','令 x − 3 = 0 得 x = 3，此時 y = 5 → 頂點 (3, 5)、最大值 5！'],
+        exp:'a = −2 < 0 開口向下，頂點為 (3, 5)，故當 x = 3 時有最大值 5，選 (A)。' },
+      { id:'ma_a04', year:'112年', subject:'代數函數', boss:false,
+        q:'解聯立方程式：{ 2x + y = 7；x − y = 2 }，則 x + 2y 之值為何？',
+        opts:['(A) 5','(B) 4','(C) 7','(D) 3'], ans:0,
+        trap:'加減消去法把兩式直接相加立刻消掉 y！算完記得代回求「x + 2y」別直接選 x！',
+        steps:['兩式相加：(2x+y)+(x−y) = 9 → 3x = 9 → x = 3。','代入 x − y = 2 → y = 1。','求題目所問：x + 2y = 3 + 2(1) = 5！'],
+        exp:'解得 x = 3, y = 1，故 x + 2y = 3 + 2 = 5，選 (A)。' },
+      { id:'ma_a05', year:'111年', subject:'代數函數', boss:true,
+        q:'解一元一次不等式 −3x + 4 ≤ 13，則 x 的範圍為何？',
+        opts:['(A) x ≥ −3','(B) x ≤ −3','(C) x ≥ 3','(D) x ≤ 3'], ans:0,
+        trap:'不等式超級大地雷：兩邊同乘或同除以「負數」時，不等號方向必須「立刻反轉（≤ 變 ≥）」！',
+        steps:['移項：−3x ≤ 13 − 4 → −3x ≤ 9。','兩邊同除以 −3（記得變號！）：x ≥ −3！'],
+        exp:'−3x ≤ 9 兩邊同除以負數 −3 須變號，得 x ≥ −3，故選 (A)。' },
+      { id:'ma_a06', year:'110年', subject:'代數函數', boss:false,
+        q:'坐標平面上，直線 L 通過 A(0, 4) 與 B(2, 0) 兩點。請問直線 L 的方程式與此直線和兩軸圍成的三角形面積分別為何？',
+        opts:['(A) y = −2x + 4・面積 4','(B) y = 2x + 4・面積 8','(C) y = −2x + 2・面積 4','(D) y = −4x + 2・面積 2'], ans:0,
+        trap:'截距點直接秒算面積：底 = 2、高 = 4 → 三角形面積 = (2 × 4) ÷ 2 = 4！',
+        steps:['設 y = ax + b，代入 (0,4) 得 b = 4；代入 (2,0) 得 2a + 4 = 0 → a = −2。','與兩軸圍成直角三角形面積 = (2 × 4) ÷ 2 = 4！'],
+        exp:'直線方程式為 y = −2x + 4，與兩軸圍成面積 2×4÷2 = 4，故選 (A)。' },
+      { id:'ma_a07', year:'115年', subject:'代數函數', boss:true,
+        q:'若一元二次方程式 x² − 4x + k = 0 有「兩個相異實根」，則常數 k 的最大整數值為何？',
+        opts:['(A) 3','(B) 4','(C) 5','(D) 2'], ans:0,
+        trap:'判別式 D = b² − 4ac！相異兩實根必須「嚴格大於 0（D > 0）」，不可等於 0！',
+        steps:['列判別式：(−4)² − 4(1)(k) > 0 → 16 − 4k > 0。','解得 k < 4 → 小於 4 的最大整數是 3！'],
+        exp:'由判別式 16 − 4k > 0 得 k < 4，故最大整數值為 3，選 (A)。' },
+      { id:'ma_a08', year:'114年', subject:'代數函數', boss:false,
+        q:'將二次函數 y = x² 的圖形「向右平移 2 個單位、再向下平移 3 個單位」，平移後的新二次函數方程式為何？',
+        opts:['(A) y = (x − 2)² − 3','(B) y = (x + 2)² − 3','(C) y = (x − 2)² + 3','(D) y = (x + 2)² + 3'], ans:0,
+        trap:'圖形平移黃金口訣：「左右看括號（左加右減）、上下看常數（上加下減）」！',
+        steps:['向右移 2 → 括號內變 (x − 2)²。','向下移 3 → 外面常數 − 3 → y = (x − 2)² − 3！'],
+        exp:'右移 2 單位、下移 3 單位對應頂點 (2, −3)，方程式為 y = (x − 2)² − 3，選 (A)。' },
+      { id:'ma_a09', year:'113年', subject:'代數函數', boss:false,
+        q:'若多項式 A = 2x² − 3x + 5，B = x² + 4x − 1，則 A − 2B 之結果為何？',
+        opts:['(A) −11x + 7','(B) 4x² + 5x + 3','(C) −11x + 3','(D) 5x + 7'], ans:0,
+        trap:'減去 2B 時要加上括號「− 2(x² + 4x − 1)」，小心負負得正變成「+ 2」！',
+        steps:['展開：2x² − 3x + 5 − 2x² − 8x + 2。','合併同類項：(2−2)x² + (−3−8)x + (5+2) = −11x + 7！'],
+        exp:'2x² − 3x + 5 − (2x² + 8x − 2) = −11x + 7，故選 (A)。' },
+      { id:'ma_a10', year:'112年', subject:'代數函數', boss:false,
+        q:'已知 y 與 x 成「反比」，且當 x = 4 時，y = 9。請問當 x = 6 時，y 之值為何？',
+        opts:['(A) 6','(B) 13.5','(C) 4','(D) 12'], ans:0,
+        trap:'正比是 y/x = k（商固定）；反比是「x × y = k（乘積固定）」！',
+        steps:['求定值 k：k = x × y = 4 × 9 = 36。','當 x = 6 時：6 × y = 36 → y = 6！'],
+        exp:'反比關係滿足 xy = 36，故 x = 6 時 y = 36 ÷ 6 = 6，選 (A)。' },
+
+      // --- 幾何 (12) ---
+      { id:'ma_g01', year:'115年', subject:'幾何', boss:false,
+        q:'一個直角三角形的兩股長分別為 5 公分與 12 公分。請問此三角形的「斜邊長」與「斜邊上的高」分別為何？',
+        opts:['(A) 斜邊 13 cm・斜邊高 60/13 cm','(B) 斜邊 13 cm・斜邊高 30/13 cm','(C) 斜邊 17 cm・斜邊高 60/17 cm','(D) 斜邊 13 cm・斜邊高 6 cm'], ans:0,
+        trap:'斜邊上的高超好用公式：「兩股相乘 ÷ 斜邊」！(5 × 12) ÷ 13 = 60/13！',
+        steps:['必背畢氏數 5–12–13 → 斜邊長 = 13 cm。','等面積法：5 × 12 ÷ 2 = 13 × h ÷ 2 → h = 60/13 cm！'],
+        exp:'由畢氏定理得斜邊 13，再由兩股積除以斜邊得高 60/13，故選 (A)。' },
+      { id:'ma_g02', year:'114年', subject:'幾何', boss:true,
+        q:'在圓 O 中，已知圓心角 ∠AOB = 100°。若 C 點在優弧 AB 上（即與圓心 O 在弦 AB 同側），則圓周角 ∠ACB 的度數為多少？',
+        opts:['(A) 50°','(B) 100°','(C) 130°','(D) 200°'], ans:0,
+        trap:'同弧所對的「圓周角 ＝ 圓心角的一半」！對弧 AB 而言，圓周角 ∠ACB = 100° ÷ 2 = 50°！',
+        steps:['確認所對弧：圓心角 ∠AOB 與圓周角 ∠ACB 皆對劣弧 AB。','套用定理：∠ACB = 1/2 × ∠AOB = 50°！'],
+        exp:'同弧所對圓周角為圓心角的一半，故 ∠ACB = 50°，選 (A)。' },
+      { id:'ma_g03', year:'113年', subject:'幾何', boss:false,
+        q:'一個正六邊形的「內角總和」與「每一個內角的度數」分別為何？',
+        opts:['(A) 內角和 720°・每內角 120°','(B) 內角和 540°・每內角 108°','(C) 內角和 1080°・每內角 135°','(D) 內角和 360°・每內角 60°'], ans:0,
+        trap:'算正多邊形內角最快的方法是先算外角：360° ÷ 6 = 60°，再用 180° − 60° = 120°！',
+        steps:['內角和 = (6 − 2) × 180° = 720°。','每內角 = 720° ÷ 6 = 120°（或 180° − 360°/6 = 120°）！'],
+        exp:'正六邊形內角和 720°，每內角 120°，故選 (A)。' },
+      { id:'ma_g04', year:'112年', subject:'幾何', boss:true,
+        q:'已知 △ABC ～ △DEF（相似），且對應邊長比 AB : DE = 2 : 3。若 △ABC 的面積為 20 平方公分，則 △DEF 的面積為多少平方公分？',
+        opts:['(A) 45 平方公分','(B) 30 平方公分','(C) 60 平方公分','(D) 40 平方公分'], ans:0,
+        trap:'幾何超高頻陷阱！相似三角形的「面積比 ＝ 邊長比的『平方』」＝ 2² : 3² = 4 : 9，絕不是直接 2 : 3！',
+        steps:['求面積比：2² : 3² = 4 : 9。','列比例：4 : 9 = 20 : 面積 → 面積 = 20 × 9 ÷ 4 = 45！'],
+        exp:'相似形面積比等於邊長平方比 4:9，故 △DEF 面積 = 20 × (9/4) = 45，選 (A)。' },
+      { id:'ma_g05', year:'111年', subject:'幾何', boss:false,
+        q:'在平行四邊形 ABCD 中，已知 ∠A = 70°。請問相鄰的 ∠B 與相對的 ∠C 度數分別為何？',
+        opts:['(A) ∠B = 110°・∠C = 70°','(B) ∠B = 70°・∠C = 110°','(C) ∠B = 110°・∠C = 110°','(D) ∠B = 90°・∠C = 70°'], ans:0,
+        trap:'平行四邊形兩大角度性質：「對角相等（∠A=∠C）、鄰角互補（∠A+∠B=180°）」！',
+        steps:['鄰角互補：∠B = 180° − 70° = 110°。','對角相等：∠C = ∠A = 70°！'],
+        exp:'平行四邊形鄰角互補得 ∠B = 110°，對角相等得 ∠C = 70°，故選 (A)。' },
+      { id:'ma_g06', year:'110年', subject:'幾何', boss:true,
+        q:'已知一個直角三角形兩股長為 6 與 8，斜邊為 10。請問此直角三角形的「外接圓半徑 R」與「內切圓半徑 r」分別為何？',
+        opts:['(A) 外接圓半徑 5・內切圓半徑 2','(B) 外接圓半徑 10・內切圓半徑 2','(C) 外接圓半徑 5・內切圓半徑 4','(D) 外接圓半徑 6・內切圓半徑 3'], ans:0,
+        trap:'直角三角形兩大秒殺公式：① 外心在斜邊中點 → R = 斜邊 ÷ 2；② 內切圓半徑 r = (兩股和 − 斜邊) ÷ 2！',
+        steps:['外接圓半徑 R = 10 ÷ 2 = 5。','內切圓半徑 r = (6 + 8 − 10) ÷ 2 = 4 ÷ 2 = 2！'],
+        exp:'直角三角形外接圓半徑為斜邊一半(5)，內切圓半徑為 (6+8−10)/2 = 2，故選 (A)。' },
+      { id:'ma_g07', year:'115年', subject:'幾何', boss:false,
+        q:'有一個等腰梯形，上底長 6 cm、下底長 14 cm、高為 5 cm。請問此梯形的「中線長」與「面積」分別為何？',
+        opts:['(A) 中線長 10 cm・面積 50 cm²','(B) 中線長 10 cm・面積 100 cm²','(C) 中線長 8 cm・面積 40 cm²','(D) 中線長 20 cm・面積 50 cm²'], ans:0,
+        trap:'梯形中線長 ＝ (上底 ＋ 下底) ÷ 2；梯形面積 ＝ 中線長 × 高！',
+        steps:['算中線：(6 + 14) ÷ 2 = 10 cm。','算面積：10 × 5 = 50 cm²！'],
+        exp:'中線長為 10 cm，面積為 10 × 5 = 50 cm²，故選 (A)。' },
+      { id:'ma_g08', year:'114年', subject:'幾何', boss:false,
+        q:'已知一個扇形的半徑為 6 cm，圓心角為 120°。請問此扇形的「面積」與「弧長」分別為何？',
+        opts:['(A) 面積 12π cm²・弧長 4π cm','(B) 面積 36π cm²・弧長 12π cm','(C) 面積 6π cm²・弧長 2π cm','(D) 面積 12π cm²・弧長 6π cm'], ans:0,
+        trap:'120° 剛好是整圓 360° 的「1/3」！直接算全圓再除以 3 超快！',
+        steps:['面積 = π × 6² × (120/360) = 36π × 1/3 = 12π。','弧長 = 2π × 6 × (120/360) = 12π × 1/3 = 4π！'],
+        exp:'圓心角佔全圓 1/3，故面積 12π cm²、弧長 4π cm，選 (A)。' },
+      { id:'ma_g09', year:'113年', subject:'幾何', boss:false,
+        q:'下列哪一組線段長度「無法」圍成一個三角形？',
+        opts:['(A) 3 cm、4 cm、8 cm','(B) 5 cm、5 cm、8 cm','(C) 6 cm、8 cm、10 cm','(D) 7 cm、9 cm、12 cm'], ans:0,
+        trap:'三角形三邊關係：「任意兩邊之和必須『嚴格大於』第三邊」（只須檢查「較短兩邊和 ＞ 最長邊」）！',
+        steps:['檢查 (A)：3 + 4 = 7 < 8（兩短邊加起來竟然比最長邊短，圍不起來！）。','檢查其餘三組皆滿足兩短邊和 ＞ 最長邊。'],
+        exp:'3 + 4 < 8 不滿足三角形兩邊和大於第三邊，故無法圍成三角形，選 (A)。' },
+      { id:'ma_g10', year:'112年', subject:'幾何', boss:true,
+        q:'如圖，兩條平行線 L₁ // L₂ 被一條截線所截。若一對「同側內角」分別為 (2x + 10)° 與 (3x − 30)°，則 x 之值為何？',
+        opts:['(A) 40','(B) 32','(C) 20','(D) 50'], ans:0,
+        trap:'平行線三大角關係：同位角相等、內錯角相等、「同側內角互補（相加 = 180°）」！',
+        steps:['列方程式：(2x + 10) + (3x − 30) = 180。','化簡：5x − 20 = 180 → 5x = 200 → x = 40！'],
+        exp:'同側內角互補得 5x − 20 = 180，解得 x = 40，故選 (A)。' },
+      { id:'ma_g11', year:'111年', subject:'幾何', boss:true,
+        q:'在 △ABC 中，G 為三角形的「重心」（三中線交點）。若 AD 為 BC 邊上的中線且 AD = 18 cm，則 AG 的長度為多少？且 △ABG 與 △ABC 的面積比為何？',
+        opts:['(A) AG = 12 cm・面積比 1 : 3','(B) AG = 9 cm・面積比 1 : 2','(C) AG = 6 cm・面積比 1 : 6','(D) AG = 12 cm・面積比 1 : 6'], ans:0,
+        trap:'重心黃金兩性質：① 頂點到重心 : 重心到中點 = 2 : 1；② 重心把大三角形切出三個「面積相等（各佔 1/3）」的三角形！',
+        steps:['AG 佔中線 AD 的 2/3 → 18 × (2/3) = 12 cm。','重心連三頂點平分面積成三等份 → △ABG = 1/3 △ABC！'],
+        exp:'重心分中線為 2:1 得 AG = 12，且三小三角形等面積各佔 1/3，故選 (A)。' },
+      { id:'ma_g12', year:'110年', subject:'幾何', boss:false,
+        q:'坐標平面上，已知 A(−2, 3) 與 B(4, −5) 兩點。請問線段 AB 的長度與中點坐標分別為何？',
+        opts:['(A) 長度 10・中點 (1, −1)','(B) 長度 10・中點 (3, −4)','(C) 長度 14・中點 (1, −1)','(D) 長度 8・中點 (2, −2)'], ans:0,
+        trap:'距離公式＝畢氏定理 √[(Δx)²+(Δy)²]；中點坐標＝兩點相加除以 2！',
+        steps:['算距離：Δx = 4−(−2) = 6，Δy = −5−3 = −8 → √(6²+8²) = 10。','算中點：((−2+4)/2, (3−5)/2) = (1, −1)！'],
+        exp:'由兩點距離公式得 10，中點公式得 (1, −1)，故選 (A)。' },
+
+      // --- 統計與機率 (8) ---
+      { id:'ma_s01', year:'115年', subject:'統計機率', boss:false,
+        q:'某班 7 位同學的數學小考成績為：80、65、90、70、80、100、75。請問這組資料的「中位數」與「眾數」分別為何？',
+        opts:['(A) 中位數 80・眾數 80','(B) 中位數 70・眾數 80','(C) 中位數 75・眾數 100','(D) 中位數 80・眾數 75'], ans:0,
+        trap:'找中位數「第一件事一定要先由小到大排序」！千萬別直接拿題目原本的第 4 個數 70！',
+        steps:['由小到大排序：65、70、75、「80」、80、90、100。','7 個數的中間是第 4 個 ＝ 80；出現最多次(2次)也是 80！'],
+        exp:'排序後第 4 筆為 80（中位數），出現最多次亦為 80（眾數），故選 (A)。' },
+      { id:'ma_s02', year:'114年', subject:'統計機率', boss:true,
+        q:'某班段考成績盒狀圖（箱型圖）顯示：最小值 40 分、Q₁ = 62 分、中位數 Q₂ = 74 分、Q₃ = 86 分、最大值 98 分。請問此班成績的「全距」與「四分位距（IQR）」分別為何？',
+        opts:['(A) 全距 58 分・四分位距 24 分','(B) 全距 24 分・四分位距 58 分','(C) 全距 58 分・四分位距 12 分','(D) 全距 36 分・四分位距 24 分'], ans:0,
+        trap:'公式秒記：「全距 ＝ 最大 − 最小」；「四分位距 IQR ＝ Q₃ − Q₁（中間 50% 人的差距）」！',
+        steps:['全距 = 98 − 40 = 58 分。','四分位距 IQR = Q₃ − Q₁ = 86 − 62 = 24 分！'],
+        exp:'全距為 98−40 = 58，四分位距為 86−62 = 24，故選 (A)。' },
+      { id:'ma_s03', year:'113年', subject:'統計機率', boss:false,
+        q:'同時投擲兩枚公正的均勻硬幣（各有正、反兩面），請問出現「一正面、一反面」的機率為多少？',
+        opts:['(A) 1/2','(B) 1/3','(C) 1/4','(D) 2/3'], ans:0,
+        trap:'別誤以為只有「正正、正反、反反」3 種！兩枚硬幣有順序區分，共 4 種等機率結果：(正,正)、(正,反)、(反,正)、(反,反)！',
+        steps:['列出全部 4 種等可能結果：(正,正)、(正,反)、(反,正)、(反,反)。','一正一反佔 2 種 → 機率 = 2/4 = 1/2！'],
+        exp:'共有 4 種等機率情形，一正一反佔 2 種，機率為 2/4 = 1/2，故選 (A)。' },
+      { id:'ma_s04', year:'112年', subject:'統計機率', boss:true,
+        q:'同時投擲兩顆公正的六面骰子（1 到 6 點），請問兩顆骰子點數和「等於 7」的機率為多少？',
+        opts:['(A) 1/6','(B) 1/12','(C) 5/36','(D) 7/36'], ans:0,
+        trap:'兩顆骰子總情形共有 6 × 6 = 36 種！點數和等於 7 是出現次數最多的（6 種）！',
+        steps:['列舉和為 7：(1,6)、(2,5)、(3,4)、(4,3)、(5,2)、(6,1) 共 6 種。','機率 = 6 / 36 = 1/6！'],
+        exp:'總組合 36 種中，點數和為 7 共 6 種，機率 6/36 = 1/6，故選 (A)。' },
+      { id:'ma_s05', year:'111年', subject:'統計機率', boss:false,
+        q:'袋子裡有 3 顆紅球、5 顆白球與 2 顆黑球（大小材質相同）。隨機從袋中抽出一球，抽到「不是黑球」的機率為多少？',
+        opts:['(A) 4/5（即 0.8）','(B) 1/5（即 0.2）','(C) 3/10','(D) 1/2'], ans:0,
+        trap:'反面算法超快：1 − 抽到黑球機率 = 1 − 2/10 = 8/10 = 4/5！',
+        steps:['總球數 = 3 + 5 + 2 = 10 顆。','不是黑球（紅＋白）= 8 顆 → 機率 = 8/10 = 4/5！'],
+        exp:'非黑球共 8 顆，佔總數 10 顆的 4/5，故選 (A)。' },
+      { id:'ma_s06', year:'110年', subject:'統計機率', boss:false,
+        q:'九年一班有 20 位男生平均身高 170 cm，10 位女生平均身高 161 cm。請問全班 30 位同學的「總平均身高」為多少公分？',
+        opts:['(A) 167 cm','(B) 165.5 cm','(C) 166 cm','(D) 168 cm'], ans:0,
+        trap:'加權平均陷阱！男女生人數不同，絕對不能直接把 (170 + 161) ÷ 2 = 165.5！',
+        steps:['算總身高：男生 20×170 = 3400；女生 10×161 = 1610。','全班平均：(3400 + 1610) ÷ 30 = 5010 ÷ 30 = 167 cm！'],
+        exp:'加權總身高 5010 除以總人數 30 得 167 cm，故選 (A)。' },
+      { id:'ma_s07', year:'114年', subject:'統計機率', boss:true,
+        q:'將某次全校數學段考成績「每人統一加 5 分」（不超過 100 分）。請問調分後，全校成績的「平均數」與「四分位距（IQR）」會如何變化？',
+        opts:['(A) 平均數增加 5 分・四分位距維持不變','(B) 平均數與四分位距同時增加 5 分','(C) 兩者皆維持不變','(D) 平均數不變・四分位距減少 5 分'], ans:0,
+        trap:'資料平移大觀念：全體「同加 5 分」→ 位置指標（平均、中位數、Q₁、Q₃）全 +5；但離散差距（全距、IQR）互相抵銷「完全不變」！',
+        steps:['平均數隨全體一起 +5。','新 IQR = (Q₃+5) − (Q₁+5) = Q₃ − Q₁（不變）！'],
+        exp:'全體同加常數使平均數加 5，但四分位距不受平移影響，故選 (A)。' },
+      { id:'ma_s08', year:'113年', subject:'統計機率', boss:false,
+        q:'某調查將 40 位學生的通勤時間畫成「累積相對次數分配折線圖」，發現「30 分鐘以下」的累積相對次數為 65%。請問通勤時間「超過 30 分鐘」的學生有多少人？',
+        opts:['(A) 14 人','(B) 26 人','(C) 15 人','(D) 35 人'], ans:0,
+        trap:'看清楚題目問「超過 30 分鐘」！先用 100% − 65% = 35%，再乘以總人數 40！',
+        steps:['超過 30 分鐘比例 = 100% − 65% = 35%。','人數 = 40 × 35% = 40 × 0.35 = 14 人！'],
+        exp:'超過 30 分鐘佔 35%，共 40 × 0.35 = 14 人，故選 (A)。' }
+    ];
+
+    // =========================================================================
+    // 1B. 40 題專屬「✨ 類似範例鞏固題庫」(1對1對應每題考點，答錯立即練類題！)
+    // =========================================================================
+    const SIMILAR_DATA = {
+      // --- 數與量類題 (10) ---
+      ma_n01:{ tag:'整數四則乘方', q:'【類似範例】計算算式 (−3)² − |2 − 7| × (−4) 之值為何？',
+        opts:['(A) 29','(B) −11','(C) −29','(D) 11'], ans:0,
+        exp:'(−3)² = 9，|2−7|×(−4) = 5×(−4) = −20，故 9 − (−20) = 9 + 20 = 29，選 (A)。' },
+      ma_n02:{ tag:'科學記號乘法', q:'【類似範例】計算科學記號算式 (4 × 10⁻⁴) × (5 × 10⁻³) 之結果，以科學記號表示為何？',
+        opts:['(A) 2 × 10⁻⁶','(B) 2 × 10⁻⁷','(C) 20 × 10⁻⁷','(D) 2 × 10⁻⁸'], ans:0,
+        exp:'4×5 = 20，10^(−4+(−3)) = 10⁻⁷，進位整理 20 × 10⁻⁷ = 2 × 10⁻⁶，選 (A)。' },
+      ma_n03:{ tag:'公因數應用', q:'【類似範例】老師有 48 顆糖果與 72 塊餅乾，想平分裝成若干個完全相同的禮袋且剛好分完，請問最多可以分裝成幾袋？',
+        opts:['(A) 24 袋','(B) 12 袋','(C) 144 袋','(D) 36 袋'], ans:0,
+        exp:'求最大公因數 (48, 72)：48 = 2⁴×3，72 = 2³×3² → GCD = 2³×3 = 24 袋，選 (A)。' },
+      ma_n04:{ tag:'根式化簡計算', q:'【類似範例】化簡根式 √27 ＋ √12 − √3 之值為何？',
+        opts:['(A) 4√3','(B) 6√3','(C) 2√3','(D) √36'], ans:0,
+        exp:'√27 = 3√3，√12 = 2√3，故 3√3 + 2√3 − 1√3 = 4√3，選 (A)。' },
+      ma_n05:{ tag:'等差中項與總和', q:'【類似範例】已知一等差數列共有 9 項，且正中間第 5 項為 a₅ = 20。請問此等差數列前 9 項的總和 S₉ 為多少？',
+        opts:['(A) 180','(B) 90','(C) 200','(D) 160'], ans:0,
+        exp:'奇數項等差總和秒殺公式：「中央項 × 項數」＝ 20 × 9 = 180，選 (A)。' },
+      ma_n06:{ tag:'等比中項計算', q:'【類似範例】若 4、x、36 三數依序成等比數列，且 x > 0，請問正數 x 之值為何？',
+        opts:['(A) 12','(B) 20','(C) 18','(D) 16'], ans:0,
+        exp:'等比中項公式 x² = 4 × 36 = 144，因 x > 0 故 x = 12（注意不是等差中項 20！），選 (A)。' },
+      ma_n07:{ tag:'根號夾擠估算', q:'【類似範例】判斷 √130 的數值會落在哪兩個連續整數之間？',
+        opts:['(A) 11 與 12 之間','(B) 10 與 11 之間','(C) 12 與 13 之間','(D) 13 與 14 之間'], ans:0,
+        exp:'因 11² = 121 < 130 < 144 = 12²，故 √130 介於 11 與 12 之間，選 (A)。' },
+      ma_n08:{ tag:'連比應用分配', q:'【類似範例】承連比概念，將 310 元依照甲 : 乙 : 丙 = 9 : 12 : 10 的比例分給三人，請問「乙」可以分到多少元？',
+        opts:['(A) 120 元','(B) 90 元','(C) 100 元','(D) 150 元'], ans:0,
+        exp:'總份數 9 + 12 + 10 = 31 份，每份 310 ÷ 31 = 10 元，乙佔 12 份得 120 元，選 (A)。' },
+      ma_n09:{ tag:'速率平均陷阱', q:'【類似範例】小明上山時速 3 公里、下山沿原路時速 6 公里（上下山距離相同）。請問小明上下山全程的「平均速率」為每小時幾公里？',
+        opts:['(A) 4 公里／時','(B) 4.5 公里／時','(C) 5 公里／時','(D) 3.5 公里／時'], ans:0,
+        exp:'設單程 6 公里：上山 2 小時、下山 1 小時，全程 12 ÷ 3 = 4 公里／時（絕不是 (3+6)÷2！），選 (A)。' },
+      ma_n10:{ tag:'折扣與成數', q:'【類似範例】某雙球鞋定價 2,000 元，店家推出「先打七五折，結帳滿千再折 100 元」活動。請問買這雙球鞋實際需付多少元？',
+        opts:['(A) 1,400 元','(B) 1,500 元','(C) 1,425 元','(D) 1,300 元'], ans:0,
+        exp:'先打七五折：2000 × 0.75 = 1500 元（已滿千），再折 100 元得 1,400 元，選 (A)。' },
+
+      // --- 代數函數類題 (10) ---
+      ma_a01:{ tag:'乘法公式應用', q:'【類似範例】利用乘法公式計算 103² − 97² 之值為何？',
+        opts:['(A) 1200','(B) 600','(C) 200','(D) 36'], ans:0,
+        exp:'平方差公式 (103 + 97)(103 − 97) = 200 × 6 = 1200，選 (A)。' },
+      ma_a02:{ tag:'因式分解解根', q:'【類似範例】解一元二次方程式 x² + 2x − 15 = 0，其較大的根為何？',
+        opts:['(A) 3','(B) 5','(C) −3','(D) −5'], ans:0,
+        exp:'十字交乘 (x + 5)(x − 3) = 0，得 x = −5 或 3，較大的根為 3，選 (A)。' },
+      ma_a03:{ tag:'二次函數配方', q:'【類似範例】將二次函數 y = x² − 4x + 7 配方成頂點式後，其「最小值」為何？',
+        opts:['(A) 3','(B) 7','(C) 2','(D) −3'], ans:0,
+        exp:'配方：y = (x² − 4x + 4) + 3 = (x − 2)² + 3，開口向上，頂點 (2, 3) 最小值為 3，選 (A)。' },
+      ma_a04:{ tag:'聯立應用題', q:'【類似範例】雞兔同籠共 10 隻，數一數總共有 28 隻腳。請問籠子裡有幾隻兔子？',
+        opts:['(A) 4 隻','(B) 6 隻','(C) 5 隻','(D) 3 隻'], ans:0,
+        exp:'設雞 x、兔 y：x+y=10、2x+4y=28 → 2y = 8 → y = 4 隻兔子，選 (A)。' },
+      ma_a05:{ tag:'不等式整數解', q:'【類似範例】解一元一次不等式 −2x − 1 > 5，請問滿足此不等式的「最大整數 x」為何？',
+        opts:['(A) −4','(B) −3','(C) −2','(D) 3'], ans:0,
+        exp:'−2x > 6 → 兩邊同除以 −2 變號得 x < −3，嚴格小於 −3 的最大整數是 −4，選 (A)。' },
+      ma_a06:{ tag:'一次函數求值', q:'【類似範例】已知一次函數 y = 3x + k 的圖形通過點 (2, 1)，請問此直線與 y 軸的交點坐標為何？',
+        opts:['(A) (0, −5)','(B) (0, 5)','(C) (0, −7)','(D) (−5, 0)'], ans:0,
+        exp:'代入 (2,1) 得 6 + k = 1 → k = −5，故直線為 y = 3x − 5，與 y 軸交於 (0, −5)，選 (A)。' },
+      ma_a07:{ tag:'判別式重根', q:'【類似範例】若一元二次方程式 x² + 6x + m = 0 有「重根（兩相等實根）」，則 m 之值為何？',
+        opts:['(A) 9','(B) 6','(C) 36','(D) 3'], ans:0,
+        exp:'重根代表判別式 D = 0 → 6² − 4(1)(m) = 0 → 36 = 4m → m = 9，選 (A)。' },
+      ma_a08:{ tag:'拋物線平移', q:'【類似範例】將拋物線 y = 2(x − 1)² + 4「向左平移 3 單位、向上平移 2 單位」後，新拋物線的頂點坐標為何？',
+        opts:['(A) (−2, 6)','(B) (4, 6)','(C) (−2, 2)','(D) (4, 2)'], ans:0,
+        exp:'原頂點 (1, 4)，左移 3 變 1−3 = −2，上移 2 變 4+2 = 6，新頂點 (−2, 6)，選 (A)。' },
+      ma_a09:{ tag:'多項式除法餘式', q:'【類似範例】多項式 (2x² + 5x − 1) 除以 (x + 3) 所得的餘數為何？（可用餘式定理直接代 x = −3！）',
+        opts:['(A) 2','(B) −2','(C) 32','(D) 0'], ans:0,
+        exp:'將 x = −3 代入：2(−3)² + 5(−3) − 1 = 18 − 15 − 1 = 2，選 (A)。' },
+      ma_a10:{ tag:'正比關係計算', q:'【類似範例】已知彈簧伸長量 y 與所掛重物重量 x 成「正比」。掛 40 g 重物時伸長 6 cm，則掛 60 g 重物時伸長幾公分？',
+        opts:['(A) 9 cm','(B) 4 cm','(C) 10 cm','(D) 12 cm'], ans:0,
+        exp:'正比滿足 y/x 固定：6/40 = y/60 → y = 9 cm，選 (A)。' },
+
+      // --- 幾何類題 (12) ---
+      ma_g01:{ tag:'畢氏定理應用', q:'【類似範例】一根長 10 公尺的梯子斜靠在垂直牆面上，梯腳距離牆底 6 公尺。請問梯頂距離地面的高度為幾公尺？',
+        opts:['(A) 8 公尺','(B) 4 公尺','(C) 9 公尺','(D) 7 公尺'], ans:0,
+        exp:'畢氏數 6–8–10（3–4–5 的 2 倍），√(10² − 6²) = √64 = 8 公尺，選 (A)。' },
+      ma_g02:{ tag:'直徑所對圓周角', q:'【類似範例】在圓 O 中，AB 為直徑，C 為圓周上異於 A、B 的一點。若 ∠ABC = 35°，則 ∠BAC 的度數為何？',
+        opts:['(A) 55°','(B) 35°','(C) 70°','(D) 90°'], ans:0,
+        exp:'直徑所對圓周角 ∠ACB = 90°，故 ∠BAC = 90° − 35° = 55°，選 (A)。' },
+      ma_g03:{ tag:'正多邊形外角', q:'【類似範例】若一個正 n 邊形的「每一個外角」都是 45°，請問這個正多邊形是正幾邊形？',
+        opts:['(A) 正八邊形','(B) 正六邊形','(C) 正九邊形','(D) 正十邊形'], ans:0,
+        exp:'凸多邊形外角和永遠是 360°，故邊數 n = 360° ÷ 45° = 8（正八邊形），選 (A)。' },
+      ma_g04:{ tag:'相似三角形測高', q:'【類似範例】同時間陽光下，身高 150 cm 的小明影長為 100 cm，旁邊一棵大樹影長為 600 cm。請問大樹高度為幾公分？',
+        opts:['(A) 900 cm（9 公尺）','(B) 400 cm','(C) 750 cm','(D) 1200 cm'], ans:0,
+        exp:'AA 相似對應邊成比例：150 : 100 = 樹高 : 600 → 樹高 = 900 cm，選 (A)。' },
+      ma_g05:{ tag:'菱形對角線面積', q:'【類似範例】已知一個菱形的兩條對角線長分別為 10 cm 與 24 cm。請問此菱形的「面積」與「邊長」分別為何？',
+        opts:['(A) 面積 120 cm²・邊長 13 cm','(B) 面積 240 cm²・邊長 13 cm','(C) 面積 120 cm²・邊長 17 cm','(D) 面積 60 cm²・邊長 12 cm'], ans:0,
+        exp:'菱形對角線互相垂直平分：面積 = (10×24)÷2 = 120；半對角線 5 與 12 → 邊長 = 13，選 (A)。' },
+      ma_g06:{ tag:'切線段長性質', q:'【類似範例】從圓外一點 P 向半徑 5 cm 的圓 O 作切線，切點為 A。若圓心到 P 點的距離 OP = 13 cm，則切線段 PA 長度為何？',
+        opts:['(A) 12 cm','(B) 8 cm','(C) 10 cm','(D) 18 cm'], ans:0,
+        exp:'圓心到切點半徑垂直切線（∠OAP = 90°），由畢氏數 5–12–13 得 PA = 12 cm，選 (A)。' },
+      ma_g07:{ tag:'等腰三角形頂底角', q:'【類似範例】一個等腰三角形的「頂角」為 40°，請問它的每一個「底角」是多少度？',
+        opts:['(A) 70°','(B) 40°','(C) 100°','(D) 65°'], ans:0,
+        exp:'兩底角相等：(180° − 40°) ÷ 2 = 70°，選 (A)。' },
+      ma_g08:{ tag:'圓柱體表面積', q:'【類似範例】一個底面半徑為 3 cm、高為 10 cm 的直圓柱體，請問它的「體積」為何？',
+        opts:['(A) 90π cm³','(B) 60π cm³','(C) 30π cm³','(D) 180π cm³'], ans:0,
+        exp:'柱體體積 = 底面積 × 高 = (π × 3²) × 10 = 90π cm³，選 (A)。' },
+      ma_g09:{ tag:'第三邊長度範圍', q:'【類似範例】若三角形的兩邊長分別為 5 cm 與 9 cm，則第三邊長 x 的範圍必須滿足下列何者？',
+        opts:['(A) 4 < x < 14','(B) 4 ≤ x ≤ 14','(C) 5 < x < 9','(D) 0 < x < 14'], ans:0,
+        exp:'兩邊差 < 第三邊 < 兩邊和 → (9−5) < x < (9+5) → 4 < x < 14（不可含等號），選 (A)。' },
+      ma_g10:{ tag:'平行線截角', q:'【類似範例】兩條平行線被截線所截，若其中一個銳角為 65°，則其「內錯角」與「同側內角」分別為何？',
+        opts:['(A) 內錯角 65°・同側內角 115°','(B) 內錯角 115°・同側內角 65°','(C) 皆為 65°','(D) 皆為 115°'], ans:0,
+        exp:'平行線內錯角相等(65°)，同側內角互補(180°−65° = 115°)，選 (A)。' },
+      ma_g11:{ tag:'外心與內心比較', q:'【類似範例】在 △ABC 中，若想要找到一個點 P，使得 P 點到「三個頂點 A、B、C 的距離相等」，請問 P 點是三角形的哪一個心？',
+        opts:['(A) 外心（三邊中垂線交點）','(B) 內心（三角平分線交點）','(C) 重心（三中線交點）','(D) 垂心'], ans:0,
+        exp:'口訣：「外心到三頂點等距（中垂線）；內心到三邊等距（角平分線）」！選 (A)。' },
+      ma_g12:{ tag:'坐標象限判讀', q:'【類似範例】若點 P(a, b) 位於坐標平面的「第二象限」（即 a < 0, b > 0），請問點 Q(b, −a) 會落在第幾象限？',
+        opts:['(A) 第一象限','(B) 第二象限','(C) 第三象限','(D) 第四象限'], ans:0,
+        exp:'b > 0（正），因 a < 0 所以 −a > 0（正），點 Q(正, 正) 落在第一象限，選 (A)。' },
+
+      // --- 統計機率類題 (8) ---
+      ma_s01:{ tag:'偶數筆中位數', q:'【類似範例】6 位同學的投籃進球數排序後為：3、4、6、8、9、10。請問這組資料的「中位數」為何？',
+        opts:['(A) 7','(B) 6','(C) 8','(D) 6.5'], ans:0,
+        exp:'偶數筆資料的中位數為中間兩筆（第 3、4 筆）的平均：(6 + 8) ÷ 2 = 7，選 (A)。' },
+      ma_s02:{ tag:'箱型圖人數判讀', q:'【類似範例】某班共 40 人，數學成績箱型圖的 Q₃ = 85 分。請問全班成績「大於或等於 85 分」的學生大約至少佔了多少比例（與人數）？',
+        opts:['(A) 25%（約 10 人）','(B) 75%（約 30 人）','(C) 50%（約 20 人）','(D) 85%（約 34 人）'], ans:0,
+        exp:'Q₃ 是第 75 百分位數，故高於或等於 Q₃ 的人數約佔 100% − 75% = 25%（40×0.25 = 10 人），選 (A)。' },
+      ma_s03:{ tag:'硬幣機率進階', q:'【類似範例】承上題，若同時投擲兩枚公正硬幣，請問出現「至少一個正面」的機率為多少？',
+        opts:['(A) 3/4','(B) 1/2','(C) 1/4','(D) 2/3'], ans:0,
+        exp:'反面扣法：1 − (反,反)機率 = 1 − 1/4 = 3/4，選 (A)。' },
+      ma_s04:{ tag:'骰子機率進階', q:'【類似範例】同時投擲兩顆公正六面骰子，請問兩顆骰子出現「相同點數（如 1-1、2-2…）」的機率為多少？',
+        opts:['(A) 1/6','(B) 1/36','(C) 1/3','(D) 1/12'], ans:0,
+        exp:'相同點數共有 (1,1) 到 (6,6) 共 6 種，機率 = 6/36 = 1/6，選 (A)。' },
+      ma_s05:{ tag:'抽牌機率計算', q:'【類似範例】一副不含鬼牌的 52 張撲克牌中，隨機抽出一張牌，抽到「紅心」或是「A」的機率為何？（小心紅心 A 被重複算！）',
+        opts:['(A) 4/13（即 16/52）','(B) 17/52','(C) 1/4','(D) 1/13'], ans:0,
+        exp:'紅心 13 張 ＋ A 有 4 張 − 重複的紅心 A 1 張 = 16 張 → 16/52 = 4/13，選 (A)。' },
+      ma_s06:{ tag:'平均數反推總分', q:'【類似範例】阿哲前 4 次數學小考平均 80 分，若他希望 5 次小考的總平均拉高到 82 分，請問第 5 次小考必須考幾分？',
+        opts:['(A) 90 分','(B) 84 分','(C) 86 分','(D) 92 分'], ans:0,
+        exp:'5 次目標總分 82×5 = 410 分，扣掉前 4 次總分 80×4 = 320 分 → 第 5 次須考 90 分，選 (A)。' },
+      ma_s07:{ tag:'資料倍數伸縮', q:'【類似範例】若將一組資料每個數值都「乘以 2 倍」，請問新資料的「平均數」與「全距」會如何變化？',
+        opts:['(A) 平均數與全距皆變為原來的 2 倍','(B) 只有平均數變 2 倍，全距不變','(C) 兩者皆不變','(D) 全距變為 4 倍'], ans:0,
+        exp:'同乘以 2 倍時，所有位置與差距都會等比例放大 2 倍，故平均數與全距皆變 2 倍，選 (A)。' },
+      ma_s08:{ tag:'圓餅圖角度換算', q:'【類似範例】調查全校學生最喜歡的社團並畫成圓餅圖，若「籃球社」佔全校人數的 20%，請問籃球社在圓餅圖上所佔的「圓心角」為幾度？',
+        opts:['(A) 72°','(B) 20°','(C) 36°','(D) 90°'], ans:0,
+        exp:'全圓 360° × 20% = 72°，選 (A)。' }
+    };
+
+    // =========================================================================
+    // 2. TAB 2: 📐 非選與素養 (4 大非選拆解 + 4 大 SVG 幾何素養 + 8 關步驟積木)
+    // =========================================================================
+    const CASE_SETS = {
+      nonchoice: [
+        { id:'mn1', year:'115年非選演練', title:'📝 非選第1題：手搖飲買二送一 vs 全館打七折',
+          paras:[
+            '【情境】某飲料店原價每杯 60 元，推出兩種優惠方案（不可併用）：甲方案「買二送一」（買 3 杯只需付 2 杯錢）；乙方案「不限杯數一律打七折」。',
+            '【評分規準拆解（滿分 3 分）】會考非選不只要算對答案，更要「寫出完整比較算式與文字結論」！① 列出甲、乙兩方案在特定杯數下的總金額（得 1–2 分）；② 明確比較大小並回答題目所問（得滿分 3 分）。'
+          ],
+          qs:[
+            { id:'mn1_1', q:'1. 若小華要買「6 杯」飲料，選哪一個方案比較便宜？便宜多少元？', opts:['(A) 甲方案較便宜（240 元 vs 252 元，便宜 12 元）','(B) 乙方案較便宜（240 元 vs 252 元）','(C) 兩方案價錢完全相同','(D) 甲方案貴 20 元'], ans:0, hlPara:0,
+              tip:'鎖定第 1 段算式：甲方案 6 杯只需付 4 杯錢＝4×60 = 240 元；乙方案 6×60×0.7 = 252 元 → 甲方案便宜 12 元！選 (A)！' },
+            { id:'mn1_2', q:'2. 若小華只買「5 杯」飲料，此時哪一個方案反而比較便宜？', opts:['(A) 乙方案較便宜（210 元 vs 甲方案 240 元）','(B) 甲方案較便宜（180 元）','(C) 兩方案皆為 210 元','(D) 甲方案只需要付 3 杯錢'], ans:0, hlPara:1,
+              tip:'這就是會考非選最愛考的「餘數陷阱」！買 5 杯時，甲方案＝(買2送1)＋單買2杯＝共付 4 杯 240 元；乙方案＝5×60×0.7 = 210 元，乙反而便宜 30 元！選 (A)！' }
+          ] },
+        { id:'mn2', year:'114年非選演練', title:'📝 非選第2題：停車場費率與一元一次不等式',
+          paras:[
+            '【情境】某地下停車場收費方式為：「入場第 1 小時收 40 元，超過 1 小時後，每半小時加收 15 元（未滿半小時以半小時計）」。',
+            '【解題架構】非選列式時，先假設超過 1 小時後又停了 x 個半小時，總費用 ＝ 40 + 15x。接著依預算上限列出不等式求解，並記得取「整數」還原成小時！'
+          ],
+          qs:[
+            { id:'mn2_1', q:'1. 若爸爸身上只有 150 元停車費預算，請問爸爸最多可以停幾個小時？', opts:['(A) 4.5 小時（第 1 小時 + 7 個半小時，共 145 元）','(B) 5 小時（共 160 元）','(C) 4 小時（共 130 元）','(D) 3.5 小時'], ans:0, hlPara:1,
+              tip:'照第 2 段列式：40 + 15x ≤ 150 → 15x ≤ 110 → x ≤ 7.33，取最大整數 x = 7 個半小時（3.5 小時）＋原本第 1 小時＝最多停 4.5 小時！選 (A)！' }
+          ] },
+        { id:'mn3', year:'113年非選演練', title:'📝 非選第3題：矩形圍籬與二次函數最大面積',
+          paras:[
+            '【情境】農夫想利用現成的一道長牆當作一邊，另外用「總長 40 公尺」的鐵絲網圍出一個長方形菜園（只需圍三邊：兩側寬各 x 公尺，對面長為 40 − 2x 公尺）。',
+            '【配方法拿 3 分關鍵】面積 y = x(40 − 2x) = −2x² + 40x。提出 −2 配方得 y = −2(x − 10)² + 200，清楚寫出「當寬 x = 10 m、長 20 m 時，有最大面積 200 m²」！'
+          ],
+          qs:[
+            { id:'mn3_1', q:'1. 根據上述配方結果，當菜園圍出最大面積 200 平方公尺時，菜園的「長與寬」分別為多少公尺？', opts:['(A) 寬 10 公尺、長 20 公尺','(B) 寬 10 公尺、長 10 公尺','(C) 寬 20 公尺、長 20 公尺','(D) 寬 15 公尺、長 10 公尺'], ans:0, hlPara:1,
+              tip:'鎖定第 2 段配方結果 y = −2(x−10)² + 200：寬 x = 10 公尺，代回長 = 40 − 2(10) = 20 公尺！選 (A)！' }
+          ] },
+        { id:'mn4', year:'112年非選演練', title:'📝 非選第4題：相似三角形證明與跨河測寬',
+          paras:[
+            '【情境】工程師欲測量河寬 AB（AB ⊥ BC），在岸邊取點 C、D、E，使 B–C–E 成一直線、A–C–D 成一直線，且測得 DE ⊥ BE。已知 BC = 20 m、CE = 5 m、DE = 8 m。',
+            '【非選證明 3 步驟】① 說明 ∠B = ∠E = 90°（垂直已知）；② 說明 ∠ACB = ∠DCE（對頂角相等）；③ 寫出「故 △ABC ～ △DEC（AA 相似）」，再列對應邊比例求出 AB！'
+          ],
+          qs:[
+            { id:'mn4_1', q:'1. 依據上述 AA 相似比例，請問河寬 AB 的長度為多少公尺？', opts:['(A) 32 公尺','(B) 25 公尺','(C) 40 公尺','(D) 16 公尺'], ans:0, hlPara:1,
+              tip:'對應邊成比例：AB : DE = BC : CE → AB : 8 = 20 : 5（4 倍放大）→ AB = 8 × 4 = 32 公尺！選 (A)！' }
+          ] }
+      ],
+      geoSvg: [
+        { id:'mg1', year:'SVG 幾何圖1', title:'📐 畢氏定理與斜邊上的高圖解',
+          svg:`<svg width="260" height="150" viewBox="0 0 260 150"><polygon points="30,125 220,125 30,30" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><rect x="30" y="111" width="14" height="14" fill="none" stroke="#b45309" stroke-width="2"/><line x1="30" y1="125" x2="68" y2="49" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5,4"/><text x="14" y="82" font-size="14" font-weight="900" fill="#262b33">5</text><text x="118" y="144" font-size="14" font-weight="900" fill="#262b33">12</text><text x="132" y="68" font-size="14" font-weight="900" fill="#0369a1">斜邊 13</text><text x="58" y="96" font-size="13" font-weight="900" fill="#be123c">h</text></svg>`,
+          paras:[
+            '直角三角形兩股為 5 與 12，斜邊為 13。從直角頂點向斜邊作垂線（紅色虛線 h），這條高 h 可用「等面積法」一步求出。',
+            '記住必背四組畢氏數：(3, 4, 5)、(5, 12, 13)、(7, 24, 25)、(8, 15, 17)，看到兩邊立刻秒推第三邊！'
+          ],
+          qs:[
+            { id:'mg1_1', q:'1. 如圖，若將此直角三角形放大成「8、15、17」的直角三角形，其斜邊上的高 h 為多少？', opts:['(A) 120/17','(B) 60/17','(C) 120/15','(D) 17/2'], ans:0, hlPara:0,
+              tip:'直接套用等面積公式「兩股相乘 ÷ 斜邊」：(8 × 15) ÷ 17 = 120/17！選 (A)！' }
+          ] },
+        { id:'mg2', year:'SVG 幾何圖2', title:'⭕ 圓心角與圓周角關係圖解',
+          svg:`<svg width="240" height="160" viewBox="0 0 240 160"><circle cx="120" cy="82" r="64" fill="#fffbeb" stroke="#d97706" stroke-width="3"/><circle cx="120" cy="82" r="3.5" fill="#b45309"/><polyline points="72,124 120,82 168,124" fill="none" stroke="#e11d48" stroke-width="2.5"/><polyline points="72,124 120,18 168,124" fill="none" stroke="#0284c7" stroke-width="2.5"/><text x="108" y="75" font-size="12" font-weight="900" fill="#be123c">O (100°)</text><text x="104" y="42" font-size="12" font-weight="900" fill="#0369a1">C (x°)</text><text x="58" y="136" font-size="13" font-weight="900" fill="#262b33">A</text><text x="172" y="136" font-size="13" font-weight="900" fill="#262b33">B</text></svg>`,
+          paras:[
+            '圖中紅線為圓心角 ∠AOB = 100°，藍線為同弧所對的圓周角 ∠ACB = x°。圓周角度數永遠等於所對弧度數的一半。',
+            '延伸重點：若在劣弧 AB 上再取一點 D，形成圓內接四邊形 ACBD，則「對角互補（∠C + ∠D = 180°）」！'
+          ],
+          qs:[
+            { id:'mg2_1', q:'1. 承第 2 段，若在劣弧 AB 上取一點 D 構成圓內接四邊形 ACBD，已知 ∠C = 50°，則對角 ∠D 為幾度？', opts:['(A) 130°','(B) 50°','(C) 100°','(D) 140°'], ans:0, hlPara:1,
+              tip:'鎖定第 2 段：「圓內接四邊形對角互補」，180° − 50° = 130°！選 (A)！' }
+          ] },
+        { id:'mg3', year:'SVG 幾何圖3', title:'📐 平行線截比例線段（A 字型相似）',
+          svg:`<svg width="240" height="155" viewBox="0 0 240 155"><polygon points="120,18 40,138 200,138" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><line x1="80" y1="78" x2="160" y2="78" stroke="#0284c7" stroke-width="3"/><text x="115" y="14" font-size="13" font-weight="900" fill="#262b33">A</text><text x="64" y="80" font-size="13" font-weight="900" fill="#0369a1">D</text><text x="166" y="80" font-size="13" font-weight="900" fill="#0369a1">E</text><text x="26" y="144" font-size="13" font-weight="900" fill="#262b33">B</text><text x="204" y="144" font-size="13" font-weight="900" fill="#262b33">C</text><text x="112" y="72" font-size="12" font-weight="900" fill="#0369a1">DE</text><text x="112" y="152" font-size="12" font-weight="900" fill="#b45309">BC</text></svg>`,
+          paras:[
+            '在 △ABC 中，若 DE // BC，則 △ADE ～ △ABC（AA 相似）。求斜邊比例可用「上 : 下 = 上 : 下（AD:DB = AE:EC）」。',
+            '但超級大陷阱：如果要算「平行底邊比（DE : BC）」，必須用「上 : 全 ＝ AD : AB」，絕不能用「上 : 下」！'
+          ],
+          qs:[
+            { id:'mg3_1', q:'1. 如圖，DE // BC，已知 AD = 4、DB = 6，且 DE = 8，請問底邊 BC 長度為何？', opts:['(A) 20','(B) 12','(C) 16','(D) 14'], ans:0, hlPara:1,
+              tip:'避開第 2 段地雷！算底邊比必須用「上 : 全」＝ AD : AB = 4 : (4+6) = 4 : 10 = 8 : BC → BC = 20！選 (A)！' }
+          ] },
+        { id:'mg4', year:'SVG 幾何圖4', title:'📈 二次函數拋物線與 x 軸交點數',
+          svg:`<svg width="240" height="150" viewBox="0 0 240 150"><line x1="20" y1="115" x2="220" y2="115" stroke="#64748b" stroke-width="2"/><line x1="60" y1="15" x2="60" y2="140" stroke="#64748b" stroke-width="2"/><path d="M 75 135 Q 135 -10 195 135" fill="none" stroke="#d97706" stroke-width="3.5"/><circle cx="135" cy="62" r="4" fill="#e11d48"/><text x="142" y="62" font-size="12" font-weight="900" fill="#be123c">頂點 (3, 5)</text><text x="206" y="110" font-size="12" font-weight="900" fill="#475569">x軸</text></svg>`,
+          paras:[
+            '圖中拋物線開口向下（a < 0），頂點在 (3, 5) 位於 x 軸上方，因此必定會向下穿過 x 軸產生「2 個交點」。',
+            '判斷交點數超簡單：畫出草圖看「開口方向」與「頂點在 x 軸上方、軸上、還是下方」，三秒就知道有 0、1 還是 2 個交點！'
+          ],
+          qs:[
+            { id:'mg4_1', q:'1. 若拋物線 y = 3(x + 2)² + 4（開口向上、頂點 (−2, 4)），它與 x 軸有幾個交點？', opts:['(A) 0 個交點（整個圖形浮在 x 軸上方）','(B) 1 個交點','(C) 2 個交點','(D) 無限多個交點'], ans:0, hlPara:1,
+              tip:'鎖定第 2 段草圖法：頂點 (−2, 4) 在 x 軸上方，且 a = 3 > 0 開口繼續往上飛，永遠碰不到 x 軸 → 0 個交點！選 (A)！' }
+          ] }
+      ]
+    };
+
+    const REORDER_DATA = [
+      { id:'mr1', subject:'代數函數', tag:'配方法步驟', prompt:'請依序排列將「y = x² − 6x + 5」配方成頂點式的正確步驟：',
+        chunks:['① 括起前兩項：(x² − 6x) + 5 →','② 補上一次項係數一半的平方 (+9) 並減回 9 →','③ 化為完全平方式：(x − 3)² − 4 →','④ 讀出頂點 (3, −4) 與最小值 −4'],
+        hint:'先括號 → 補一半平方並平衡 → 寫成完全平方 → 讀頂點！' },
+      { id:'mr2', subject:'代數函數', tag:'解一元一次不等式', prompt:'請依正確順序解不等式「−2(x − 3) ≥ 10」：',
+        chunks:['① 展開括號：−2x + 6 ≥ 10 →','② 移項：−2x ≥ 4 →','③ 兩邊同除以 −2 並「反轉不等號」→','④ 得到解答：x ≤ −2'],
+        hint:'展開 → 移項 → 除負數記得變號 → 得解！' },
+      { id:'mr3', subject:'數與量', tag:'科學記號乘法', prompt:'請依序排列計算 (4 × 10⁵) × (5 × 10⁻²) 的標準步驟：',
+        chunks:['① 係數相乘：4 × 5 = 20 →','② 次方相加：10^(5 + (−2)) = 10³ →','③ 進位調整為 1 ≤ a < 10：20 × 10³ →','④ 標準科學記號：2 × 10⁴'],
+        hint:'先算係數 → 再加次方 → 最後把 20 進位成 2！' },
+      { id:'mr4', subject:'數與量', tag:'等差級數求和', prompt:'已知首項 2、公差 3，求前 10 項總和 S₁₀ 的步驟：',
+        chunks:['① 算第 10 項：a₁₀ = 2 + 9×3 = 29 →','② 代入梯形公式：(首項＋末項)×項數÷2 →','③ 計算 (2 + 29) × 10 ÷ 2 →','④ 得總和 155'],
+        hint:'先求末項 a₁₀ → 代梯形公式 → 算出總和！' },
+      { id:'mr5', subject:'幾何', tag:'SAS 全等證明', prompt:'請依序排列證明 △ABC ≅ △DEF 的標準幾何寫法：',
+        chunks:['① 寫出第一組等邊：AB = DE →','② 寫出夾角相等：∠B = ∠E →','③ 寫出第二組等邊：BC = EF →','④ 結論：故 △ABC ≅ △DEF（SAS 全等）'],
+        hint:'邊 → 夾角 → 邊 → 寫出 SAS 結論！' },
+      { id:'mr6', subject:'幾何', tag:'AA 相似測河寬', prompt:'請依序排列利用相似三角形測量河寬 AB 的步驟：',
+        chunks:['① 找出兩組對應角相等（直角＋對頂角）→','② 判定 △ABC ～ △DEC（AA 相似）→','③ 列出對應邊成比例：AB : DE = BC : CE →','④ 交叉相乘解出河寬 AB'],
+        hint:'先找兩角相等 → 判 AA 相似 → 列比例 → 解未知數！' },
+      { id:'mr7', subject:'統計機率', tag:'求資料中位數', prompt:'請依正確順序找出 8 筆雜亂成績的「中位數」：',
+        chunks:['① 將 8 筆成績「由小到大」重新排序 →','② 找出正中間的第 4 筆與第 5 筆資料 →','③ 將第 4 筆與第 5 筆相加除以 2 →','④ 得到精確中位數'],
+        hint:'第一件事一定要先排序！偶數筆取中間兩數平均！' },
+      { id:'mr8', subject:'統計機率', tag:'反面扣法算機率', prompt:'計算「擲兩枚硬幣至少出現 1 次正面」的快捷步驟：',
+        chunks:['① 算出全部等機率組合共 4 種 →','② 找出反面事件「兩枚皆反面」佔 1/4 →','③ 用 1 減去反面機率：1 − 1/4 →','④ 得到機率 3/4'],
+        hint:'看到「至少一個」就用「1 − 全部都沒有」！' }
+    ];
+
+    // =========================================================================
+    // 3. TAB 3: 🐾 80 組會考數學必背公式與觀念庫 (數與量20 + 代數20 + 幾何25 + 統計15)
+    // =========================================================================
+    const RAW_TERMS = [
+      // --- 數與量 (20) ---
+      ['負數乘方規則','數與量','正負數','負數偶數次方為正，奇數次方為負','(−2)² = +4，但 −2² = −4（沒括號負號不平方！）'],
+      ['絕對值意義','數與量','正負數','數線上某點到原點的距離，必 ≥ 0','|a − b| 代表數線上 A、B 兩點的距離'],
+      ['指數律乘法','數與量','指數律','aᵐ × aⁿ = aᵐ⁺ⁿ（同底相乘，次方相加）','2³ × 2⁴ = 2⁷，絕不是 2¹²！'],
+      ['指數律除法與零次方','數與量','指數律','aᵐ ÷ aⁿ = aᵐ⁻ⁿ；任何非零數的 0 次方 = 1','a⁻ⁿ = 1 / aⁿ（負次方代表倒數，不是負數！）'],
+      ['科學記號定義','數與量','科學記號','a × 10ⁿ，且嚴格規定 1 ≤ a < 10','0.4 × 10³ 必須改寫成 4 × 10² 才是標準型'],
+      ['質數與合數','數與量','因倍數','大於 1 且只有 1 與本身兩因數稱質數','1 不是質數也不是合數！2 是唯一偶數質數'],
+      ['最大公因數 GCD','數與量','因倍數','標準分解式中取「共有質因數」的「最小次方」','兩數互質代表最大公因數 = 1'],
+      ['最小公倍數 LCM','數與量','因倍數','標準分解式中取「所有質因數」的「最大次方」','甲 × 乙 ＝ (甲, 乙) × [甲, 乙]'],
+      ['平方根與 √a','數與量','根式','正數 a 有正負兩個平方根 ±√a；符號 √a 只取正','√9 = 3（不可寫 ±3）；9 的平方根才是 ±3！'],
+      ['最簡根式加減','數與量','根式','先化為最簡根式，再合併「同類方根」','√2 + √3 無法合併成 √5！'],
+      ['分母有理化','數與量','根式','利用平方差 (√a+√b)(√a−√b) = a−b 消去分母根號','1 / (√3 − √2) = √3 + √2'],
+      ['等差數列第 n 項','數與量','數列級數','aₙ = a₁ + (n − 1)d','求項數公式：n = (末項 − 首項) ÷ 公差 ＋ 1'],
+      ['等差級數總和','數與量','數列級數','Sₙ = (a₁ + aₙ) × n ÷ 2 ＝ [2a₁+(n−1)d]n/2','奇數項總和 ＝ 中央項 × 項數'],
+      ['等差中項','數與量','數列級數','a、b、c 成等差 ⇔ 2b = a + c','三數中位數＝平均數＝等差中項'],
+      ['等比數列第 n 項','數與量','數列級數','aₙ = a₁ × rⁿ⁻¹（r 為公比）','小心第 6 項是乘以 r⁵，不是 r⁶！'],
+      ['等比中項','數與量','數列級數','a、b、c 成等比 ⇔ b² = a × c','若沒限定正數，b 可能有「正負兩解」±√(ac)！'],
+      ['比例式交叉相乘','數與量','比與比例','a : b = c : d ⇔ 內項積 bc = 外項積 ad','看到 x : y = 3 : 4 可直接假設 x = 3r, y = 4r'],
+      ['連比通分法','數與量','比與比例','將兩組比例中「重複的未知數」化為最小公倍數','a:b=2:3, b:c=4:5 → 統一 b=12 得 8:12:15'],
+      ['成數與折扣','數與量','生活計算','加三成＝×1.3；打七五折＝×0.75','先加三成再打八折＝1.3 × 0.8 = 1.04（賺 4%）'],
+      ['工程與速率倒數','數與量','應用題','甲 6 天完工代表每天做 1/6；平均速率＝總距÷總時','來回平均速率絕非兩速率相加除以 2！'],
+
+      // --- 代數與函數 (20) ---
+      ['和的平方公式','代數函數','乘法公式','(a + b)² = a² + 2ab + b²','千萬別漏掉中間的「+ 2ab」！'],
+      ['差的平方公式','代數函數','乘法公式','(a − b)² = a² − 2ab + b²','可用來速算 99² = (100 − 1)² = 9801'],
+      ['平方差公式','代數函數','乘法公式','a² − b² = (a + b)(a − b)','會考最常考！速算 998² − 4 = 1000 × 996'],
+      ['多項式除法關係','代數函數','多項式','被除式 ＝ 除式 × 商式 ＋ 餘式','餘式的次數必「嚴格小於」除式的次數'],
+      ['提公因式與分組','代數函數','因式分解','先看有無公因式可提，四項常採 2+2 分組分解','切記 (b − a) = −(a − b) 變號技巧'],
+      ['十字交乘法','代數函數','因式分解','x² + (p+q)x + pq = (x + p)(x + q)','檢驗交叉相乘相加是否等於中間一次項'],
+      ['一元二次公式解','代數函數','二次方程','x = [−b ± √(b² − 4ac)] / 2a','套用前一定要先整理成 ax² + bx + c = 0！'],
+      ['判別式 D=b²−4ac','代數函數','二次方程','D>0 兩相異實根；D=0 重根；D<0 無實數解','題目說「有實數解（含重根）」要列 D ≥ 0！'],
+      ['韋達定理(根與係數)','代數函數','二次方程','兩根和 α + β = −b/a；兩根積 αβ = c/a','秒求兩根平方和 α²+β² = (α+β)² − 2αβ'],
+      ['一元一次不等式','代數函數','不等式','移項不變號；兩邊「同乘除負數」不等號立刻反轉','解完後注意題目是否要求「最大／最小整數解」'],
+      ['四象限正負號','代數函數','坐標平面','第一(+,+)、第二(−,+)、第三(−,−)、第四(+,−)','x 軸上的點 y = 0；y 軸上的點 x = 0'],
+      ['直線斜截式 y=ax+b','代數函數','一次函數','a 控制傾斜方向與陡度；b 為與 y 軸交點 (0, b)','a > 0 左低右高；a < 0 左高右低；a = 0 水平線'],
+      ['常數函數 y=k','代數函數','一次函數','圖形為平行 x 軸的水平線，任何 x 代入 y 皆為 k','x = k 則是鉛直線（不是 y 對 x 的函數！）'],
+      ['兩直線交點','代數函數','聯立方程','兩直線交點坐標即為聯立方程式的唯一解','平行線無交點（無解）；重合線無限多交點'],
+      ['正比與反比','代數函數','比例函數','正比 y = kx（過原點直線）；反比 xy = k（雙曲線）','正比不等於「x 增加 y 就增加」（如 y = x+1 非正比）'],
+      ['二次函數頂點式','代數函數','二次函數','y = a(x − h)² + k：頂點 (h, k)，對稱軸 x = h','a > 0 開口向上有最小值；a < 0 開口向下有最大值'],
+      ['二次函數開口大小','代數函數','二次函數','|a| 越大開口越窄（越瘦）；|a| 越小開口越寬（越胖）','比較開口大小只看「絕對值 |a|」，不管正負號！'],
+      ['拋物線平移口訣','代數函數','二次函數','左右移動改括號內（左加右減）；上下改外面（上加下減）','平移只會改變頂點，不會改變開口方向與大小 a！'],
+      ['拋物線與 x 軸交點','代數函數','二次函數','令 y = 0 看判別式（或畫開口與頂點位置草圖）','頂點在 x 軸上 ⇔ 恰有 1 個交點（重根）'],
+      ['配方法求極值','代數函數','二次函數','先提出領導係數 a，括號內補「一次項係數一半的平方」','記得乘以括號外的 a 再扣回來保持等值！'],
+
+      // --- 幾何 (25) ---
+      ['畢氏定理 a²+b²=c²','幾何','直角三角形','兩股平方和 ＝ 斜邊平方','必背畢氏數：(3,4,5)、(5,12,13)、(7,24,25)、(8,15,17)'],
+      ['特殊直角三角形','幾何','直角三角形','30°–60°–90° 邊長比 1 : √3 : 2；45°–45°–90° 為 1 : 1 : √2','正三角形高 = (√3/2)a，面積 = (√3/4)a²'],
+      ['斜邊上的高公式','幾何','直角三角形','h ＝ 兩股相乘 ÷ 斜邊','利用同一三角形的兩種面積算法推導'],
+      ['三角形三邊關係','幾何','三角形','兩邊差 ＜ 第三邊 ＜ 兩邊和（皆不含等號）','大邊對大角、大角對大邊'],
+      ['三角形外角定理','幾何','三角形','任意一外角 ＝ 不相鄰的兩個內角和','會考最常用的倒角神器，比用 180° 減快一倍！'],
+      ['多邊形內外角和','幾何','多邊形','n 邊形內角和 = (n−2)×180°；任何凸多邊形外角和 = 360°','正 n 邊形每外角 = 360°/n，每內角 = 180° − 外角'],
+      ['平行線三大角','幾何','平行線','同位角相等、內錯角相等、同側內角互補(180°)','看到折線（閃電型）立刻過折點作平行輔助線！'],
+      ['三角形五大全等','幾何','全等性質','SSS、SAS、ASA、AAS、RHS（直角三角形專用）','SSA 與 AAA「不能」保證三角形全等！'],
+      ['平行四邊形性質','幾何','四邊形','對邊等長、對角相等、鄰角互補、對角線互相平分','對角線「不一定」等長也不一定垂直'],
+      ['菱形與箏形面積','幾何','四邊形','對角線互相垂直的四邊形面積 ＝ 對角線相乘 ÷ 2','菱形對角線垂直平分；矩形對角線等長平分'],
+      ['梯形中線性質','幾何','四邊形','中線平行兩底，且長度 ＝ (上底 ＋ 下底) ÷ 2','梯形面積 ＝ 中線長 × 高'],
+      ['相似三角形三大判別','幾何','相似形','AA（最常用）、SAS（夾角等、兩邊成比）、SSS','平行線截三角形形成 A 字型或 X 字型必為 AA 相似'],
+      ['相似形面積比','幾何','相似形','對應邊長比 a : b ⇒ 周長比 a : b、面積比 a² : b²','面積比一定要記得「平方」！'],
+      ['圓心角與圓周角','幾何','圓形性質','圓心角 ＝ 所對弧度數；圓周角 ＝ 所對弧度數的一半','直徑所對的圓周角必為 90°！'],
+      ['圓內接四邊形','幾何','圓形性質','圓內接四邊形的「對角互補」（相加 = 180°）','外角等於其內對角'],
+      ['切線與切線段長','幾何','圓形性質','圓心到切點半徑 ⊥ 切線；圓外一點到兩切點等長','看到圓的切點，第一步立刻「連圓心到切點標直角」！'],
+      ['弦心距性質','幾何','圓形性質','圓心到弦的垂線必「垂直平分」該弦','搭配半徑構成直角三角形用畢氏定理求弦長'],
+      ['扇形面積與弧長','幾何','圓形性質','面積 = πr² × (θ/360)；弧長 = 2πr × (θ/360)','扇形周長記得要加上「兩條半徑 2r」！'],
+      ['外心（O）性質','幾何','三角形三心','三邊「中垂線」交點，到三頂點等距（外接圓心）','鈍角三角形外心在外部；直角三角形外心在斜邊中點'],
+      ['內心（I）性質','幾何','三角形三心','三「角平分線」交點，到三邊等距（內切圓心）','面積公式 △ = ½ × 周長 × r；直角 r = (兩股和−斜邊)/2'],
+      ['重心（G）性質','幾何','三角形三心','三「中線」交點，分中線為 2 : 1（頂點端較長）','重心連三頂點將大三角形平分為三塊等面積（各 1/3）'],
+      ['兩點距離與中點','幾何','坐標幾何','距離 √[(x₁−x₂)²+(y₁−y₂)²]；中點 ((x₁+x₂)/2, (y₁+y₂)/2)','距離公式本質就是直角三角形畢氏定理'],
+      ['柱體與錐體體積','幾何','立體圖形','柱體體積 = 底面積 × 高；錐體體積 = ⅓ × 底面積 × 高','圓錐展開圖側面為扇形，弧長 ＝ 底圓周長 2πr'],
+      ['線對稱圖形','幾何','幾何變換','對摺完全重合，對稱軸垂直平分對稱點連線','平行四邊形「不是」線對稱圖形（除非是菱形或矩形）！'],
+      ['尺規作圖必考','幾何','尺規作圖','中垂線找中點／外心；角平分線找內心','只用無刻度直尺與圓規，不能用尺量長度'],
+
+      // --- 統計與機率 (15) ---
+      ['算術平均數','統計機率','集中量數','所有資料總和 ÷ 資料總筆數','容易受到極端大或極端小的離群值拉偏'],
+      ['加權平均數','統計機率','集中量數','(各組總和相加) ÷ (總人數)','兩班人數不同時，絕不可直接把兩班平均相加除以 2！'],
+      ['中位數（Q₂）','統計機率','集中量數','資料「排序後」正中間的數（偶數筆取中間兩數平均）','不受極端值影響，適合反映薪資等偏態分布'],
+      ['眾數','統計機率','集中量數','資料中「出現次數最多」的數值','一組資料可能不只一個眾數，也可能沒有眾數'],
+      ['全距（Range）','統計機率','離散量數','最大值 − 最小值，衡量資料整體分散跨度','只看頭尾兩數，容易受極端值影響'],
+      ['四分位數 Q₁・Q₂・Q₃','統計機率','盒狀圖','將排序資料切成四等份（各約佔 25% 人數）','Q₁ 為第 25 百分位數、Q₂ 中位數、Q₃ 第 75 百分位數'],
+      ['四分位距 IQR','統計機率','盒狀圖','IQR = Q₃ − Q₁，衡量中間 50% 資料的集中程度','盒狀圖箱子越窄代表中間 50% 成績越集中穩定'],
+      ['盒狀圖(箱型圖)判讀','統計機率','盒狀圖','由左到右五個點：最小、Q₁、Q₂、Q₃、最大','盒狀圖看不出「平均數」也看不出「實際總人數」！'],
+      ['資料平移不變性','統計機率','資料變換','全體同加 k 分：平均與中位數 +k，全距與 IQR 不變','全體同乘 m 倍：平均、全距、IQR 皆變為 m 倍'],
+      ['累積相對次數圖','統計機率','統計圖表','縱軸代表「小於等於該組上限」的累積百分比（終點 100%）','求「超過某分數」人數必先用 100% 減去該點百分比'],
+      ['圓餅圖圓心角','統計機率','統計圖表','扇形圓心角 ＝ 360° × 該類別所佔百分比','例如佔 25% 對應 90°、佔 20% 對應 72°'],
+      ['古典機率公式','統計機率','機率','P = (符合條件的情形數) ÷ (全部等可能的情形總數)','機率值必介於 0（不可能）與 1（必然發生）之間'],
+      ['樹狀圖與列表法','統計機率','機率','兩枚硬幣共 4 種、兩顆骰子共 36 種等可能結果','硬幣(正,反)與(反,正)是兩種不同情形，不可只算 1 種！'],
+      ['反面扣法算機率','統計機率','機率','P(至少出現 1 次) = 1 − P(全部都沒出現)','遇到「至少一個、不是某色」用 1 減最省時不漏算'],
+      ['取後放回 vs 不放回','統計機率','機率','放回時第二次分母不變；不放回時第二次總數減 1','抽籤公平性：不論先抽後抽（不放回），中獎機率皆相同！']
+    ];
+
+    const VOCAB_DATA = RAW_TERMS.map((r, i) => ({
+      id: 'mav_' + (i + 1),
+      word: r[0], subject: r[1], tag: r[2], meaning: r[3], trap: r[4]
+    }));
+
+    // =========================================================================
+    // 4. TAB 4: 🎬 4 套 60 秒數學必考互動微課程
+    // =========================================================================
+    const LESSONS_DATA = [
+      { id:'mal1', title:'🔢 數與代數秒殺術：乘法公式・不等式與科學記號', tag:'計算防雷',
+        steps:[
+          { h:'1. 三大計算陷阱一次避開', body:'① 負數偶次方：(−2)² = 4，但 −2² = −4；② 不等式兩邊「同乘除負數」不等號必反轉；③ 科學記號係數必須嚴格滿足 1 ≤ a < 10！' },
+          { h:'2. 乘法公式看頭尾秒配', body:'遇到大數平方相減（如 998² − 4），立刻套用平方差 a² − b² = (a+b)(a−b) = 1000 × 996，3 秒心算零失誤！' },
+          { h:'3. 課中暫停闖關', quiz:{ q:'解不等式 −4x ≤ 12，請問 x 的正確範圍是？', opts:['(A) x ≥ −3（除負數變號）','(B) x ≤ −3'], ans:0, fb:'完全正確！兩邊同除以 −4 一定要立刻把 ≤ 翻轉成 ≥！' } }
+        ] },
+      { id:'mal2', title:'📈 二次函數秒殺術：頂點・平移與 x 軸交點數', tag:'代數必考',
+        steps:[
+          { h:'1. 頂點式 y = a(x − h)² + k', body:'看到這條式子三秒讀完資訊：a > 0 開口向上（有最小值 k），a < 0 開口向下（有最大值 k），頂點在 (h, k)（括號內記得變號）！' },
+          { h:'2. 平移口訣與草圖判交點', body:'左右移看括號「左加右減」，上下移看外面「上加下減」！要問跟 x 軸有幾個交點？直接畫草圖看頂點位置＋開口方向最準！' },
+          { h:'3. 課中暫停闖關', quiz:{ q:'二次函數 y = −3(x + 2)² − 1 與 x 軸有幾個交點？', opts:['(A) 0 個（頂點在 x 軸下方且開口向下）','(B) 2 個'], ans:0, fb:'神準！頂點 (−2, −1) 在 x 軸下方又開口繼續往下，永遠不會碰到 x 軸！' } }
+        ] },
+      { id:'mal3', title:'📐 幾何三大神器：畢氏・相似與圓角定理', tag:'幾何必考',
+        steps:[
+          { h:'1. 相似三角形最常錯的兩件事', body:'① 算平行底邊比（A字型）必須用「上 : 全」，絕不是上 : 下；② 相似形「面積比 ＝ 邊長比的平方」，邊長 2:3 面積必為 4:9！' },
+          { h:'2. 圓與三心口訣', body:'同弧「圓周角 ＝ 圓心角一半」、直徑對圓周角 ＝ 90°；直角三角形「外接圓半徑 ＝ 斜邊一半」、「內切圓半徑 ＝ (兩股和 − 斜邊) ÷ 2」！' },
+          { h:'3. 課中暫停闖關', quiz:{ q:'兩相似三角形對應邊長比為 3 : 5，若小三角形面積為 18，大三角形面積為何？', opts:['(A) 50（面積比 9 : 25）','(B) 30'], ans:0, fb:'漂亮！面積比 3² : 5² = 9 : 25，18 × (25/9) = 50！' } }
+        ] },
+      { id:'mal4', title:'📊 統計與機率秒殺術：盒狀圖與反面扣法', tag:'素養必考',
+        steps:[
+          { h:'1. 盒狀圖五點與平移規律', body:'左到右：最小、Q₁(25%)、Q₂中位數(50%)、Q₃(75%)、最大。全距 = 最大−最小；IQR = Q₃−Q₁。全班同加 5 分時，平均 +5 但全距與 IQR 完全不變！' },
+          { h:'2. 機率題「反面扣法」', body:'看到「至少出現一次正面」、「不是黑球」，用 1 減去完全相反的情形最快最準；投兩顆骰子總數 36 種，和為 7 佔 6/36 = 1/6！' },
+          { h:'3. 課中暫停闖關', quiz:{ q:'某班全體數學成績統一加 10 分（皆未滿百），則全班成績的「四分位距（IQR）」會？', opts:['(A) 維持不變','(B) 增加 10 分'], ans:0, fb:'100 分！Q₃ 和 Q₁ 同時加 10，相減時剛好抵銷，故 IQR 不變！' } }
+        ] }
+    ];
+
+    // =========================================================================
+    // 5. LOCALSTORAGE 與全域狀態 (cap2027_ma_*)
+    // =========================================================================
+    const LS = {
+      WRONG_QUIZ: 'cap2027_ma_wrong_quiz',
+      STREAK: 'cap2027_ma_streak',
+      LEARNED_VOCAB: 'cap2027_ma_learned_vocab',
+      WRONG_VOCAB: 'cap2027_ma_wrong_vocab',
+      READ_DONE: 'cap2027_ma_read_done',
+      STATS: 'cap2027_ma_stats',
+      MOCK_HISTORY: 'cap2027_ma_mock_history'
+    };
+
+    function readLS(k, def) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; }
+    }
+    function writeLS(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+
+    const state = {
+      tab: 'quiz',
+      speed: 1.0,
+      quizCat: '全部',
+      quizYear: '全年度',
+      quizAns: {},
+      similarOpen: {},
+      similarAns: {},
+      readSub: 'nonchoice', // nonchoice | geoSvg | reorder
+      caseIdx: { nonchoice: 0, geoSvg: 0 },
+      caseAns: {},
+      caseTip: {},
+      caseHl: {},
+      reorderPage: 0,
+      reorderPicked: [],
+      reorderState: '',
+      vocabView: 'all', // all | review | wrong
+      vocabCat: '全部',
+      vocabQuery: '',
+      vocabPage: 0,
+      lessonStep: {},
+      lessonQuizAns: {},
+      wrongQuiz: readLS(LS.WRONG_QUIZ, {}),
+      streak: readLS(LS.STREAK, { count: 0, lastDate: '' }),
+      learnedVocab: readLS(LS.LEARNED_VOCAB, []),
+      wrongVocab: readLS(LS.WRONG_VOCAB, {}),
+      readDone: readLS(LS.READ_DONE, {}),
+      stats: readLS(LS.STATS, {}),
+      mockHistory: readLS(LS.MOCK_HISTORY, [])
+    };
+
+    function recordStat(qid, isCorrect) {
+      if (!state.stats[qid]) state.stats[qid] = { ok: 0, ng: 0 };
+      if (isCorrect) state.stats[qid].ok += 1;
+      else state.stats[qid].ng += 1;
+      writeLS(LS.STATS, state.stats);
+    }
+
+    function getWrongQuizIds() {
+      return Object.keys(state.wrongQuiz).filter(k => state.wrongQuiz[k] > 0 && QUIZ_DATA.some(q => q.id === k));
+    }
+
+    function subBadgeClass(sub) {
+      if (sub === '數與量') return 'badge-num';
+      if (sub === '代數函數') return 'badge-alg';
+      if (sub === '幾何') return 'badge-geo';
+      return 'badge-sta';
+    }
+
+    // =========================================================================
+    // 6. 語音朗讀、Toast、Header 倒數與 Modal
+    // =========================================================================
+    function speakZh(text) {
+      try {
+        if (!('speechSynthesis' in window)) return showToast('此瀏覽器不支援語音朗讀');
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text).replace(/[（(][A-D][)）]/g, ''));
+        u.lang = 'zh-TW';
+        u.rate = state.speed;
+        const vs = window.speechSynthesis.getVoices();
+        const v = vs.find(x => x.lang.includes('zh-TW')) || vs.find(x => x.lang.includes('zh'));
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function toggleSpeed() {
+      state.speed = state.speed === 1.0 ? 0.75 : 1.0;
+      document.getElementById('speedBtn').textContent = state.speed === 0.75 ? '🐢 0.75x' : '🐇 1.0x';
+      showToast(state.speed === 0.75 ? '🐢 已切換 0.75x 慢速清晰朗讀' : '🐇 已切換 1.0x 標準語速');
+    }
+
+    let toastT = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function updateHeaderBadges() {
+      const days = Math.max(0, Math.ceil((new Date('2027-05-15T00:00:00+08:00') - new Date()) / 86400000));
+      document.getElementById('countdownBadge').textContent = `⏳ 距會考 ${days} 天`;
+      document.getElementById('streakBadge').textContent = `🔥 連續 ${state.streak.count || 0} 天`;
+    }
+
+    function openModal(html) {
+      document.getElementById('modalPanel').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      if (window._flashTimer) { clearInterval(window._flashTimer); window._flashTimer = null; }
+      if (window._mockTimer) { clearInterval(window._mockTimer); window._mockTimer = null; }
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function closeModalBackdrop(e) {
+      if (e.target.id === 'modalOverlay') closeModal();
+    }
+
+    function openInstallModal() {
+      const code = generateBackupCode();
+      openModal(`
+        <div class="modal-head">
+          <h3 style="margin:0;font-size:17px;font-weight:900;">📲 裝進 iPhone ＆ 進度備份還原</h3>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          <div style="padding:12px;border-radius:15px;background:#fffbeb;border:1.5px solid #fde68a;">
+            <strong style="color:#b45309;">🎉 五科全制霸！上傳到 GitHub 總部專案</strong><br/>
+            點下方下載乾淨的 <code>math.html</code>，連同更新後的五科總部 <code>index.html</code> 一起拖曳上傳至你的 GitHub 專案，孩子的 iPhone 五科總部就正式大功告成！
+          </div>
+          <div style="padding:12px;border-radius:15px;background:#eef2ff;border:1.5px solid #c7d2fe;">
+            <strong style="color:#3730a3;">💾 數學科進度備份／還原碼（換手機不歸零）</strong>
+            <div style="font-size:11.5px;color:#4b5563;margin:4px 0 8px;">複製下方代碼保存；換裝置後貼上按「還原」即可恢復答錯專區、80 組公式與模擬考紀錄！</div>
+            <textarea id="backupCodeBox" class="backup-area" placeholder="貼上 CAP2027MA_ 備份碼...">${code}</textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn btn-purple btn-sm" style="flex:1" onclick="copyBackupCode()">📋 一鍵複製備份碼</button>
+              <button class="btn btn-amb btn-sm" style="flex:1" onclick="restoreBackupCode()">🔄 貼上還原進度</button>
+            </div>
+          </div>
+          <button class="btn btn-sky btn-full" onclick="downloadCleanHtml()">⬇️ 立即下載乾淨的 math.html</button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 7. 主路由
+    // =========================================================================
+    function switchTab(t) {
+      state.tab = t;
+      ['quiz','reading','vocab','lessons','diag'].forEach(k => {
+        const b = document.getElementById('nav-' + k);
+        if (b) b.classList.toggle('active', k === t);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openWrongZone() {
+      state.quizCat = '🚨 答錯專區';
+      state.quizYear = '全年度';
+      switchTab('quiz');
+    }
+
+    function render() {
+      const el = document.getElementById('mainView');
+      if (state.tab === 'quiz') renderQuiz(el);
+      else if (state.tab === 'reading') renderReading(el);
+      else if (state.tab === 'vocab') renderVocab(el);
+      else if (state.tab === 'lessons') renderLessons(el);
+      else renderDiag(el);
+    }
+
+    // =========================================================================
+    // 8. TAB 1: 🎯 刷題闖關 + 🚨 答錯專區（重複練習＋類似範例多練習）
+    // =========================================================================
+    function speakQuizQ(qid) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (q) speakZh(q.q);
+    }
+
+    function speakDetective(qid) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (q) speakZh(`數學破案提醒！陷阱是：${q.trap}。解題步驟：${q.steps.join('。')}。${q.exp}`);
+    }
+
+    function openDetective(qid) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (!q) return;
+      openModal(`
+        <div class="modal-head">
+          <span style="font-size:16px;font-weight:900;">🕵️‍♂️ 解題小柴・數學破案（${q.year}・${q.subject}）</span>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="padding:11px;border-radius:14px;background:#fef2f2;border:1.5px solid #fca5a5;margin-bottom:10px;font-size:13px;">
+          <strong style="color:#b91c1c;">⚠️ 出題陷阱雷達：</strong>${q.trap}
+        </div>
+        <div style="padding:11px;border-radius:14px;background:#fffbeb;border:1.5px solid #fde68a;margin-bottom:10px;font-size:13px;">
+          <strong style="color:#b45309;">🎯 解題技巧步驟：</strong>
+          <ol style="margin:6px 0 0 18px;padding:0;line-height:1.7;">
+            ${q.steps.map(s => `<li>${s}</li>`).join('')}
+          </ol>
+        </div>
+        <div style="padding:11px;border-radius:14px;background:#f0fdf4;border:1.5px solid #a7f3d0;margin-bottom:12px;font-size:13px;">
+          <strong style="color:#065f46;">📖 完整詳解：</strong>${q.exp}
+        </div>
+        <button class="btn btn-amb btn-full" onclick="speakDetective('${q.id}')">🔊 語音教學（唸出破案步驟）</button>
+      `);
+    }
+
+    function pickQuizOpt(qid, idx) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (!q) return;
+      state.quizAns[qid] = idx;
+      const isOk = idx === q.ans;
+      recordStat(qid, isOk);
+      if (isOk) {
+        showToast('🎉 答對了！解題小柴給你按讚！');
+      } else {
+        state.wrongQuiz[qid] = (state.wrongQuiz[qid] || 0) + 1;
+        writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+        showToast('🚨 答錯已自動收入「答錯專區」！可點下方做類似範例');
+      }
+      render();
+    }
+
+    function retrySingleQuiz(qid) {
+      delete state.quizAns[qid];
+      showToast('🔄 已重置本題，請重新作答！');
+      render();
+    }
+
+    function retryAllWrongZone() {
+      const ids = getWrongQuizIds();
+      ids.forEach(id => {
+        delete state.quizAns[id];
+        delete state.similarAns[id];
+      });
+      showToast(`🔄 已重置 ${ids.length} 題錯題與類題，開始重新挑戰！`);
+      render();
+    }
+
+    function toggleSimilar(qid) {
+      state.similarOpen[qid] = !state.similarOpen[qid];
+      render();
+    }
+
+    function pickSimilarOpt(qid, oi) {
+      const sim = SIMILAR_DATA[qid];
+      if (!sim) return;
+      state.similarAns[qid] = oi;
+      if (oi === sim.ans) showToast('🌟 類題答對了！這個數學觀念你完全搞懂了！');
+      else showToast('💡 類題再看一次解析，按重練再試一次！');
+      render();
+    }
+
+    function retrySimilar(qid) {
+      delete state.similarAns[qid];
+      render();
+    }
+
+    function clearWrongQuiz(qid) {
+      delete state.wrongQuiz[qid];
+      delete state.quizAns[qid];
+      delete state.similarOpen[qid];
+      delete state.similarAns[qid];
+      writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+      showToast('✅ 太棒了！已將此題從答錯專區移出！');
+      render();
+    }
+
+    function renderQuiz(el) {
+      const wrongIds = getWrongQuizIds();
+      const wrongCount = wrongIds.length;
+      const cats = ['全部','🚨 答錯專區','🔥 A++ 魔王','🔢 數與量','📈 代數函數','📐 幾何','📊 統計機率'];
+      const years = ['全年度','115年','114年','113年','112年','111年','110年'];
+
+      const catRow = cats.map(c => {
+        const isWrongPill = c === '🚨 答錯專區';
+        const label = isWrongPill ? `🚨 答錯專區 (${wrongCount})` : c;
+        const extraCls = isWrongPill ? 'pill-alert' : '';
+        return `<button class="pill ${extraCls} ${state.quizCat === c ? 'active' : ''}" onclick="state.quizCat='${c}';render()">${label}</button>`;
+      }).join('');
+      const yearRow = years.map(y => `<button class="pill ${state.quizYear === y ? 'active' : ''}" onclick="state.quizYear='${y}';render()">${y}</button>`).join('');
+
+      const list = QUIZ_DATA.filter(q => {
+        if (state.quizYear !== '全年度' && q.year !== state.quizYear) return false;
+        if (state.quizCat === '🚨 答錯專區') return (state.wrongQuiz[q.id] || 0) > 0;
+        if (state.quizCat === '🔥 A++ 魔王') return q.boss;
+        if (state.quizCat === '🔢 數與量') return q.subject === '數與量';
+        if (state.quizCat === '📈 代數函數') return q.subject === '代數函數';
+        if (state.quizCat === '📐 幾何') return q.subject === '幾何';
+        if (state.quizCat === '📊 統計機率') return q.subject === '統計機率';
+        return true;
+      });
+
+      const isWrongZone = state.quizCat === '🚨 答錯專區';
+      const wrongZoneBanner = isWrongZone ? `
+        <section class="wrong-banner">
+          <div class="flex-between mb-2">
+            <div>
+              <div style="font-size:15.5px;font-weight:900;color:#b91c1c;">🚨 數學科答錯專區（重複練習＋類似範例）</div>
+              <div style="font-size:12px;color:#7f1d1d;margin-top:2px;">
+                目前共有 <strong>${wrongCount} 題</strong> 自動收錄的錯題，每題皆附同考點「✨ 類似範例」反覆演練！
+              </div>
+            </div>
+          </div>
+          ${wrongCount > 0 ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              <button class="btn btn-amb btn-sm" style="padding:9px;" onclick="retryAllWrongZone()">🔄 全部重新作答</button>
+              <button class="btn btn-purple btn-sm" style="padding:9px;" onclick="startWrongDrill()">⚡ 錯題＋類題特訓</button>
+            </div>
+          ` : ''}
+        </section>
+      ` : '';
+
+      const cards = list.length === 0
+        ? `<div class="clay-card" style="text-align:center;padding:28px;">
+            <div style="font-size:36px;">🏆🐕</div>
+            <div style="font-weight:900;margin-top:6px;">${isWrongZone ? '太強了！目前數學答錯專區是空的（零錯題）！' : '這個篩選條件目前沒有題目喔！'}</div>
+            ${isWrongZone ? `<div style="font-size:12px;color:#6b7280;margin-top:4px;">平常刷題、快閃或模擬考只要答錯，都會自動記錄到這裡並附上類似範例讓你多練習。</div>` : ''}
+          </div>`
+        : list.map(q => {
+            const picked = state.quizAns[q.id];
+            const wrongCnt = state.wrongQuiz[q.id] || 0;
+            const sim = SIMILAR_DATA[q.id];
+            const simOpen = !!state.similarOpen[q.id];
+            const simPicked = state.similarAns[q.id];
+
+            const opts = q.opts.map((o, oi) => {
+              let cls = '';
+              if (picked !== undefined) {
+                if (oi === q.ans) cls = 'correct';
+                else if (oi === picked) cls = 'wrong';
+              }
+              return `<button class="opt-btn ${cls}" onclick="pickQuizOpt('${q.id}', ${oi})">${o}</button>`;
+            }).join('');
+
+            const simHtml = (sim && simOpen) ? `
+              <div class="similar-box">
+                <div class="flex-between mb-2">
+                  <span class="badge badge-amb">✨ 類似範例多做練習・${sim.tag}</span>
+                  <div class="flex-wrap">
+                    <button class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:11px;" onclick="speakZh('${sim.q.replace(/'/g,'')}')">🔊</button>
+                    ${simPicked !== undefined ? `<button class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:11px;" onclick="retrySimilar('${q.id}')">🔄 重練類題</button>` : ''}
+                  </div>
+                </div>
+                <div style="font-size:14px;font-weight:800;line-height:1.65;color:#1e1b4b;">${sim.q}</div>
+                <div class="opt-list">
+                  ${sim.opts.map((so, soi) => {
+                    let scls = '';
+                    if (simPicked !== undefined) {
+                      if (soi === sim.ans) scls = 'correct';
+                      else if (soi === simPicked) scls = 'wrong';
+                    }
+                    return `<button class="opt-btn ${scls}" onclick="pickSimilarOpt('${q.id}', ${soi})">${so}</button>`;
+                  }).join('')}
+                </div>
+                ${simPicked !== undefined ? `
+                  <div class="tip-box" style="margin-top:8px;background:${simPicked === sim.ans ? '#ecfdf5' : '#fef2f2'};border-color:${simPicked === sim.ans ? '#6ee7b7' : '#fca5a5'};color:${simPicked === sim.ans ? '#065f46' : '#991b1b'};">
+                    <strong>${simPicked === sim.ans ? '🌟 類題完全答對！計算觀念成功打通！' : `💡 類題正解：${sim.opts[sim.ans]}`}</strong><br/>
+                    ${sim.exp}
+                  </div>
+                ` : ''}
+              </div>
+            ` : '';
+
+            return `
+              <article class="clay-card" style="${wrongCnt > 0 && isWrongZone ? 'border-color:#fca5a5;' : ''}">
+                <div class="flex-between mb-2">
+                  <div class="flex-wrap">
+                    <span class="badge badge-amb">${q.year}</span>
+                    <span class="badge ${subBadgeClass(q.subject)}">${q.subject}</span>
+                    ${q.boss ? '<span class="badge badge-red">🔥 A++ 魔王</span>' : ''}
+                    ${wrongCnt > 0 ? `<span class="badge badge-red">🚨 累計錯 ${wrongCnt} 次</span>` : ''}
+                  </div>
+                  <div class="flex-wrap">
+                    <button class="btn btn-soft btn-sm" onclick="speakQuizQ('${q.id}')">🔊</button>
+                    <button class="btn btn-amb btn-sm" onclick="openDetective('${q.id}')">🕵️‍♂️ 數學破案</button>
+                  </div>
+                </div>
+                <div style="font-size:15px;font-weight:700;line-height:1.72;">${q.q}</div>
+                <div class="opt-list">${opts}</div>
+                ${picked !== undefined ? `
+                  <div class="tip-box">
+                    <strong>${picked === q.ans ? '🎉 答對了！' : `💡 正解：${q.opts[q.ans]}（已自動記錄至答錯專區）`}</strong><br/>
+                    ${q.exp}
+                  </div>
+                ` : ''}
+                <div class="flex-wrap" style="margin-top:10px;padding-top:9px;border-top:1.5px dashed #fde68a;justify-content:space-between;">
+                  <div class="flex-wrap">
+                    ${picked !== undefined ? `<button class="btn btn-soft btn-sm" onclick="retrySingleQuiz('${q.id}')">🔄 重練此題</button>` : ''}
+                    ${sim ? `<button class="btn btn-purple btn-sm" onclick="toggleSimilar('${q.id}')">✨ ${simOpen ? '收合類似範例' : '類似範例多練習'}</button>` : ''}
+                  </div>
+                  ${wrongCnt > 0 ? `<button class="btn btn-emerald btn-sm" onclick="clearWrongQuiz('${q.id}')">✓ 已搞懂，移出專區</button>` : ''}
+                </div>
+                ${simHtml}
+              </article>
+            `;
+          }).join('');
+
+      el.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button class="btn btn-purple btn-md" style="padding:11px 8px;" onclick="startFlashQuiz()">⚡ 每日 5 題快閃</button>
+          <button class="btn btn-amb btn-md" style="padding:11px 8px;" onclick="startMockExam()">⏱️ 15 題限時模擬考</button>
+        </div>
+        <div class="pill-row">${catRow}</div>
+        <div class="pill-row">${yearRow}</div>
+        ${wrongZoneBanner}
+        <div style="font-size:12px;font-weight:800;color:#b45309;margin:0 4px 10px;">共顯示 ${list.length} / ${QUIZ_DATA.length} 題（每題皆附 1 對 1 類似範例練習）</div>
+        ${cards}
+      `;
+    }
+
+    // --- WRONG ZONE + SIMILAR EXAMPLES DRILL MODAL ---
+    let wDrill = { items: [], idx: 0, ok: 0, picked: undefined };
+
+    function startWrongDrill() {
+      const ids = getWrongQuizIds().sort(() => Math.random() - 0.5).slice(0, 4);
+      if (ids.length === 0) return showToast('目前答錯專區沒有錯題喔！');
+      const items = [];
+      ids.forEach(id => {
+        const orig = QUIZ_DATA.find(q => q.id === id);
+        if (orig) {
+          items.push({ kind: '原錯題重練', id: orig.id, subject: orig.subject, q: orig.q, opts: orig.opts, ans: orig.ans, exp: orig.exp });
+          const sim = SIMILAR_DATA[id];
+          if (sim) {
+            items.push({ kind: `✨ 類似範例（${sim.tag}）`, id: orig.id, isSimilar: true, subject: orig.subject, q: sim.q, opts: sim.opts, ans: sim.ans, exp: sim.exp });
+          }
+        }
+      });
+      wDrill = { items, idx: 0, ok: 0, picked: undefined };
+      renderWrongDrill();
+    }
+
+    function pickWrongDrillOpt(oi) {
+      if (wDrill.picked !== undefined) return;
+      wDrill.picked = oi;
+      const cur = wDrill.items[wDrill.idx];
+      if (oi === cur.ans) { wDrill.ok++; showToast('🎉 答對了！'); }
+      else {
+        if (!cur.isSimilar) {
+          state.wrongQuiz[cur.id] = (state.wrongQuiz[cur.id] || 0) + 1;
+          writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+        }
+        showToast('💡 看一下下方詳解再繼續！');
+      }
+      renderWrongDrill();
+    }
+
+    function nextWrongDrill() { wDrill.idx++; wDrill.picked = undefined; renderWrongDrill(); }
+
+    function renderWrongDrill() {
+      if (wDrill.idx >= wDrill.items.length) {
+        openModal(`
+          <div class="modal-head">
+            <span style="font-size:16px;font-weight:900;">⚡ 錯題＋類題連刷特訓完成！</span>
+            <button class="close-x" onclick="closeModal();render();">✕</button>
+          </div>
+          <div class="grade-banner">
+            <div style="font-size:34px;">${wDrill.ok === wDrill.items.length ? '🏆' : '💪'}</div>
+            <div style="font-size:20px;font-weight:900;color:#b45309;margin:4px 0;">答對 ${wDrill.ok} / ${wDrill.items.length} 題</div>
+            <div style="font-size:12.5px;color:#4b5563;">先重練原錯題、馬上接類似範例，這是最強的數學考前補洞法！</div>
+          </div>
+          <button class="btn btn-purple btn-full" onclick="startWrongDrill()">🔄 再練一輪錯題＋類題</button>
+          <button class="btn btn-soft btn-full" style="margin-top:8px;" onclick="closeModal();render();">返回答錯專區</button>
+        `);
+        return;
+      }
+
+      const cur = wDrill.items[wDrill.idx];
+      const picked = wDrill.picked;
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:${cur.isSimilar ? '#4338ca' : '#b91c1c'};font-size:13.5px;">⚡ 錯題＋類題特訓 (${wDrill.idx + 1}/${wDrill.items.length})</span>
+          <button class="close-x" onclick="closeModal();render();">✕</button>
+        </div>
+        <div class="flex-wrap mb-2">
+          <span class="badge ${cur.isSimilar ? 'badge-amb' : 'badge-red'}">${cur.kind}</span>
+          <span class="badge ${subBadgeClass(cur.subject)}">${cur.subject}</span>
+        </div>
+        <div style="font-size:14.5px;font-weight:700;line-height:1.7;">${cur.q}</div>
+        <div class="opt-list">
+          ${cur.opts.map((o, oi) => {
+            let cls = '';
+            if (picked !== undefined) {
+              if (oi === cur.ans) cls = 'correct';
+              else if (oi === picked) cls = 'wrong';
+            }
+            return `<button class="opt-btn ${cls}" onclick="pickWrongDrillOpt(${oi})">${o}</button>`;
+          }).join('')}
+        </div>
+        ${picked !== undefined ? `
+          <div class="tip-box">
+            <strong>${picked === cur.ans ? '🎉 答對了！' : `💡 正解：${cur.opts[cur.ans]}`}</strong><br/>
+            ${cur.exp}
+          </div>
+          <button class="btn btn-amb btn-full" style="margin-top:10px;" onclick="nextWrongDrill()">
+            ${wDrill.idx < wDrill.items.length - 1 ? '下一題 →' : '🏁 查看特訓結算'}
+          </button>
+        ` : ''}
+      `);
+    }
+
+    // --- DAILY 5-QUESTION FLASH CHALLENGE ---
+    let flash = { qs: [], idx: 0, res: [], sec: 0 };
+    function fmtClock(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+
+    function startFlashQuiz() {
+      const wrongIds = getWrongQuizIds();
+      const wPool = QUIZ_DATA.filter(q => wrongIds.includes(q.id)).sort(() => Math.random() - 0.5);
+      const oPool = QUIZ_DATA.filter(q => !wrongIds.includes(q.id)).sort(() => Math.random() - 0.5);
+      flash = { qs: [...wPool, ...oPool].slice(0, 5), idx: 0, res: [], sec: 0 };
+      if (window._flashTimer) clearInterval(window._flashTimer);
+      window._flashTimer = setInterval(() => {
+        flash.sec++;
+        const c = document.getElementById('flashClock');
+        if (c) c.textContent = fmtClock(flash.sec);
+      }, 1000);
+      renderFlash();
+    }
+
+    function ansFlash(oi) {
+      const cur = flash.qs[flash.idx];
+      const ok = oi === cur.ans;
+      recordStat(cur.id, ok);
+      flash.res.push(ok);
+      if (!ok) {
+        state.wrongQuiz[cur.id] = (state.wrongQuiz[cur.id] || 0) + 1;
+        writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+      }
+      flash.idx++;
+      if (flash.idx >= flash.qs.length) {
+        if (window._flashTimer) { clearInterval(window._flashTimer); window._flashTimer = null; }
+        const today = new Date().toISOString().slice(0, 10);
+        if (state.streak.lastDate !== today) {
+          state.streak.count = (state.streak.count || 0) + 1;
+          state.streak.lastDate = today;
+          writeLS(LS.STREAK, state.streak);
+          updateHeaderBadges();
+        }
+      }
+      renderFlash();
+    }
+
+    function renderFlash() {
+      const lights = flash.qs.map((_, i) => {
+        const bg = i < flash.res.length ? (flash.res[i] ? '#10b981' : '#ef4444') : (i === flash.idx ? '#d97706' : '#e2e8f0');
+        return `<div style="flex:1;height:8px;border-radius:999px;background:${bg};"></div>`;
+      }).join('');
+
+      if (flash.idx >= flash.qs.length) {
+        const score = flash.res.filter(Boolean).length;
+        const missed = 5 - score;
+        openModal(`
+          <div class="modal-head">
+            <span style="font-size:16px;font-weight:900;">⚡ 每日 5 題快閃結算</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+          <div class="grade-banner">
+            <div style="font-size:32px;">${score === 5 ? '🏆' : score >= 4 ? '🎉' : '💪'}</div>
+            <div style="font-size:20px;font-weight:900;color:#b45309;margin:4px 0;">答對 ${score} / 5 題！</div>
+            <div style="font-size:13px;font-weight:800;color:#4b5563;">用時 ${fmtClock(flash.sec)} ｜ 連續挑戰 ${state.streak.count} 天</div>
+            ${missed > 0 ? `<div style="font-size:12px;color:#b91c1c;margin-top:5px;">🚨 答錯的 ${missed} 題已自動收入「答錯專區」！</div>` : ''}
+          </div>
+          ${missed > 0 ? `<button class="btn btn-amb btn-full" style="margin-bottom:8px;" onclick="closeModal();openWrongZone();">🚨 立刻去答錯專區練類題</button>` : ''}
+          <button class="btn btn-purple btn-full" onclick="startFlashQuiz()">⚡ 再挑戰一輪</button>
+          <button class="btn btn-soft btn-full" style="margin-top:8px;" onclick="closeModal();render();">返回刷題畫面</button>
+        `);
+        return;
+      }
+
+      const cur = flash.qs[flash.idx];
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:#b45309;">⚡ 每日快閃 (${flash.idx + 1}/5)</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="flashClock" class="badge badge-amb" style="font-family:monospace;">${fmtClock(flash.sec)}</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;margin-bottom:12px;">${lights}</div>
+        <div class="badge ${subBadgeClass(cur.subject)} mb-2">${cur.year} ・ ${cur.subject}</div>
+        <div style="font-size:14.5px;font-weight:700;line-height:1.7;">${cur.q}</div>
+        <div class="opt-list">
+          ${cur.opts.map((o, oi) => `<button class="opt-btn" onclick="ansFlash(${oi})">${o}</button>`).join('')}
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 9. TAB 2: 📐 非選與素養 (非選題拆解 / SVG 幾何圖解 / 解題步驟積木)
+    // =========================================================================
+    function ansCaseQ(qid, oi, ans) {
+      state.caseAns[qid] = oi;
+      const ok = oi === ans;
+      recordStat(qid, ok);
+      if (ok) {
+        state.readDone[qid] = true;
+        writeLS(LS.READ_DONE, state.readDone);
+        showToast('🎉 答對了！非選與素養滿分穩了！');
+      } else {
+        showToast('💡 點下方解題技巧看看關鍵步驟在哪一段！');
+      }
+      render();
+    }
+
+    function toggleCaseTip(pid, qid, hlPara) {
+      const sub = state.readSub;
+      const p = CASE_SETS[sub][state.caseIdx[sub]];
+      const q = p.qs.find(x => x.id === qid);
+      const open = !state.caseTip[qid];
+      state.caseTip[qid] = open;
+      state.caseHl[pid] = open ? hlPara : null;
+      render();
+      if (open && q) speakZh(`第 ${hlPara + 1} 段破題步驟：${q.tip}`);
+    }
+
+    function jumpCasePara(pid, pIdx) {
+      const el = document.getElementById(`cpara-${pid}-${pIdx}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function speakCaseArticle() {
+      const sub = state.readSub;
+      const p = CASE_SETS[sub][state.caseIdx[sub]];
+      if (p) speakZh(p.title + '。' + p.paras.join('。'));
+    }
+
+    function renderReading(el) {
+      const subTabs = [
+        ['nonchoice', '📝 非選題拆解 (4)'],
+        ['geoSvg', '📐 幾何圖解素養 (4)'],
+        ['reorder', '🧩 解題步驟積木 (8)']
+      ].map(([k, lbl]) => `<button class="pill ${state.readSub === k ? 'active' : ''}" onclick="state.readSub='${k}';render()">${lbl}</button>`).join('');
+
+      if (state.readSub === 'reorder') {
+        const cur = REORDER_DATA[state.reorderPage];
+        const scrambled = cur.chunks.map((txt, idx) => ({ txt, idx }))
+          .sort((a, b) => ((a.idx * 7 + state.reorderPage * 3) % 5) - ((b.idx * 7 + state.reorderPage * 3) % 5));
+        const placedHtml = state.reorderPicked.length === 0
+          ? `<span style="font-size:12.5px;color:#b45309;font-weight:700;">👇 點下方積木，依正確解題步驟排好！</span>`
+          : state.reorderPicked.map((origIdx, pos) => `<button class="chip-block placed" onclick="removeBlock(${pos})">${cur.chunks[origIdx]}</button>`).join('');
+        const bankHtml = scrambled.map(item => {
+          const used = state.reorderPicked.includes(item.idx);
+          return `<button class="chip-block ${used ? 'used' : ''}" onclick="pickBlock(${item.idx})">${item.txt}</button>`;
+        }).join('');
+
+        el.innerHTML = `
+          <div class="pill-row">${subTabs}</div>
+          <section class="clay-card">
+            <div class="flex-between mb-2">
+              <div class="flex-wrap">
+                <span class="badge ${subBadgeClass(cur.subject)}">${cur.subject}</span>
+                <span class="badge badge-amb">第 ${state.reorderPage + 1} / ${REORDER_DATA.length} 關・${cur.tag}</span>
+              </div>
+              <button class="btn btn-soft btn-sm" onclick="showToast('💡 ${cur.hint}')">💡 提示</button>
+            </div>
+            <div style="font-size:14.5px;font-weight:800;margin-bottom:10px;">${cur.prompt}</div>
+            <div class="block-zone">${placedHtml}</div>
+            <div class="flex-wrap mb-3">${bankHtml}</div>
+            ${state.reorderState === 'ok' ? `<div class="tip-box" style="background:#d1fae5;border-color:#10b981;color:#065f46;">🎉 太厲害了！解題步驟完全正確！<br/><strong>${cur.chunks.join(' ')}</strong></div>` : ''}
+            ${state.reorderState === 'ng' ? `<div class="tip-box" style="background:#fee2e2;border-color:#ef4444;color:#991b1b;">💡 步驟順序差一點點！點上方積木可退回重排，提示：${cur.hint}</div>` : ''}
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn btn-soft btn-sm" onclick="state.reorderPicked=[];state.reorderState='';render()">🔄 重排</button>
+              <button class="btn btn-amb btn-md" style="flex:1" onclick="checkReorder()">✨ 檢查過關</button>
+            </div>
+            <div class="pager">
+              <button class="btn btn-soft btn-sm" ${state.reorderPage === 0 ? 'disabled' : ''} onclick="moveReorder(-1)">← 上一關</button>
+              <span style="font-size:12px;font-weight:800;color:#6b7280;">第 ${state.reorderPage + 1} / ${REORDER_DATA.length} 關</span>
+              <button class="btn btn-soft btn-sm" ${state.reorderPage === REORDER_DATA.length - 1 ? 'disabled' : ''} onclick="moveReorder(1)">下一關 →</button>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      const sub = state.readSub;
+      const list = CASE_SETS[sub];
+      const idx = state.caseIdx[sub] || 0;
+      const p = list[idx];
+      const switcher = list.map((x, i) => `<button class="pill ${i === idx ? 'active' : ''}" onclick="state.caseIdx['${sub}']=${i};render()">${x.title.slice(0, 12)}</button>`).join('');
+      const hlIdx = state.caseHl[p.id];
+
+      const parasHtml = p.paras.map((txt, pi) => `
+        <div id="cpara-${p.id}-${pi}" class="para-box ${hlIdx === pi ? 'hl' : ''}">
+          <span class="para-tag">【重點 ${pi + 1}】</span>${txt}
+        </div>
+      `).join('');
+
+      const qsHtml = p.qs.map(q => {
+        const picked = state.caseAns[q.id];
+        const tipOpen = !!state.caseTip[q.id];
+        const opts = q.opts.map((o, oi) => {
+          let cls = '';
+          if (picked !== undefined) {
+            if (oi === q.ans) cls = 'correct';
+            else if (oi === picked) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" onclick="ansCaseQ('${q.id}',${oi},${q.ans})">${o}</button>`;
+        }).join('');
+
+        return `
+          <div class="clay-card">
+            <div style="font-size:14.5px;font-weight:800;line-height:1.6;">${q.q}</div>
+            <div class="opt-list">${opts}</div>
+            <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;">
+              <button class="btn btn-amb btn-sm" onclick="toggleCaseTip('${p.id}','${q.id}',${q.hlPara})">
+                🎯 ${tipOpen ? '收合解題技巧' : '解題技巧（語音＋高亮步驟）'}
+              </button>
+              ${tipOpen ? `<button class="btn btn-soft btn-sm" onclick="jumpCasePara('${p.id}',${q.hlPara})">📍 看重點 ${q.hlPara + 1}</button>` : ''}
+            </div>
+            ${tipOpen ? `<div class="tip-box"><strong>🎯 破題關鍵：</strong>${q.tip}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="pill-row">${subTabs}</div>
+        <div class="pill-row">${switcher}</div>
+        <article class="clay-card">
+          <div class="flex-between mb-2">
+            <span class="badge badge-amb">${p.year}</span>
+            <button class="btn btn-soft btn-sm" onclick="speakCaseArticle()">🔊 朗讀題幹</button>
+          </div>
+          <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;">${p.title}</h3>
+          ${p.svg ? `<div class="svg-box">${p.svg}</div>` : ''}
+          ${parasHtml}
+        </article>
+        ${qsHtml}
+      `;
+    }
+
+    function pickBlock(idx) {
+      if (!state.reorderPicked.includes(idx)) { state.reorderPicked.push(idx); state.reorderState = ''; render(); }
+    }
+    function removeBlock(pos) { state.reorderPicked.splice(pos, 1); state.reorderState = ''; render(); }
+    function checkReorder() {
+      const cur = REORDER_DATA[state.reorderPage];
+      if (state.reorderPicked.length < cur.chunks.length) return showToast('還有積木還沒排上去喔！');
+      const ok = state.reorderPicked.every((v, i) => v === i);
+      state.reorderState = ok ? 'ok' : 'ng';
+      if (ok) speakZh(cur.chunks.join(''));
+      render();
+    }
+    function moveReorder(d) {
+      state.reorderPage = Math.max(0, Math.min(REORDER_DATA.length - 1, state.reorderPage + d));
+      state.reorderPicked = []; state.reorderState = ''; render();
+    }
+
+    // =========================================================================
+    // 10. TAB 3: 🐾 80 組必背數學公式與觀念庫 (每頁 10 組 + 複習區 + 自動測驗)
+    // =========================================================================
+    function getFilteredVocab() {
+      const q = (state.vocabQuery || '').trim().toLowerCase();
+      return VOCAB_DATA.filter(v => {
+        if (state.vocabView === 'review' && !state.learnedVocab.includes(v.id)) return false;
+        if (state.vocabView === 'wrong' && !(state.wrongVocab[v.id] > 0)) return false;
+        if (state.vocabCat !== '全部' && v.subject !== state.vocabCat) return false;
+        if (q && !(v.word.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q) || v.trap.toLowerCase().includes(q) || v.tag.toLowerCase().includes(q))) return false;
+        return true;
+      });
+    }
+
+    function toggleVocabLearned(vid) {
+      const wasLearned = state.learnedVocab.includes(vid);
+      if (wasLearned) {
+        state.learnedVocab = state.learnedVocab.filter(x => x !== vid);
+        showToast('已移回「尚未學習」');
+      } else {
+        state.learnedVocab.push(vid);
+        showToast('✅ 已標記學會並同步收入複習區！');
+      }
+      writeLS(LS.LEARNED_VOCAB, state.learnedVocab);
+
+      if (!wasLearned && state.vocabView === 'all') {
+        const list = getFilteredVocab();
+        const slice = list.slice(state.vocabPage * 10, state.vocabPage * 10 + 10);
+        if (slice.length > 0 && slice.every(item => state.learnedVocab.includes(item.id))) {
+          render();
+          setTimeout(() => startVocabGame(slice), 320);
+          return;
+        }
+      }
+      render();
+    }
+
+    function speakVocabItem(vid) {
+      const v = VOCAB_DATA.find(x => x.id === vid);
+      if (v) speakZh(`${v.word}，${v.meaning}。陷阱提醒：${v.trap}`);
+    }
+
+    function renderVocab(el) {
+      const total = VOCAB_DATA.length;
+      const learned = state.learnedVocab.length;
+      const unlearned = total - learned;
+      const pct = Math.round((learned / total) * 100);
+      const wrongCnt = Object.keys(state.wrongVocab).filter(k => state.wrongVocab[k] > 0).length;
+
+      const list = getFilteredVocab();
+      const totalPages = Math.max(1, Math.ceil(list.length / 10));
+      if (state.vocabPage >= totalPages) state.vocabPage = 0;
+      const slice = list.slice(state.vocabPage * 10, state.vocabPage * 10 + 10);
+      const pageDone = slice.filter(v => state.learnedVocab.includes(v.id)).length;
+
+      const viewTabs = [
+        ['all', `📚 全部公式 (${total})`],
+        ['review', `🔄 複習區 (${learned})`],
+        ['wrong', `🚨 公式錯題 (${wrongCnt})`]
+      ].map(([k, l]) => `<button class="pill ${state.vocabView === k ? 'active' : ''}" onclick="state.vocabView='${k}';state.vocabPage=0;render()">${l}</button>`).join('');
+
+      const catTabs = ['全部','數與量','代數函數','幾何','統計機率'].map(c =>
+        `<button class="pill ${state.vocabCat === c ? 'active' : ''}" onclick="state.vocabCat='${c}';state.vocabPage=0;render()">${c}</button>`
+      ).join('');
+
+      const cards = slice.length === 0
+        ? `<div class="clay-card" style="text-align:center;padding:24px;font-weight:800;color:#6b7280;">目前這個分類沒有公式觀念喔！</div>`
+        : slice.map((v, idx) => {
+            const isDone = state.learnedVocab.includes(v.id);
+            const wTimes = state.wrongVocab[v.id] || 0;
+            const num = state.vocabPage * 10 + idx + 1;
+            return `
+              <div class="clay-card" style="border-color:${isDone ? '#6ee7b7' : 'var(--card-border)'};">
+                <div class="flex-between mb-2">
+                  <div class="flex-wrap">
+                    <span class="badge badge-amb">#${num}</span>
+                    <span style="font-size:16.5px;font-weight:900;color:#262b33;">${v.word}</span>
+                    <span class="badge ${subBadgeClass(v.subject)}">${v.subject}・${v.tag}</span>
+                    ${wTimes > 0 ? `<span class="badge badge-red">錯 ${wTimes} 次</span>` : ''}
+                  </div>
+                  <div class="flex-wrap">
+                    <button class="btn btn-soft btn-sm" onclick="speakVocabItem('${v.id}')">🔊</button>
+                    <button class="btn ${isDone ? 'btn-amb' : 'btn-soft'} btn-sm" onclick="toggleVocabLearned('${v.id}')">${isDone ? '✅ 已學會' : '○ 標記學會'}</button>
+                  </div>
+                </div>
+                <div style="font-size:13.5px;font-weight:700;color:#262b33;">📖 ${v.meaning}</div>
+                <div style="font-size:12px;font-weight:700;color:#b45309;margin-top:4px;">⚠️ 考點提醒：${v.trap}</div>
+              </div>
+            `;
+          }).join('');
+
+      el.innerHTML = `
+        <section class="clay-card">
+          <div class="flex-between mb-2">
+            <span style="font-size:14px;font-weight:900;color:#b45309;">🐾 80 組數學必背公式與觀念儀表板</span>
+            <span class="badge badge-amb">完成率 ${pct}%</span>
+          </div>
+          <div class="progress-track mb-2">
+            <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#fbbf24,#d97706);"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:12px;font-weight:900;">
+            <div style="padding:7px;border-radius:12px;background:#fffbeb;">全部<div style="font-size:17px;">${total}</div></div>
+            <div style="padding:7px;border-radius:12px;background:#d1fae5;color:#065f46;">已學會<div style="font-size:17px;">${learned}</div></div>
+            <div style="padding:7px;border-radius:12px;background:#fef3c7;color:#92400e;">尚未學<div style="font-size:17px;">${unlearned}</div></div>
+          </div>
+          <input id="vocabSearchBox" class="search-input" style="margin-top:10px;" value="${state.vocabQuery}" placeholder="🔍 搜尋公式（如畢氏、頂點、判別式、IQR、外心）..." oninput="state.vocabQuery=this.value;state.vocabPage=0;render();const b=document.getElementById('vocabSearchBox');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length);}" />
+        </section>
+
+        <div class="pill-row">${viewTabs}</div>
+        <div class="pill-row">${catTabs}</div>
+
+        <div class="flex-between mb-2" style="padding:0 4px;">
+          <span style="font-size:12px;font-weight:800;color:#b45309;">本頁進度 ${pageDone} / ${slice.length}（滿 10 組自動觸發測驗）</span>
+          ${slice.length > 0 ? `<button class="btn btn-purple btn-sm" onclick="startVocabGamePage()">🎮 測驗本頁 ${slice.length} 組</button>` : ''}
+        </div>
+
+        ${cards}
+
+        <div class="pager">
+          <button class="btn btn-soft btn-sm" ${state.vocabPage === 0 ? 'disabled' : ''} onclick="state.vocabPage--;render();window.scrollTo({top:0,behavior:'smooth'})">← 上一頁</button>
+          <span style="font-size:12px;font-weight:800;color:#6b7280;">第 ${state.vocabPage + 1} / ${totalPages} 頁（每頁 10 組）</span>
+          <button class="btn btn-soft btn-sm" ${state.vocabPage >= totalPages - 1 ? 'disabled' : ''} onclick="state.vocabPage++;render();window.scrollTo({top:0,behavior:'smooth'})">下一頁 →</button>
+        </div>
+      `;
+    }
+
+    // --- 10-FORMULA AUTO QUIZ MINI-GAME ---
+    let vGame = { items: [], idx: 0, ok: 0, ng: 0 };
+
+    function startVocabGamePage() {
+      const list = getFilteredVocab();
+      const slice = list.slice(state.vocabPage * 10, state.vocabPage * 10 + 10);
+      if (slice.length > 0) startVocabGame(slice);
+    }
+
+    function startVocabGame(slice) {
+      vGame = { items: [...slice].sort(() => Math.random() - 0.5), idx: 0, ok: 0, ng: 0 };
+      renderVocabGame();
+    }
+
+    function pickVocabGameOpt(chosenId) {
+      const cur = vGame.items[vGame.idx];
+      if (chosenId === cur.id) { vGame.ok++; showToast('🎉 答對了！'); }
+      else {
+        vGame.ng++;
+        state.wrongVocab[cur.id] = (state.wrongVocab[cur.id] || 0) + 1;
+        writeLS(LS.WRONG_VOCAB, state.wrongVocab);
+        showToast(`💡 正解：${cur.meaning}（已存入公式錯題區）`);
+      }
+      vGame.idx++;
+      renderVocabGame();
+    }
+
+    function renderVocabGame() {
+      if (vGame.idx >= vGame.items.length) {
+        openModal(`
+          <div class="modal-head">
+            <span style="font-size:16px;font-weight:900;">🎮 公式觀念測驗結算</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+          <div class="grade-banner">
+            <div style="font-size:32px;">${vGame.ng === 0 ? '👑' : '🌟'}</div>
+            <div style="font-size:20px;font-weight:900;color:#b45309;">答對 ${vGame.ok} / ${vGame.items.length} 組</div>
+            <div style="font-size:12.5px;color:#4b5563;margin-top:4px;">${vGame.ng > 0 ? `答錯的 ${vGame.ng} 組已自動收入 🚨 公式錯題區！` : '全數過關！這 10 組數學核心公式已經穩穩記住！'}</div>
+          </div>
+          <button class="btn btn-amb btn-full" onclick="closeModal();render();">完成並返回</button>
+        `);
+        return;
+      }
+      const cur = vGame.items[vGame.idx];
+      const distractors = VOCAB_DATA.filter(x => x.id !== cur.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const choices = [cur, ...distractors].sort(() => Math.random() - 0.5);
+
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:#b45309;">🎮 公式觀念小遊戲 (${vGame.idx + 1}/${vGame.items.length})</span>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="text-align:center;padding:14px;border-radius:18px;background:#fffbeb;border:2px solid #fde68a;margin-bottom:12px;">
+          <div class="badge ${subBadgeClass(cur.subject)} mb-2">${cur.subject}・${cur.tag}</div>
+          <div style="font-size:21px;font-weight:900;color:#262b33;">${cur.word}</div>
+        </div>
+        <div style="font-size:12.5px;font-weight:800;color:#4b5563;margin-bottom:6px;">請選出最正確的公式／觀念內容：</div>
+        <div class="opt-list">
+          ${choices.map(ch => `<button class="opt-btn" onclick="pickVocabGameOpt('${ch.id}')">${ch.meaning}</button>`).join('')}
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 11. TAB 4: 🎬 4 套 60 秒互動微課
+    // =========================================================================
+    function speakLessonStep(lid) {
+      const l = LESSONS_DATA.find(x => x.id === lid);
+      if (!l) return;
+      const s = l.steps[state.lessonStep[lid] || 0];
+      speakZh(s.quiz ? s.quiz.q : `${s.h}。${s.body}`);
+    }
+
+    function renderLessons(el) {
+      const cards = LESSONS_DATA.map(l => {
+        const sIdx = state.lessonStep[l.id] || 0;
+        const step = l.steps[sIdx];
+        const pct = Math.round(((sIdx + 1) / l.steps.length) * 100);
+        let bodyHtml = `<div style="font-size:14px;line-height:1.75;color:#262b33;">${step.body || ''}</div>`;
+        if (step.quiz) {
+          const ans = state.lessonQuizAns[l.id];
+          bodyHtml = `
+            <div style="font-size:14px;font-weight:800;margin-bottom:8px;">⏸️ 課中闖關：${step.quiz.q}</div>
+            <div class="opt-list">
+              ${step.quiz.opts.map((o, oi) => {
+                let cls = '';
+                if (ans !== undefined) {
+                  if (oi === step.quiz.ans) cls = 'correct';
+                  else if (oi === ans) cls = 'wrong';
+                }
+                return `<button class="opt-btn ${cls}" onclick="state.lessonQuizAns['${l.id}']=${oi};render()">${o}</button>`;
+              }).join('')}
+            </div>
+            ${ans !== undefined ? `<div class="tip-box">${ans === step.quiz.ans ? '🎉 ' : '💡 '}${step.quiz.fb}</div>` : ''}
+          `;
+        }
+        return `
+          <section class="clay-card">
+            <div class="flex-between mb-2">
+              <span class="badge badge-amb">${l.tag}</span>
+              <button class="btn btn-soft btn-sm" onclick="speakLessonStep('${l.id}')">🔊 語音導讀</button>
+            </div>
+            <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;">${l.title}</h3>
+            <div class="progress-track mb-2" style="height:7px;"><div class="progress-fill" style="width:${pct}%;background:#d97706;"></div></div>
+            <div style="font-size:13px;font-weight:900;color:#b45309;margin-bottom:6px;">${step.h}（${sIdx + 1}/${l.steps.length}）</div>
+            ${bodyHtml}
+            <div class="pager">
+              <button class="btn btn-soft btn-sm" ${sIdx === 0 ? 'disabled' : ''} onclick="state.lessonStep['${l.id}']=${sIdx - 1};render()">← 上一步</button>
+              <button class="btn btn-amb btn-sm" ${sIdx === l.steps.length - 1 ? 'disabled' : ''} onclick="state.lessonStep['${l.id}']=${sIdx + 1};render()">下一步 →</button>
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      el.innerHTML = `<div style="font-size:12px;font-weight:800;color:#b45309;margin:0 4px 10px;">🎬 4 套 60 秒會考數學必考微課程（含語音導讀與課中闖關）</div>${cards}`;
+    }
+
+    // =========================================================================
+    // 12. TAB 5: 📈 四大領域弱點診斷 + ⏱️ 15 題限時模擬考 + 💾 備份還原碼
+    // =========================================================================
+    function computeDomainStats() {
+      const domains = [
+        { key: '數與量', icon: '🔢', ids: [], targetCat: '🔢 數與量' },
+        { key: '代數函數', icon: '📈', ids: [], targetCat: '📈 代數函數' },
+        { key: '幾何', icon: '📐', ids: [], targetCat: '📐 幾何' },
+        { key: '統計機率', icon: '📊', ids: [], targetCat: '📊 統計機率' }
+      ];
+      QUIZ_DATA.forEach(q => {
+        if (q.subject === '數與量') domains[0].ids.push(q.id);
+        else if (q.subject === '代數函數') domains[1].ids.push(q.id);
+        else if (q.subject === '幾何') domains[2].ids.push(q.id);
+        else domains[3].ids.push(q.id);
+      });
+
+      return domains.map(d => {
+        let ok = 0, ng = 0;
+        d.ids.forEach(id => {
+          const st = state.stats[id];
+          if (st) { ok += st.ok || 0; ng += st.ng || 0; }
+        });
+        const total = ok + ng;
+        const rate = total > 0 ? Math.round((ok / total) * 100) : null;
+        return { ...d, ok, ng, total, rate };
+      });
+    }
+
+    function jumpToWeakest(idx) {
+      const ds = computeDomainStats();
+      const target = ds[idx] || ds[0];
+      state.quizCat = target.targetCat;
+      state.quizYear = '全年度';
+      switchTab('quiz');
+      showToast(`🎯 已切換至「${target.key}」專攻刷題！`);
+    }
+
+    function renderDiag(el) {
+      const ds = computeDomainStats();
+      const wrongCount = getWrongQuizIds().length;
+      const attempted = ds.filter(d => d.total > 0);
+      let weakestIdx = 0;
+      if (attempted.length > 0) {
+        let minRate = 101;
+        ds.forEach((d, i) => {
+          if (d.total > 0 && d.rate < minRate) { minRate = d.rate; weakestIdx = i; }
+        });
+      }
+      const totalAttempts = ds.reduce((s, d) => s + d.total, 0);
+      const totalOk = ds.reduce((s, d) => s + d.ok, 0);
+      const overallRate = totalAttempts > 0 ? Math.round((totalOk / totalAttempts) * 100) : 0;
+
+      const rows = ds.map((d, i) => {
+        let badge = '<span class="badge badge-num">🌱 待測驗</span>';
+        let barColor = 'linear-gradient(90deg,#94a3b8,#cbd5e1)';
+        let isWeak = false;
+        if (d.total > 0) {
+          if (d.rate >= 90) { badge = '<span class="badge badge-geo">🏆 精熟 A++</span>'; barColor = 'linear-gradient(90deg,#10b981,#059669)'; }
+          else if (d.rate >= 75) { badge = '<span class="badge badge-num">👍 穩定</span>'; barColor = 'linear-gradient(90deg,#38bdf8,#0284c7)'; }
+          else { badge = '<span class="badge badge-red">⚠️ 最需補強</span>'; barColor = 'linear-gradient(90deg,#f87171,#dc2626)'; isWeak = true; }
+          if (i === weakestIdx && d.rate < 90) isWeak = true;
+        }
+        return `
+          <div class="diag-row ${isWeak ? 'weakest' : ''}">
+            <div class="flex-between mb-2">
+              <div class="flex-wrap">
+                <span style="font-size:15px;font-weight:900;">${d.icon} ${d.key}</span>
+                ${badge}
+              </div>
+              <div style="font-size:12.5px;font-weight:900;color:${isWeak ? '#b91c1c' : '#b45309'};">
+                ${d.total > 0 ? `${d.rate}% (${d.ok}/${d.total} 題)` : '尚無作答'}
+              </div>
+            </div>
+            <div class="progress-track" style="height:9px;">
+              <div class="progress-fill" style="width:${d.rate || 0}%;background:${barColor};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const historyHtml = state.mockHistory.length === 0
+        ? `<div style="text-align:center;padding:16px;font-size:12.5px;color:#6b7280;font-weight:700;">尚未完成 15 題數學模擬考，快按上方按鈕測測會考等第！</div>`
+        : state.mockHistory.slice(0, 8).map(h => `
+            <div class="flex-between" style="padding:9px 11px;border-radius:13px;background:#f8fafc;border:1.5px solid #e2e8f0;margin-bottom:7px;font-size:12.5px;">
+              <div>
+                <div style="font-weight:900;color:#262b33;">${h.date} ｜ 用時 ${h.usedTime}</div>
+                <div style="font-size:11px;color:#6b7280;margin-top:2px;">答對 ${h.score} / 15 題（${Math.round(h.score / 15 * 100)}%）</div>
+              </div>
+              <span class="badge ${h.score >= 14 ? 'badge-geo' : h.score >= 12 ? 'badge-num' : h.score >= 8 ? 'badge-amb' : 'badge-red'}" style="font-size:12px;padding:4px 10px;">${h.grade}</span>
+            </div>
+          `).join('');
+
+      el.innerHTML = `
+        <section class="wrong-banner">
+          <div class="flex-between">
+            <div>
+              <h3 style="margin:0;font-size:15.5px;font-weight:900;color:#b91c1c;">🚨 數學科答錯專區（目前 ${wrongCount} 題）</h3>
+              <div style="font-size:11.5px;color:#7f1d1d;margin-top:2px;">答錯自動收錄，支援重複練習與同考點類似範例特訓</div>
+            </div>
+            <button class="btn btn-amb btn-sm" onclick="openWrongZone()">立即前往 →</button>
+          </div>
+        </section>
+
+        <section class="clay-card">
+          <div class="flex-between mb-2">
+            <div>
+              <h2 style="margin:0;font-size:16.5px;font-weight:900;">📈 數學四大領域弱點診斷</h2>
+              <div style="font-size:11.5px;color:#6b7280;margin-top:2px;">累計作答 ${totalAttempts} 題次 ｜ 總正確率 ${totalAttempts > 0 ? overallRate + '%' : '—'}</div>
+            </div>
+            <span class="badge badge-amb">A++ 雷達</span>
+          </div>
+          ${rows}
+          <button class="btn btn-purple btn-full" style="margin-top:6px;" onclick="jumpToWeakest(${weakestIdx})">
+            🎯 專攻最弱項：${ds[weakestIdx].key}（立即刷題）
+          </button>
+        </section>
+
+        <section class="clay-card">
+          <h3 style="margin:0 0 4px;font-size:15.5px;font-weight:900;">⏱️ 15 題限時模擬考（數4・代4・幾4・統3）</h3>
+          <div style="font-size:11.5px;color:#6b7280;margin-bottom:10px;">限時 20 分鐘・交卷後錯題自動收錄答錯專區</div>
+          <button class="btn btn-amb btn-full" onclick="startMockExam()">🚀 立即開始 15 題數學模擬考</button>
+          <div style="font-size:12.5px;font-weight:900;color:#b45309;margin:13px 0 8px;">📋 歷次模擬考成績紀錄（近 8 次）</div>
+          ${historyHtml}
+        </section>
+
+        <section class="clay-card">
+          <div class="flex-between">
+            <div>
+              <h3 style="margin:0;font-size:15px;font-weight:900;">💾 進度備份／還原碼</h3>
+              <div style="font-size:11.5px;color:#6b7280;margin-top:2px;">換裝置不遺失答錯專區與 80 組公式進度</div>
+            </div>
+            <button class="btn btn-soft btn-sm" onclick="openInstallModal()">🔑 開啟備份</button>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- 15-QUESTION TIMED MOCK EXAM ENGINE (20 min = 1200 sec) ---
+    let mock = { qs: [], idx: 0, ans: {}, secLeft: 1200, submitted: false, reviewOpen: {} };
+
+    function estimateCAPGrade(score) {
+      if (score >= 14) return { code: 'A++', label: '🏆 A++（精熟頂標）', msg: '神級計算力！維持這個手感數學穩拿 A++！' };
+      if (score === 13) return { code: 'A+', label: '🥇 A+（精熟前標）', msg: '離 A++ 只差 1 題，把錯題和類似範例練完立刻滿分！' };
+      if (score === 12) return { code: 'A', label: '✨ A（精熟）', msg: '已達精熟水準！補強最弱的一個領域就能衝上 A++！' };
+      if (score >= 10) return { code: 'B++', label: '👍 B++（基礎優良）', msg: '距離精熟 A 只差一步，進答錯專區練類題馬上突破！' };
+      if (score >= 8) return { code: 'B+', label: '📘 B+（基礎穩健）', msg: '基礎不錯，建議搭配 80 組必背公式與互動微課複習！' };
+      if (score >= 6) return { code: 'B', label: '🌱 B（基礎）', msg: '持續累積計算準確度與幾何定理，分數會快速拉升！' };
+      return { code: 'C', label: '💪 C（待加強）', msg: '別灰心！錯題都已自動存入答錯專區，一步步打好基礎！' };
+    }
+
+    function startMockExam() {
+      const pick = (sub, n) => QUIZ_DATA.filter(q => q.subject === sub).sort(() => Math.random() - 0.5).slice(0, n);
+      const qs = [...pick('數與量', 4), ...pick('代數函數', 4), ...pick('幾何', 4), ...pick('統計機率', 3)].sort(() => Math.random() - 0.5);
+      mock = { qs, idx: 0, ans: {}, secLeft: 1200, submitted: false, reviewOpen: {} };
+      if (window._mockTimer) clearInterval(window._mockTimer);
+      window._mockTimer = setInterval(() => {
+        mock.secLeft--;
+        const el = document.getElementById('mockClock');
+        if (el) el.textContent = fmtClock(Math.max(0, mock.secLeft));
+        if (mock.secLeft <= 0) submitMockExam(true);
+      }, 1000);
+      renderMockModal();
+    }
+
+    function selectMockOpt(oi) {
+      if (mock.submitted) return;
+      mock.ans[mock.qs[mock.idx].id] = oi;
+      renderMockModal();
+    }
+
+    function jumpMock(i) {
+      if (i < 0 || i >= mock.qs.length) return;
+      mock.idx = i;
+      renderMockModal();
+    }
+
+    function submitMockExam(auto = false) {
+      if (mock.submitted) return;
+      if (window._mockTimer) { clearInterval(window._mockTimer); window._mockTimer = null; }
+      mock.submitted = true;
+      let score = 0;
+      let wrongAdded = 0;
+      mock.qs.forEach(q => {
+        const ok = mock.ans[q.id] === q.ans;
+        if (ok) score++;
+        else {
+          state.wrongQuiz[q.id] = (state.wrongQuiz[q.id] || 0) + 1;
+          wrongAdded++;
+        }
+        recordStat(q.id, ok);
+      });
+      if (wrongAdded > 0) writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+      const usedSec = Math.max(1, 1200 - Math.max(0, mock.secLeft));
+      const g = estimateCAPGrade(score);
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.mockHistory.unshift({ date: dateStr, score, grade: g.code, usedTime: fmtClock(usedSec) });
+      if (state.mockHistory.length > 20) state.mockHistory = state.mockHistory.slice(0, 20);
+      writeLS(LS.MOCK_HISTORY, state.mockHistory);
+      showToast(auto ? '⏰ 時間到！錯題已自動收錄答錯專區' : '🏁 交卷完成！錯題已自動收錄答錯專區');
+      renderMockModal();
+      render();
+    }
+
+    function toggleMockReview(qid) {
+      mock.reviewOpen[qid] = !mock.reviewOpen[qid];
+      renderMockModal();
+    }
+
+    function renderMockModal() {
+      if (mock.submitted) {
+        let score = 0;
+        const subMap = { '數與量': [0, 0], '代數函數': [0, 0], '幾何': [0, 0], '統計機率': [0, 0] };
+        const wrongList = [];
+        mock.qs.forEach((q, idx) => {
+          const ok = mock.ans[q.id] === q.ans;
+          if (ok) score++;
+          else wrongList.push({ q, idx });
+          subMap[q.subject][1]++;
+          if (ok) subMap[q.subject][0]++;
+        });
+        const g = estimateCAPGrade(score);
+        const usedTime = fmtClock(Math.max(1, 1200 - Math.max(0, mock.secLeft)));
+
+        const catHtml = Object.entries(subMap).map(([k, [ok, tot]]) => `
+          <div style="text-align:center;padding:8px 4px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+            <div style="font-size:11px;font-weight:800;color:#4b5563;">${k.slice(0, 2)}</div>
+            <div style="font-size:15px;font-weight:900;color:${ok === tot ? '#047857' : '#b45309'};">${ok} / ${tot}</div>
+          </div>
+        `).join('');
+
+        const reviewHtml = mock.qs.map((q, i) => {
+          const picked = mock.ans[q.id];
+          const ok = picked === q.ans;
+          const open = !!mock.reviewOpen[q.id];
+          return `
+            <div style="padding:10px;border-radius:14px;border:1.5px solid ${ok ? '#a7f3d0' : '#fca5a5'};background:${ok ? '#f0fdf4' : '#fef2f2'};margin-bottom:8px;font-size:12.5px;">
+              <div class="flex-between">
+                <span style="font-weight:900;color:${ok ? '#065f46' : '#991b1b'};">第 ${i + 1} 題（${q.subject}）${ok ? '✅ 答對' : '✕ 答錯'}</span>
+                <div style="display:flex;gap:5px;">
+                  <button class="btn btn-amb btn-sm" style="padding:3px 8px;font-size:11px;" onclick="speakDetective('${q.id}')">🔊 語音破案</button>
+                  <button class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:11px;" onclick="toggleMockReview('${q.id}')">${open ? '收合' : '檢討'}</button>
+                </div>
+              </div>
+              ${open ? `
+                <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;line-height:1.6;">
+                  <div style="font-weight:700;margin-bottom:4px;">${q.q}</div>
+                  <div style="color:#991b1b;">你的作答：${picked !== undefined ? q.opts[picked] : '未作答'}</div>
+                  <div style="color:#065f46;font-weight:800;">正確答案：${q.opts[q.ans]}</div>
+                  <div style="color:#b45309;margin-top:4px;">⚠️ 陷阱：${q.trap}</div>
+                  <div style="color:#374151;margin-top:3px;">📖 ${q.exp}</div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        openModal(`
+          <div class="modal-head">
+            <span style="font-size:16px;font-weight:900;">🏆 15 題數學模擬考結算</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+          <div class="grade-banner">
+            <div style="font-size:12px;font-weight:800;color:#b45309;">預估會考等第</div>
+            <div style="font-size:26px;font-weight:900;color:#b45309;margin:4px 0;">${g.label}</div>
+            <div style="font-size:14px;font-weight:900;">答對 ${score} / 15 題（${Math.round(score / 15 * 100)}%）｜ 用時 ${usedTime}</div>
+            <div style="font-size:12px;color:#4b5563;margin-top:5px;">${g.msg}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;">${catHtml}</div>
+          ${wrongList.length > 0 ? `
+            <button class="btn btn-amb btn-full" style="margin-bottom:12px;" onclick="closeModal();openWrongZone();">
+              🚨 前往答錯專區重練這 ${wrongList.length} 題＋類似範例
+            </button>
+          ` : ''}
+          <div style="font-size:12.5px;font-weight:900;color:#b45309;margin-bottom:6px;">🕵️‍♂️ 逐題破案檢討</div>
+          ${reviewHtml}
+          <button class="btn btn-soft btn-full" style="margin-top:6px;" onclick="closeModal();render();">完成檢討並返回</button>
+        `);
+        return;
+      }
+
+      const cur = mock.qs[mock.idx];
+      const answeredCount = Object.keys(mock.ans).length;
+      const numGrid = mock.qs.map((q, i) => {
+        const cls = i === mock.idx ? 'cur' : (mock.ans[q.id] !== undefined ? 'done' : '');
+        return `<button class="mock-num ${cls}" onclick="jumpMock(${i})">${i + 1}</button>`;
+      }).join('');
+      const picked = mock.ans[cur.id];
+      const opts = cur.opts.map((o, oi) => `
+        <button class="opt-btn" style="${picked === oi ? 'background:#fef3c7;border-color:#d97706;color:#b45309;' : ''}" onclick="selectMockOpt(${oi})">${o}</button>
+      `).join('');
+
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:#b45309;font-size:14px;">⏱️ 15 題模擬考（已答 ${answeredCount}/15）</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="mockClock" class="badge badge-amb" style="font-family:monospace;font-size:12px;">${fmtClock(mock.secLeft)}</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+        </div>
+        <div class="mock-grid">${numGrid}</div>
+        <div class="flex-between mb-2">
+          <span class="badge ${subBadgeClass(cur.subject)}">第 ${mock.idx + 1} 題 ｜ ${cur.year} ｜ ${cur.subject}</span>
+          <button class="btn btn-soft btn-sm" onclick="speakQuizQ('${cur.id}')">🔊 朗讀</button>
+        </div>
+        <div style="font-size:14.5px;font-weight:600;line-height:1.68;">${cur.q}</div>
+        <div class="opt-list">${opts}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-soft btn-sm" ${mock.idx === 0 ? 'disabled' : ''} onclick="jumpMock(${mock.idx - 1})">← 上一題</button>
+          ${mock.idx < 14
+            ? `<button class="btn btn-sky btn-md" style="flex:1" onclick="jumpMock(${mock.idx + 1})">下一題 →</button>`
+            : `<button class="btn btn-amb btn-md" style="flex:1" onclick="submitMockExam(false)">🏁 交卷並預估等第</button>`
+          }
+          ${mock.idx < 14 ? `<button class="btn btn-purple btn-sm" onclick="submitMockExam(false)">🏁 提前交卷</button>` : ''}
+        </div>
+      `);
+    }
+
+    // --- BACKUP & RESTORE CODE (CAP2027MA_) ---
+    function generateBackupCode() {
+      try {
+        const payload = {
+          v: 1,
+          wrongQuiz: state.wrongQuiz,
+          streak: state.streak,
+          learnedVocab: state.learnedVocab,
+          wrongVocab: state.wrongVocab,
+          readDone: state.readDone,
+          stats: state.stats,
+          mockHistory: state.mockHistory
+        };
+        return 'CAP2027MA_' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      } catch (e) { return ''; }
+    }
+
+    function copyBackupCode() {
+      const box = document.getElementById('backupCodeBox');
+      if (!box) return;
+      box.value = generateBackupCode();
+      box.select();
+      box.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('📋 已複製數學科進度備份碼！');
+      } catch (e) {
+        showToast('請長按上方文字框手動複製');
+      }
+    }
+
+    function restoreBackupCode() {
+      const box = document.getElementById('backupCodeBox');
+      if (!box || !box.value.trim()) return showToast('⚠️ 請先貼上備份碼再按還原！');
+      try {
+        let raw = box.value.trim();
+        if (raw.startsWith('CAP2027MA_')) raw = raw.slice(10);
+        const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!data || typeof data !== 'object' || !Array.isArray(data.learnedVocab)) throw new Error('格式不符');
+        state.wrongQuiz = data.wrongQuiz || {};
+        state.streak = data.streak || { count: 0, lastDate: '' };
+        state.learnedVocab = data.learnedVocab || [];
+        state.wrongVocab = data.wrongVocab || {};
+        state.readDone = data.readDone || {};
+        state.stats = data.stats || {};
+        state.mockHistory = data.mockHistory || [];
+
+        writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+        writeLS(LS.STREAK, state.streak);
+        writeLS(LS.LEARNED_VOCAB, state.learnedVocab);
+        writeLS(LS.WRONG_VOCAB, state.wrongVocab);
+        writeLS(LS.READ_DONE, state.readDone);
+        writeLS(LS.STATS, state.stats);
+        writeLS(LS.MOCK_HISTORY, state.mockHistory);
+
+        updateHeaderBadges();
+        closeModal();
+        render();
+        showToast('🎉 數學科學習進度已成功還原！');
+      } catch (e) {
+        showToast('❌ 備份碼格式錯誤，請確認有完整複製！');
+      }
+    }
+
+    // --- ONE-CLICK DOWNLOAD CLEAN math.html ---
+    function downloadCleanHtml() {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[data-bard-client-injected="true"], script[src]').forEach(el => el.remove());
+        const mv = clone.querySelector('#mainView');
+        if (mv) mv.innerHTML = '';
+        const mo = clone.querySelector('#modalOverlay');
+        if (mo) mo.classList.remove('open');
+        const ts = clone.querySelector('#toast');
+        if (ts) ts.classList.remove('show');
+
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'math.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        showToast('✅ 已下載乾淨版 math.html！可直接上傳 GitHub');
+      } catch (e) {
+        showToast('⚠️ 下載受瀏覽器限制，請再試一次');
+      }
+    }
+
+    // =========================================================================
+    // 13. INIT
+    // =========================================================================
+    window.onload = function () {
+      updateHeaderBadges();
+      switchTab('quiz');
+    };
+  </script>
+
+</body></html>

@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="會考社會小柴">
+  <meta name="theme-color" content="#fff1f2">
+  <title>2027 會考社會 A++ 探險小柴衝刺</title>
+  <style>
+    :root {
+      --bg-page: #fff1f2;
+      --bg-dot: #fecdd3;
+      --card-bg: #ffffff;
+      --card-border: #fecdd3;
+      --card-shadow: rgba(225, 29, 72, 0.12);
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-200: #fecdd3;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+      --sky-500: #0ea5e9;
+      --sky-600: #0284c7;
+      --amber-500: #f59e0b;
+      --amber-700: #b45309;
+      --purple-500: #6366f1;
+      --purple-700: #4338ca;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --text-main: #262b33;
+      --text-sub: #4b5563;
+      --text-muted: #6b7280;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      font-family: ui-rounded, "SF Pro Rounded", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.58;
+    }
+
+    /* Sticky Top Bar */
+    .top-bar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 241, 242, 0.92);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 2px solid var(--rose-200);
+      padding: max(8px, var(--sat)) 12px 10px;
+    }
+    .top-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-box { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .mascot {
+      width: 40px; height: 40px; border-radius: 15px; flex-shrink: 0;
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      border: 2px solid #fff; box-shadow: 0 3px 0 #be123c, 0 6px 12px rgba(225, 29, 72, 0.22);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      animation: floatPet 2.8s ease-in-out infinite;
+    }
+    @keyframes floatPet { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .brand-title { font-size: 14.5px; font-weight: 900; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta-row { display: flex; align-items: center; gap: 5px; margin-top: 2px; flex-wrap: wrap; }
+    .chip-mini {
+      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: #fff; border: 1.5px solid var(--rose-200); color: var(--rose-700);
+    }
+    .chip-streak { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    /* Main Container */
+    .main-wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px calc(92px + var(--sab)); }
+
+    /* Clay 3D Card */
+    .clay-card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      border: 2px solid var(--card-border);
+      box-shadow: 0 5px 0 var(--card-border), 0 10px 20px var(--card-shadow);
+      padding: 15px;
+      margin-bottom: 13px;
+    }
+
+    /* 3D Buttons */
+    .btn {
+      border: none; border-radius: 14px; font-family: inherit; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      text-decoration: none; user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { font-size: 11.5px; padding: 6px 10px; border-radius: 11px; }
+    .btn-md { font-size: 13px; padding: 10px 13px; }
+    .btn-full { width: 100%; font-size: 13.5px; padding: 11px 14px; }
+
+    .btn-rose { background: var(--rose-600); color: #fff; box-shadow: 0 3px 0 var(--rose-700); }
+    .btn-sky { background: var(--sky-500); color: #fff; box-shadow: 0 3px 0 var(--sky-600); }
+    .btn-purple { background: var(--purple-500); color: #fff; box-shadow: 0 3px 0 var(--purple-700); }
+    .btn-amber { background: var(--amber-500); color: #fff; box-shadow: 0 3px 0 var(--amber-700); }
+    .btn-emerald { background: var(--emerald-600); color: #fff; box-shadow: 0 3px 0 var(--emerald-700); }
+    .btn-soft { background: var(--rose-50); color: var(--rose-700); border: 1.5px solid var(--rose-200); box-shadow: 0 2px 0 var(--rose-200); }
+
+    /* Pills & Badges */
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      border: 1.5px solid var(--rose-200); background: #fff; color: var(--text-sub); cursor: pointer;
+    }
+    .pill.active { background: var(--rose-600); border-color: var(--rose-700); color: #fff; box-shadow: 0 2px 0 var(--rose-700); }
+    .pill.pill-alert { border-color: #f87171; background: #fef2f2; color: #b91c1c; }
+    .pill.pill-alert.active { background: #dc2626; border-color: #991b1b; color: #fff; box-shadow: 0 2px 0 #991b1b; }
+
+    .badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .badge-rose { background: var(--rose-100); color: var(--rose-700); }
+    .badge-his { background: #fef3c7; color: #92400e; }
+    .badge-geo { background: #dcfce7; color: #166534; }
+    .badge-civ { background: #e0f2fe; color: #0369a1; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-purple { background: #e0e7ff; color: #3730a3; }
+
+    /* Flex Utilities */
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .flex-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+
+    /* Options */
+    .opt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 15px;
+      border: 2px solid #e2e8f0; background: #f8fafc; color: var(--text-main);
+      font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1.5;
+      cursor: pointer; transition: all 0.14s;
+    }
+    .opt-btn:hover { border-color: var(--rose-500); background: var(--rose-50); }
+    .opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+    /* Reading & Highlight */
+    .para-box {
+      padding: 10px 12px; border-radius: 14px; margin-bottom: 8px;
+      background: #f8fafc; border: 1.5px solid #e2e8f0;
+      font-size: 14.5px; line-height: 1.8; color: var(--text-main); transition: all 0.25s;
+    }
+    .para-box.hl {
+      background: #fef9c3; border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.35);
+    }
+    .para-tag { font-size: 11px; font-weight: 900; color: var(--rose-700); margin-right: 6px; }
+    .tip-box {
+      margin-top: 10px; padding: 11px 13px; border-radius: 15px;
+      background: #fffbeb; border: 1.5px solid #fcd34d;
+      font-size: 13px; line-height: 1.65; color: #78350f;
+    }
+
+    /* Wrong Zone Banner & Similar Example Box */
+    .wrong-banner {
+      background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 100%);
+      border: 2px solid #fca5a5;
+      box-shadow: 0 5px 0 #fca5a5, 0 10px 20px rgba(239, 68, 68, 0.10);
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 13px;
+    }
+    .similar-box {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #eef2ff 0%, #f5f3ff 100%);
+      border: 2px dashed #818cf8;
+    }
+
+    /* Tables */
+    .q-table-wrap { overflow-x: auto; margin: 9px 0; border-radius: 12px; border: 1.5px solid #fecdd3; }
+    .q-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+    .q-table th, .q-table td { border-bottom: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; padding: 7px 8px; text-align: left; }
+    .q-table th { background: var(--rose-50); color: var(--rose-700); font-weight: 900; border-bottom: 1.5px solid #fecdd3; }
+    .q-table tr:last-child td { border-bottom: none; }
+
+    /* Progress Track */
+    .progress-track { width: 100%; height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Search & Inputs */
+    .search-input {
+      width: 100%; padding: 9px 12px; border-radius: 13px;
+      border: 2px solid var(--rose-200); background: #fff; color: var(--text-main);
+      font-family: inherit; font-size: 13.5px; font-weight: 700; outline: none;
+    }
+    .search-input:focus { border-color: var(--rose-600); }
+
+    /* Reorder Blocks */
+    .block-zone {
+      min-height: 62px; padding: 10px; border-radius: 16px;
+      border: 2px dashed var(--rose-500); background: var(--rose-50);
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px;
+    }
+    .chip-block {
+      padding: 7px 11px; border-radius: 12px; border: 2px solid var(--rose-200);
+      background: #fff; color: var(--text-main); font-size: 13px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 2px 0 var(--rose-200);
+    }
+    .chip-block.placed { background: var(--rose-600); border-color: var(--rose-700); color: #fff; box-shadow: 0 2px 0 var(--rose-700); }
+    .chip-block.used { opacity: 0.28; pointer-events: none; }
+
+    /* Bottom Nav (5 Tabs) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 2px solid var(--rose-200);
+      padding: 6px 8px max(8px, var(--sab));
+    }
+    .nav-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+    .nav-btn {
+      border: none; background: transparent; border-radius: 15px;
+      padding: 7px 2px; display: flex; flex-direction: column; align-items: center;
+      color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn .lbl { font-size: 10.5px; font-weight: 800; margin-top: 4px; white-space: nowrap; }
+    .nav-btn.active { background: var(--rose-100); color: var(--rose-700); transform: scale(1.03); }
+
+    /* Diagnostic & Mock Exam Styles */
+    .diag-row {
+      padding: 11px 12px; border-radius: 16px;
+      background: #f8fafc; border: 1.5px solid #e2e8f0; margin-bottom: 9px;
+    }
+    .diag-row.weakest { background: #fef2f2; border-color: #fca5a5; }
+    .mock-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+    .mock-num {
+      height: 30px; border-radius: 10px; border: 2px solid #e2e8f0;
+      background: #f8fafc; color: #475569; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .mock-num.done { background: #ffe4e6; border-color: #fb7185; color: #be123c; }
+    .mock-num.cur { background: #4f46e5; border-color: #3730a3; color: #fff; transform: scale(1.05); }
+    .grade-banner {
+      padding: 16px; border-radius: 20px; text-align: center;
+      background: linear-gradient(135deg, #fff1f2 0%, #fef3c7 100%);
+      border: 2px solid #fda4af; margin-bottom: 12px;
+    }
+    .backup-area {
+      width: 100%; min-height: 76px; padding: 10px; border-radius: 14px;
+      border: 2px solid var(--rose-200); background: #f8fafc; color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+      resize: vertical; outline: none;
+    }
+    .backup-area:focus { border-color: var(--rose-600); background: #fff; }
+
+    /* Modal & Toast */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-panel {
+      width: 100%; max-width: 500px; max-height: 86vh; overflow-y: auto;
+      background: #fff; border-radius: 24px; border: 2px solid var(--rose-200);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28); padding: 16px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .close-x {
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: #f1f5f9; color: #475569; font-weight: 900; cursor: pointer;
+    }
+    .toast {
+      position: fixed; bottom: calc(82px + var(--sab)); left: 50%; z-index: 60;
+      transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+      background: #1e293b; color: #fff; font-size: 12.5px; font-weight: 800;
+      padding: 9px 16px; border-radius: 999px; box-shadow: 0 8px 20px rgba(0,0,0,0.24);
+      transition: all 0.22s ease; max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="top-bar">
+    <div class="top-inner">
+      <div class="brand-box">
+        <div class="mascot" aria-label="探險小柴">🐕</div>
+        <div style="min-width:0;">
+          <div class="brand-title">2027 會考社會 A++ 探險小柴 🌍</div>
+          <div class="meta-row">
+            <span id="countdownBadge" class="chip-mini">⏳ 距會考 142 天</span>
+            <span id="streakBadge" class="chip-mini chip-streak">🔥 連續 0 天</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="speedBtn" class="btn btn-soft btn-sm" onclick="toggleSpeed()">🐇 1.0x</button>
+        <button class="btn btn-rose btn-sm" onclick="downloadCleanHtml()">⬇️ 下載</button>
+        <button class="btn btn-soft btn-sm" onclick="openInstallModal()">📲 裝手機</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEW -->
+  <main id="mainView" class="main-wrap"></main>
+
+  <!-- BOTTOM NAVIGATION (5 TABS) -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button id="nav-quiz" class="nav-btn active" onclick="switchTab('quiz')"><span class="ico">🎯</span><span class="lbl">刷題闖關</span></button>
+      <button id="nav-reading" class="nav-btn" onclick="switchTab('reading')"><span class="ico">🗺️</span><span class="lbl">圖表題組</span></button>
+      <button id="nav-vocab" class="nav-btn" onclick="switchTab('vocab')"><span class="ico">🐾</span><span class="lbl">考點名詞</span></button>
+      <button id="nav-lessons" class="nav-btn" onclick="switchTab('lessons')"><span class="ico">🎬</span><span class="lbl">互動微課</span></button>
+      <button id="nav-diag" class="nav-btn" onclick="switchTab('diag')"><span class="ico">📈</span><span class="lbl">弱點診斷</span></button>
+    </div>
+  </nav>
+
+  <!-- MODAL -->
+  <div id="modalOverlay" class="modal-overlay" onclick="closeModalBackdrop(event)">
+    <div id="modalPanel" class="modal-panel" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 110–115 年會考社會科精選題庫 (45 題：歷史15 + 地理15 + 公民15)
+    // =========================================================================
+    const QUIZ_DATA = [
+      // --- 歷史 (15) ---
+      { id:'so_h01', year:'115年', subject:'歷史', boss:true,
+        q:'某歷史文獻記載：「荷蘭東印度公司於大員築城，招募漢人前來開墾耕種蔗糖與稻米，並透過原住民收購鹿皮銷往日本與中國。」文中提及的「大員」與當時所築的主要城堡，分別位於今日何處？',
+        opts:['(A) 臺南安平・熱蘭遮城','(B) 淡水河口・紅毛城','(C) 基隆和平島・聖薩爾瓦多城','(D) 澎湖馬公・風櫃尾城'], ans:0,
+        trap:'別把「紅毛城（西班牙聖多明哥城／荷蘭重修）」和荷蘭統治中樞「熱蘭遮城」搞混！',
+        steps:['抓關鍵地名「大員」＝今日臺南安平。','確認城堡：荷蘭人在大員建「熱蘭遮城」（今安平古堡）作為貿易與統治中心。'],
+        exp:'大員即今臺南安平，荷蘭東印度公司在此修築熱蘭遮城，成為東亞轉運貿易據點，故選 (A)。' },
+      { id:'so_h02', year:'114年', subject:'歷史', boss:false,
+        q:'清領後期臺灣開港通商後，北部因盛產某兩項重要出口商品，促使臺北盆地與淡水港迅速崛起，甚至帶動全臺政治重心逐漸北移。這兩項商品最可能是下列何者？',
+        opts:['(A) 稻米與蔗糖','(B) 茶葉與樟腦','(C) 鹿皮與硫磺','(D) 煤礦與香蕉'], ans:1,
+        trap:'口訣：「北茶樟、南蔗糖」！開港後帶動北部崛起的是茶葉與樟腦。',
+        steps:['確認時期：清領後期（1860年代開港通商後）。','對應產區：北部丘陵產茶葉、山區產樟腦，經大稻埕加工由淡水出口，帶動北臺灣繁榮。'],
+        exp:'清領後期開港後，臺灣三大出口商品為茶、糖、樟腦，其中茶與樟腦集中於北部，促成政治經濟重心北移，故選 (B)。' },
+      { id:'so_h03', year:'113年', subject:'歷史', boss:true,
+        q:'1920 年代臺灣知識分子成立「臺灣文化協會」，透過舉辦夏季學校、發行報刊與巡迴演講，致力於啟迪民智並爭取設立「臺灣議會」。當時總督府採取哪一種治臺方針，使得這類非武裝抗日活動得以展開？',
+        opts:['(A) 皇民化運動時期','(B) 無方針主義時期','(C) 內地延長主義時期','(D) 戒嚴體制時期'], ans:2,
+        trap:'時間軸必背！1919–1936 年受一次大戰後「民族自決」影響，總督府改採「內地延長主義」（文官總督）！',
+        steps:['鎖定年代「1920 年代」＝日治中期。','確認方針：1919 年起實施「內地延長主義」，標榜同化與較溫和治理，臺灣知識分子因而展開非武裝政治社會運動。'],
+        exp:'1920 年代屬於日治「內地延長主義」時期，林獻堂、蔣渭水等人發起臺灣議會設置請願運動與臺灣文化協會，故選 (C)。' },
+      { id:'so_h04', year:'112年', subject:'歷史', boss:false,
+        q:'日治時期水利工程師八田與一設計興建「嘉南大圳」與烏山頭水庫，並實施「三年輪作制」（水稻、甘蔗、雜糧輪流耕作），此工程對當時臺灣農業最主要的影響為何？',
+        opts:['(A) 使原本看天田的嘉南平原成為全臺重要穀倉','(B) 讓嘉南平原全面改種茶葉銷往歐洲','(C) 徹底廢除臺灣農民的土地稅賦','(D) 促成臺灣重工業迅速取代農業'], ans:0,
+        trap:'三年輪作制是為了讓有限的水資源公平分配給整個嘉南平原，同時滿足日本「工業日本、農業臺灣」的米糖需求！',
+        steps:['抓工程地點「嘉南平原」：原本缺乏灌溉水源（看天田）。','嘉南大圳完工後，農產量大幅提升，成為全臺最重要糧倉。'],
+        exp:'嘉南大圳大幅改善嘉南平原灌溉條件，配合三年輪作制，讓看天田轉變為肥沃良田，故選 (A)。' },
+      { id:'so_h05', year:'111年', subject:'歷史', boss:true,
+        q:'下表呈現清領時期臺灣某次重大事件前後，清廷對臺灣政策的轉變。此事件最可能是下列何者？',
+        tableHtml:`<div class="q-table-wrap"><table class="q-table"><thead><tr><th>比較項目</th><th>事件前（消極治臺）</th><th>事件後（積極治臺）</th></tr></thead><tbody><tr><td>渡臺政策</td><td>限制大陸人民渡臺</td><td>廢除渡臺禁令，鼓勵開墾</td></tr><tr><td>對原住民政策</td><td>劃界封山，禁止漢人入山</td><td>開山撫番，修築東西橫貫道路</td></tr><tr><td>防務與建設</td><td>駐軍有限，無現代化設施</td><td>沈葆楨築億載金城、增設臺北府</td></tr></tbody></table></div>`,
+        opts:['(A) 朱一貴事件','(B) 林爽文事件','(C) 牡丹社事件','(D) 霧社事件'], ans:2,
+        trap:'看到「沈葆楨、開山撫番、億載金城、廢除渡臺禁令」＝ 1874 年日本出兵的「牡丹社事件」！',
+        steps:['找關鍵人物：沈葆楨奉命來臺辦理海防。','確認歷史轉折：1874 年牡丹社事件後，清廷驚覺臺灣戰略地位重要，轉為積極治臺。'],
+        exp:'牡丹社事件促使清廷派沈葆楨來臺，推動開山撫番、廢除渡臺禁令與增設臺北府，故選 (C)。' },
+      { id:'so_h06', year:'110年', subject:'歷史', boss:false,
+        q:'戰後初期臺灣物價飛漲、土地分配不均，政府自 1949 年起分三階段推動土地改革：「三七五減租 → 公地放領 → 耕者有其田」。這一系列政策最直接的社會經濟效果為何？',
+        opts:['(A) 促使大批農民棄農轉入科技園區','(B) 提高農民耕作意願，並將地主資金引導投入工商業','(C) 使臺灣立刻成為世界最大重工業輸出國','(D) 讓所有農地全部收歸國有集體耕作'], ans:1,
+        trap:'「耕者有其田」是用公營企業股票與實物債券補償地主，不是無償沒收！',
+        steps:['農民擁有土地→生產意願大增、糧食增產。','地主獲得四大公司股票→資金流向工商業，為後續工業起飛奠基。'],
+        exp:'土地改革既改善佃農生活，也成功引導地主資本轉入工商業，故選 (B)。' },
+      { id:'so_h07', year:'114年', subject:'歷史', boss:false,
+        q:'中國歷史上某項制度始創於隋代、完備於唐宋，允許平民透過公開考試晉身仕途，大幅削弱世家大族對官職的壟斷。這項制度是？',
+        opts:['(A) 封建制度','(B) 九品官人法','(C) 科舉制度','(D) 郡縣制度'], ans:2,
+        trap:'「九品官人法（魏晉）」反而造成「上品無寒門、下品無勢族」，是隋唐「科舉制度」才打破門閥壟斷！',
+        steps:['抓時間線：「始於隋、完備於唐宋」。','抓功能：透過考試選才、促進社會階層流動＝科舉制度。'],
+        exp:'科舉制度取代魏晉九品官人法，讓寒門子弟有機會憑才學出仕，故選 (C)。' },
+      { id:'so_h08', year:'113年', subject:'歷史', boss:true,
+        q:'15 至 16 世紀歐洲興起「地理大發現」，哥倫布抵達美洲、麥哲倫船隊完成環球航行。這場大航海時代帶來著名的「哥倫布大交換」，下列哪一項最符合當時美洲作物傳入歐亞後造成的影響？',
+        opts:['(A) 番薯、玉米與馬鈴薯傳入中國，紓解糧食壓力並促使人口大增','(B) 絲綢與瓷器最早由美洲原住民傳入歐洲','(C) 歐洲各國全面放棄海外殖民地','(D) 中國明清政府因此廢除科舉制度'], ans:0,
+        trap:'記住美洲原產高產耐旱作物：「玉米、番薯、馬鈴薯、花生、番茄、辣椒」！',
+        steps:['確認美洲作物：番薯、玉米、馬鈴薯原產美洲。','明清傳入中國後，可在貧瘠山地種植，大幅提升糧食產量並帶動人口成長。'],
+        exp:'美洲高產作物經大航海傳入歐亞，顯著緩解糧食短缺並促使明清人口激增，故選 (A)。' },
+      { id:'so_h09', year:'112年', subject:'歷史', boss:false,
+        q:'18 世紀下半葉首先發源於英國的「工業革命」，以瓦特改良蒸汽機為重要標誌，徹底改變人類生產模式。下列何者是工業革命帶來的直接社會現象？',
+        opts:['(A) 工廠制度興起、人口大量湧入都市，勞資對立與童工問題浮現','(B) 莊園農奴制度重新成為歐洲主流','(C) 歐洲各國對海外原料與市場的需求大幅減少','(D) 手工家庭代工完全取代機器大規模生產'], ans:0,
+        trap:'工業革命需要大量「原料」與「商品市場」，反而加速了 19 世紀的新帝國主義海外擴張！',
+        steps:['蒸汽機動力→工廠集中於都市→都市化與勞工階級誕生。','資本家追求利潤→出現超時工作、童工與勞資對立，進而催生社會主義思潮。'],
+        exp:'工業革命推動工廠制與都市化，也衍生勞資對立與勞工權益議題，故選 (A)。' },
+      { id:'so_h10', year:'111年', subject:'歷史', boss:false,
+        q:'二戰結束後至 1991 年蘇聯解體前，世界進入以美國（民主陣營）與蘇聯（共產陣營）為首的「冷戰時期」。下列哪一項事件最能代表冷戰時期的國際局勢？',
+        opts:['(A) 柏林圍牆興建與韓戰、越戰爆發','(B) 英國簽署《大憲章》限制王權','(C) 拿破崙稱帝並頒布《拿破崙法典》','(D) 鄭和七次下西洋宣揚國威'], ans:0,
+        trap:'冷戰的特點是「美蘇不直接全面開戰」，但在歐洲築起鐵幕／柏林圍牆，並在亞洲爆發區域代理人戰爭（韓戰、越戰）！',
+        steps:['鎖定時間：1945–1991 年。','柏林圍牆、韓戰、越戰、古巴飛彈危機皆為冷戰經典事件。'],
+        exp:'柏林圍牆象徵東西冷戰對峙，韓戰與越戰則是冷戰下的區域熱戰，故選 (A)。' },
+      { id:'so_h11', year:'115年', subject:'歷史', boss:true,
+        q:'1960 年代臺灣政府在高雄設立「加工出口區」，提供免關稅優惠並善用當時充沛廉價的勞動力，吸引外資設廠組裝成衣、電子零件再全數銷往海外。此政策代表臺灣經濟發展進入哪一個階段？',
+        opts:['(A) 出口導向時期','(B) 進口替代時期','(C) 土地改革時期','(D) 日治南進基地時期'], ans:0,
+        trap:'時間軸必分：1950 年代＝進口替代（保護國內輕工業）；1960 年代＝出口導向（加工出口區賺外匯）；1970 年代＝十大建設！',
+        steps:['抓關鍵設施「高雄加工出口區」與「全數銷往海外」。','1960 年代由內銷轉為外銷賺取外匯＝出口導向時期。'],
+        exp:'加工出口區是 1960 年代臺灣「出口導向」經濟奇蹟的核心推手，故選 (A)。' },
+      { id:'so_h12', year:'114年', subject:'歷史', boss:false,
+        q:'今日臺灣南部有許多帶有「營」或「鎮」的地名，例如高雄的「左營、前鎮」、臺南的「新營、林鳳營」。這些地名的由來與歷史上哪一時期的政策關係最密切？',
+        opts:['(A) 鄭氏時期的軍屯制度','(B) 荷蘭時期的熱蘭遮城貿易','(C) 清領後期的開山撫番','(D) 日治時期的嘉南大圳工程'], ans:0,
+        trap:'看到「左營、前鎮、新營、林鳳營」直接秒聯想鄭成功為解決軍糧不足推行的「寓兵於農・軍屯制度」！',
+        steps:['辨識地名特徵：「營」、「鎮」皆為軍隊編制名稱。','鄭成功來臺後缺乏糧食，命各鎮軍隊就地開墾荒地（軍屯），因而留下大量營鎮地名。'],
+        exp:'鄭氏時期推行軍屯政策，駐軍開墾處逐漸發展為聚落，故選 (A)。' },
+      { id:'so_h13', year:'113年', subject:'歷史', boss:false,
+        q:'清末民初中國面對西方列強衝擊，展開由淺入深的現代化改革，依序經歷了「器物 → 制度 → 思想」三個層次。下列哪一組歷史事件完全符合此先後順序？',
+        opts:['(A) 自強運動 → 戊戌變法／辛亥革命 → 新文化運動','(B) 新文化運動 → 自強運動 → 戊戌變法','(C) 戊戌變法 → 新文化運動 → 自強運動','(D) 鴉片戰爭 → 鄭和下西洋 → 科舉制度'], ans:0,
+        trap:'口訣：「自強學船砲（器物）→ 戊戌辛亥改政治（制度）→ 新文化提民主科學（思想）」！',
+        steps:['器物層次：自強運動（師夷長技以制夷，建船政、兵工廠）。','制度層次：戊戌變法（君主立憲）、辛亥革命（建立民國）。','思想層次：新文化運動（白話文、德先生與賽先生）。'],
+        exp:'近代中國現代化歷經自強運動、戊戌／辛亥、新文化運動三階段，故選 (A)。' },
+      { id:'so_h14', year:'112年', subject:'歷史', boss:true,
+        q:'1929 年美國華爾街股市崩盤引發「經濟大恐慌」，失業率飆升、工廠倒閉。美國總統羅斯福上任後推動「新政（New Deal）」，下列何者最符合新政的核心作法？',
+        opts:['(A) 政府主動介入經濟，興辦公共工程以工代賑並建立社會安全網','(B) 徹底放任市場自由運作，政府完全不干預','(C) 仿效納粹德國實行軍事獨裁與侵略鄰國','(D) 沒收全國農地改為共產集體農場'], ans:0,
+        trap:'羅斯福新政打破了原本的「自由放任」傳統，改由政府出手花錢蓋水壩公路（以工代賑）創造就業！',
+        steps:['背景：經濟大恐慌造成大量失業、消費停滯。','新政核心：政府干預救市、興建公共工程、制定《社會安全法》保障勞工。'],
+        exp:'羅斯福新政以國家力量介入調節經濟、以工代賑紓困，成功穩定美國民主體制，故選 (A)。' },
+      { id:'so_h15', year:'110年', subject:'歷史', boss:false,
+        q:'1688 年英國發生不流血的「光榮革命」，隔年國會通過《權利法案》，明定國王未經國會同意不得徵稅、不得廢止法律。這項法案在世界政治史上最重要的意義為何？',
+        opts:['(A) 確立英國「國會至上」的君主立憲制','(B) 廢除國會並恢復絕對君權神授','(C) 讓英國脫離歐洲加入美洲聯邦','(D) 正式點燃第一次世界大戰'], ans:0,
+        trap:'《權利法案》（1689）讓英國國王變成「統而不治」，實權歸國會＝君主立憲制確立！',
+        steps:['抓法案內容：國王徵稅、立法權皆受國會限制。','確立現代民主「君主立憲」與國會主權原則。'],
+        exp:'《權利法案》限制王權、確立國會最高地位，奠定英國君主立憲制，故選 (A)。' },
+
+      // --- 地理 (15) ---
+      { id:'so_g01', year:'115年', subject:'地理', boss:false,
+        q:'臺灣四面環海，各區海岸地形特色鮮明：北部多岬灣奇岩（如野柳）、西部多沙洲潟湖（如七股）、南部多珊瑚礁（如墾丁）、東部多斷層峭壁（如清水斷崖）。若要興建「天然水深優良的大型國際商港」，哪兩區海岸條件最有利？',
+        opts:['(A) 北部與東部','(B) 西部與南部','(C) 僅限西部沙岸','(D) 僅限南部珊瑚礁岸'], ans:0,
+        trap:'建港條件是「港闊水深」！西部沙岸海水太淺容易淤積（如高雄港是靠人工疏濬潟湖），北部岬灣（基隆）與東部斷層（花蓮／蘇澳）水深條件較佳！',
+        steps:['比較水深：北部岬灣曲折水深、東部斷層海岸陡峭水深。','排除西部（沙岸水淺易淤積）與南部（珊瑚礁暗礁多不利大型船隻）。'],
+        exp:'北部岬灣與東部斷層海岸海水較深，天然建港條件優於西部沙岸與南部珊瑚礁岸，故選 (A)。' },
+      { id:'so_g02', year:'114年', subject:'地理', boss:true,
+        q:'冬季東北季風盛行時，臺灣北部與東北部（如基隆、宜蘭）常陰雨綿綿，但西南部（如臺南、高雄）卻大多晴朗乾燥、少雨。造成臺灣冬季南北降雨量懸殊最主要的地形與氣候因素為何？',
+        opts:['(A) 中央山脈與雪山山脈阻擋東北季風水氣，形成迎風坡與背風坡差異','(B) 西南部冬季氣溫低於零度，水氣全結成霜','(C) 東北部冬季受強烈西南氣流正面吹拂','(D) 西南部距海遙遠，屬於溫帶大陸性氣候'], ans:0,
+        trap:'記住臺灣季風地形雨鐵則：冬季東北季風 → 北部、東北部為「迎風坡（多雨）」，中南部為「背風坡（乾季）」！',
+        steps:['確認風向：冬季盛行東北季風，從東海帶來水氣。','確認地形阻擋：雪山山脈與中央山脈攔截水氣，使北部迎風多雨、西南部背風乾燥。'],
+        exp:'東北季風受山地阻擋產生迎風坡地形雨與背風坡雨影效應，故選 (A)。' },
+      { id:'so_g03', year:'113年', subject:'地理', boss:true,
+        q:'某地氣候資料顯示：「7 月均溫 27°C、月雨量僅 5 毫米；1 月均溫 10°C、月雨量達 115 毫米」。這種「夏乾冬雨」的氣候類型，最常見於下列哪一個區域，且盛產橄欖、葡萄與柑橘？',
+        opts:['(A) 溫帶地中海型氣候（南歐地中海沿岸）','(B) 熱帶雨林氣候（亞馬遜盆地）','(C) 溫帶海洋性氣候（英國倫敦）','(D) 副熱帶季風氣候（臺灣臺北）'], ans:0,
+        trap:'全球唯一「夏乾冬雨」的氣候＝溫帶地中海型氣候！因為夏季受副熱帶高壓籠罩乾燥，冬季受西風帶吹拂降雨。',
+        steps:['抓溫度：7 月高溫＝北半球；1 月 10°C＝溫帶／副熱帶不結冰。','抓雨季：夏乾冬雨＝秒選溫帶地中海型氣候（盛產耐旱耐陽的橄欖、葡萄）。'],
+        exp:'夏乾冬雨為溫帶地中海型氣候獨有特徵，分布於南歐等地，盛產葡萄與橄欖，故選 (A)。' },
+      { id:'so_g04', year:'112年', subject:'地理', boss:false,
+        q:'在閱讀等高線地形圖時，若發現某區域的等高線「排列極為密集」，且河谷處的等高線呈現「V 字形尖端指向高處」，這代表該區域的地形特徵為何？',
+        opts:['(A) 坡度陡峭且有溪流河谷經過','(B) 地勢極度平坦的沖積平原','(C) 四周高、中間低的封閉盆地','(D) 地勢緩慢起伏的丘陵地'], ans:0,
+        trap:'等高線兩大口訣：「密陡疏緩」（線越密坡越陡）；「凸高為谷、凸低為脊」（V 字尖端指高處是河谷）！',
+        steps:['等高線密集＝坡度陡峭。','V 字尖端指向海拔高處＝河谷地形，常有溪流流經。'],
+        exp:'等高線密集代表陡坡，向高處凸出代表河谷，故選 (A)。' },
+      { id:'so_g05', year:'111年', subject:'地理', boss:false,
+        q:'臺灣近年面臨嚴重的「少子化」與「高齡化」趨勢，65 歲以上老年人口比例持續攀升、15–64 歲青壯年人口比例下降。這項人口結構變化將直接導致下列哪一項指標明顯「上升」？',
+        opts:['(A) 扶養比（青壯年負擔加重）','(B) 幼年人口比例','(C) 人口自然增加率','(D) 總生育率'], ans:0,
+        trap:'扶養比公式 ＝（幼年人口＋老年人口）÷ 青壯年人口 × 100%！分母（青壯年）變小、分子（老人）暴增 → 扶養比大幅上升！',
+        steps:['確認趨勢：高齡少子化使青壯年減少、老年人口激增。','判斷結果：每位青壯年須負擔更多扶養壓力，故「扶養比」上升。'],
+        exp:'扶養比衡量每百名青壯年需扶養的幼年與老年人數，高齡少子化將導致扶養比攀升，故選 (A)。' },
+      { id:'so_g06', year:'110年', subject:'地理', boss:false,
+        q:'中國地理中「秦嶺—淮河」是一條極為重要的自然與人文分界線。關於此線以南與以北的傳統地理特徵比較，何者正確？',
+        opts:['(A) 以南年雨量多於 750 mm，傳統主食為稻米；以北較乾燥，主食為小麥','(B) 以南 1 月均溫低於 0°C，冬季河流結冰','(C) 以北屬於熱帶雨林氣候，全年高溫多雨','(D) 以南傳統交通為「南馬北船」'], ans:0,
+        trap:'口訣：「秦嶺淮河 0°C、750 mm；南稻北麥、南船北馬」！',
+        steps:['以南：1 月均溫 > 0°C（不結冰）、年雨量 > 750 mm、水田種稻、南船。','以北：1 月均溫 < 0°C（結冰）、年雨量 < 750 mm、旱作種麥、北馬。'],
+        exp:'秦嶺—淮河線劃分中國南方水田稻作區與北方旱作麥區，故選 (A)。' },
+      { id:'so_g07', year:'114年', subject:'地理', boss:true,
+        q:'臺北時間（東經 120° 時區）為星期五晚上 20:00，此時位於英國倫敦（本初經線 0° 時區）正在舉行國際線上會議，請問倫敦當地時間為星期幾的幾點？',
+        opts:['(A) 星期五 中午 12:00','(B) 星期六 凌晨 04:00','(C) 星期五 下午 16:00','(D) 星期四 晚上 20:00'], ans:0,
+        trap:'時區算術口訣：「每差 15° 差 1 小時；東加西減」！倫敦在臺北西方，時間要「減」！',
+        steps:['算經度差：120° − 0° = 120°。','換算時差：120° ÷ 15° = 8 小時。','東加西減：倫敦在西邊，20:00 − 8 小時 = 星期五 12:00！'],
+        exp:'臺北比倫敦快 8 小時，故倫敦時間為星期五中午 12:00，選 (A)。' },
+      { id:'so_g08', year:'113年', subject:'地理', boss:false,
+        q:'臺灣與日本都頻繁發生地震且擁有豐富的溫泉與火山地形，這主要是因為兩地皆位於哪兩個主要板塊的交界帶附近？',
+        opts:['(A) 歐亞板塊與太平洋板塊（及菲律賓海板塊）聚合交界','(B) 非洲板塊與南極洲板塊張裂交界','(C) 北美洲板塊內部穩定陸塊','(D) 印度洋板塊與大西洋中洋脊'], ans:0,
+        trap:'臺灣位於「歐亞板塊」與「菲律賓海板塊」聚合交界，屬於環太平洋火山地震帶！',
+        steps:['鎖定臺灣／日本位置：環太平洋火環帶。','板塊碰撞擠壓造就高山（如玉山）、頻繁地震與溫泉地熱。'],
+        exp:'臺灣與日本位於歐亞板塊與太平洋／菲律賓海板塊交界帶，地殼活動劇烈，故選 (A)。' },
+      { id:'so_g09', year:'112年', subject:'地理', boss:false,
+        q:'近年許多跨國科技大廠將產品研發設計留在美國或臺灣，但將組裝代工設於東南亞或印度，再透過海空運銷往全球。這種現象最能體現哪一項現代地理概念？',
+        opts:['(A) 國際分工與全球化','(B) 區域封閉與自給自足','(C) 農業集約化與休耕制度','(D) 地形雨與焚風效應'], ans:0,
+        trap:'關鍵字：「研發在 A 國、代工在 B 國、銷售全世界」＝跨國企業的國際分工！',
+        steps:['依各國區位優勢（技術 vs 勞力成本）分散生產環節。','此為典型的「國際分工」與經濟全球化現象。'],
+        exp:'跨國企業善用各地比較利益進行生產配置，即國際分工與全球化，故選 (A)。' },
+      { id:'so_g10', year:'111年', subject:'地理', boss:false,
+        q:'撒哈拉沙漠是全球最大的熱帶沙漠，終年高溫乾燥、年雨量極少。造成此地區形成廣大沙漠氣候最主要的大氣環流因素是？',
+        opts:['(A) 終年受副熱帶高氣壓籠罩，氣流下沉不易降雨','(B) 終年受赤道低氣壓籠罩，對流旺盛','(C) 位於高緯度極圈內，水氣全結成冰','(D) 夏季受強烈西南季風迎風吹拂'], ans:0,
+        trap:'回歸線附近（南北緯 20°–30°）＝「副熱帶高氣壓」沉降氣流 → 乾燥少雨形成沙漠！',
+        steps:['北非撒哈拉橫跨北回歸線附近。','高氣壓中心氣流下沉增溫，水氣不易凝結成雲致雨。'],
+        exp:'副熱帶高壓下沉氣流與乾燥信風是熱帶沙漠形成主因，故選 (A)。' },
+      { id:'so_g11', year:'115年', subject:'地理', boss:true,
+        q:'每年冬至前後，臺灣海峽總會迎來大批烏魚洄游產卵，為西部漁民帶來豐厚「烏金」收益。這項季節性漁業現象與哪兩股洋流在冬季交會息息相關？',
+        opts:['(A) 中國沿岸流（寒流）南下與黑潮支流（暖流）交會','(B) 北大西洋暖流與拉布拉多寒流交會','(C) 東北季風將南極冰山吹進臺灣海峽','(D) 西南季風將太平洋深層冷水上翻'], ans:0,
+        trap:'記住臺灣冬季洋流：北方「中國沿岸流（涼流）」受東北季風推動南下，與南方「黑潮支流（暖流）」交會帶來烏魚群！',
+        steps:['確認季節：冬季盛行東北季風，驅動中國沿岸流南下。','冷暖洋流交會處浮游生物豐富，且烏魚順著冷流南下避寒產卵。'],
+        exp:'冬季中國沿岸流南下與黑潮支流交會，促成臺灣海峽豐富的烏魚漁場，故選 (A)。' },
+      { id:'so_g12', year:'114年', subject:'地理', boss:false,
+        q:'臺灣年平均降雨量高達 2,500 毫米，是世界平均值的兩倍以上，但聯合國卻將臺灣列為「缺水國家」之一。下列哪一項自然地形與水文特性是造成臺灣留不住水的主因？',
+        opts:['(A) 山高坡陡、河川短促流急，且降雨季節分布不均（荒溪型河川）','(B) 臺灣河川長度超過三千公里，水分全在途中蒸發','(C) 臺灣全年完全沒有颱風與梅雨降雨','(D) 臺灣地勢過於平坦，河水完全無法流動'], ans:0,
+        trap:'臺灣河川四大關鍵字：「坡陡、流急、河短、豐枯懸殊（荒溪型）」→ 雨一下就衝進大海留不住！',
+        steps:['中央山脈海拔高但東西寬度窄→河川短促陡峭，雨水迅速入海。','降雨集中在夏秋梅雨颱風，冬季中南部乾旱，更凸顯水庫蓄水的重要。'],
+        exp:'坡陡流急加上降雨時空分布不均，使臺灣雖多雨卻不易涵養水資源，故選 (A)。' },
+      { id:'so_g13', year:'113年', subject:'地理', boss:true,
+        q:'英國倫敦與挪威沿海的緯度高達北緯 50° 至 65°，但冬季港口卻終年不結冰、氣候遠比同緯度的加拿大東岸或中國東北溫暖濕潤。這主要是受到哪兩項自然因素的共同影響？',
+        opts:['(A) 北大西洋暖流與終年盛行西風','(B) 副熱帶高氣壓與東北信風','(C) 秘魯涼流與赤道低氣壓','(D) 喜馬拉雅山脈阻擋冷空氣'], ans:0,
+        trap:'西歐溫暖不凍港兩大功臣：「北大西洋暖流」＋「西風帶」長驅直入歐洲平原！',
+        steps:['抓位置：西歐與北歐沿海位於中緯度西風帶。','北大西洋暖流帶來暖濕水氣，隨西風吹入內陸形成冬暖夏涼的溫帶海洋性氣候。'],
+        exp:'北大西洋暖流與盛行西風使西歐與挪威沿岸冬季溫和不結冰，故選 (A)。' },
+      { id:'so_g14', year:'112年', subject:'地理', boss:false,
+        q:'南亞印度的農業收成高度仰賴每年 6 至 9 月吹拂的某股季風，若這股季風提早或延後抵達，往往就會引發嚴重的洪澇或乾旱饑荒。這股決定印度農業命脈的夏季風向為何？',
+        opts:['(A) 西南季風（由印度洋吹向陸地）','(B) 東北季風（由喜馬拉雅山吹向海洋）','(C) 西北季風（由西伯利亞南下）','(D) 極地東風'], ans:0,
+        trap:'南亞印度夏季＝「西南季風」從印度洋帶來大量水氣，遇喜馬拉雅山南坡降下世界最多地形雨！',
+        steps:['確認季節：6–9 月為北半球夏季，陸地形成低氣壓吸引海洋水氣。','南亞夏季盛行西南季風，冬季則盛行乾燥的東北季風。'],
+        exp:'印度夏季盛行來自印度洋的濕潤西南季風，主導當地雨季與農業收成，故選 (A)。' },
+      { id:'so_g15', year:'110年', subject:'地理', boss:false,
+        q:'某年夏季颱風從臺灣北部海面通過，其外圍強勁的西南氣流翻越中央山脈後，竟造成臺東地區氣溫突然飆升至 39°C 且空氣極度乾燥，許多釋迦果樹因而枯萎受損。這種現象稱為什麼？',
+        opts:['(A) 焚風效應','(B) 梅雨鋒面','(C) 寒潮爆發','(D) 都市熱島效應'], ans:0,
+        trap:'看到「氣流越過中央山脈 → 臺東背風坡 → 突然高溫乾熱」直接秒選「焚風」！',
+        steps:['氣流在迎風坡（西部）上升凝結降雨後失去水氣。','翻越中央山脈到背風坡（臺東）下沉增溫，形成又乾又熱的焚風。'],
+        exp:'背風坡氣流下沉絕熱增溫造成的乾熱風即為焚風效應，故選 (A)。' },
+
+      // --- 公民 (15) ---
+      { id:'so_c01', year:'115年', subject:'公民', boss:true,
+        q:'依據我國 2023 年起施行的現行《民法》規定，自然人年滿幾歲即為成年人，具備「完全行為能力」，可以不經父母同意自行簽訂租屋契約、開立銀行帳戶或辦理手機門號？',
+        opts:['(A) 滿 18 歲','(B) 滿 20 歲','(C) 滿 16 歲','(D) 滿 14 歲'], ans:0,
+        trap:'千萬別選舊法 20 歲！我國《民法》已修法下修成年年齡為「18 歲」，與《刑法》完全責任能力年齡一致！',
+        steps:['確認現行民法標準：滿 18 歲為成年人（完全行為能力人）。','7 歲至未滿 18 歲為限制行為能力人；未滿 7 歲為無行為能力人。'],
+        exp:'現行《民法》規定滿 18 歲為成年人，具完全行為能力，故選 (A)。' },
+      { id:'so_c02', year:'114年', subject:'公民', boss:false,
+        q:'我國中央政府體制採五權分立，若行政院認為立法院三讀通過的某項法律案窒礙難行，經總統核可後移請立法院重新表決；此機制在憲政設計上稱為什麼？',
+        opts:['(A) 覆議權','(B) 彈劾權','(C) 釋憲權','(D) 質詢權'], ans:0,
+        trap:'記住行政與立法互相制衡工具：行政院對立法院提「覆議」；立法院對行政院長提「不信任案（倒閣）」！',
+        steps:['抓動作：「行政院移請立法院重新審議法律案」。','此為行政院制衡立法院的「覆議」機制。'],
+        exp:'行政院認為法律案或預算案窒礙難行，經總統核可移請立法院覆議，故選 (A)。' },
+      { id:'so_c03', year:'113年', subject:'公民', boss:true,
+        q:'假日阿凱有三種行程可以選擇（只能選一項）：去打工可賺 600 元、去聽演唱會價值 500 元、在家補眠價值 300 元。若阿凱最後決定「去打工」，請問他這個選擇的「機會成本」是多少？',
+        opts:['(A) 500 元（放棄的最高價值選項）','(B) 800 元（演唱會加補眠總和）','(C) 600 元（打工賺到的錢）','(D) 300 元（價值最低的選項）'], ans:0,
+        trap:'機會成本大魔王陷阱：絕對不能把沒選到的全部加起來！只看放棄選項中「價值最高的那 1 個」！',
+        steps:['列出放棄的選項：聽演唱會（500 元）與補眠（300 元）。','挑出放棄選項中的最高價值：500 元，即為機會成本！'],
+        exp:'機會成本是未選擇方案中價值最高者，故為 500 元，選 (A)。' },
+      { id:'so_c04', year:'112年', subject:'公民', boss:false,
+        q:'依我國法律位階金字塔原則，若某縣政府發布的行政「命令」與立法院通過的「法律」內容相互牴觸，且該法律又與「憲法」牴觸時，其效力判斷何者正確？',
+        opts:['(A) 命令牴觸法律者無效，法律牴觸憲法者無效','(B) 地方命令優先於中央憲法','(C) 只要縣長簽署就比憲法有效','(D) 法律與命令效力完全相同'], ans:0,
+        trap:'法律位階鐵則：憲法（最高）＞ 法律（立法院三讀）＞ 命令（行政機關發布），下位絕不可牴觸上位！',
+        steps:['確認位階：憲法 ＞ 法律 ＞ 命令。','下位規範若與上位規範牴觸，依憲法規定即為無效。'],
+        exp:'我國採法律位階原則，命令不得牴觸法律、法律不得牴觸憲法，故選 (A)。' },
+      { id:'so_c05', year:'111年', subject:'公民', boss:false,
+        q:'某化工廠為了節省污水處理費用，偷偷將未處理的廢水排入溪流，導致下游養殖魚塭大量魚群死亡、漁民血本無歸。這家工廠的行為在經濟學上造成了哪一種市場失靈現象？',
+        opts:['(A) 外部成本（負外部性）','(B) 外部效益（正外部性）','(C) 比較利益分工','(D) 規模經濟效益'], ans:0,
+        trap:'外部成本＝自己賺錢省成本，卻把污染損害轉嫁給社會與無辜他人承擔！',
+        steps:['分析行為：工廠排廢水害下游漁民受損，卻未支付賠償成本。','符合「對他人造成未補償的負面影響」＝外部成本。'],
+        exp:'工廠排廢水造成社會與漁民損失，屬於外部成本（負外部性），故選 (A)。' },
+      { id:'so_c06', year:'110年', subject:'公民', boss:false,
+        q:'15 歲的國中生阿哲在超商偷竊價值 200 元的遊戲點數卡被店員當場抓獲。依據我國《刑法》與《少年事件處理法》規定，關於阿哲的法律責任，何者最恰當？',
+        opts:['(A) 屬於限制責任能力人，優先適用《少年事件處理法》由少年法院保護處分','(B) 未滿 18 歲完全不用負任何法律責任，警察只能口頭勸導','(C) 須直接比照成年人判處最重刑罰，不得減輕','(D) 屬於民事糾紛，只能私下和解，警方不可介入'], ans:0,
+        trap:'刑法年齡線：未滿 14 歲不罰；14–未滿 18 歲得減輕其刑；且 12–未滿 18 歲優先適用《少年事件處理法》（保護優先原則）！',
+        steps:['確認年齡：15 歲介於 14–18 歲間。','竊盜屬非告訴乃論刑事犯罪，少年事件優先由少年法院審理，以保護管束、感化教育等輔導為主。'],
+        exp:'15 歲少年觸法屬限制責任能力，優先適用《少年事件處理法》進行保護處分，故選 (A)。' },
+      { id:'so_c07', year:'114年', subject:'公民', boss:false,
+        q:'市民阿明收到交通裁決所開出的 3,000 元違規停車罰單，但他調出行車紀錄器確認當時該處並未劃設紅線，認為行政機關處分違法。若阿明想尋求法律救濟，最正確的途徑是？',
+        opts:['(A) 依法向行政法院提起行政訴訟（或依規定先提訴願／異議）','(B) 向地方法院提起刑事自訴告發警察','(C) 請求鄰居私下進行民事和解即可撤銷罰單','(D) 直接向考試院申請重新閱卷'], ans:0,
+        trap:'記住三大法救濟！「民告官（對行政罰單、稅單不服）」＝走「行政救濟」（訴願／行政訴訟）！',
+        steps:['判斷法律關係：人民對行政機關的行政處分（罰單）不服。','對應救濟途徑：行政救濟（訴願、行政訴訟；交通裁決事件可直接向行政法院提行政訴訟）。'],
+        exp:'對行政機關違法或不當處分不服，應循行政救濟途徑保障權益，故選 (A)。' },
+      { id:'so_c08', year:'113年', subject:'公民', boss:true,
+        q:'根據經濟學的「需求法則」，在其他條件不變的情況下，當某款熱門草莓冰沙的「價格大幅下跌」時，消費者對該款冰沙的需求量與需求曲線會如何變化？',
+        opts:['(A) 需求量增加（沿著同一條需求曲線向右下移動）','(B) 需求量減少（沿著同一條需求曲線向左上移動）','(C) 整條需求曲線向右平行移動','(D) 供給量必然大幅增加'], ans:0,
+        trap:'高頻魔王區分！「商品本身價格變動」只會造成「需求量（點）」沿線移動；所得、偏好、預期心理改變才會讓「整條線」移動！',
+        steps:['價格下跌→消費者買得起、想買更多→「需求量增加」。','因為是商品「本身價格」改變，所以是在同一條需求曲線上向右下移動。'],
+        exp:'價格與需求量呈反向關係，價格下跌使需求量增加並沿原曲線移動，故選 (A)。' },
+      { id:'so_c09', year:'112年', subject:'公民', boss:false,
+        q:'某縣長提出興建大型觀光纜車的年度預算案，卻遭到縣議會多數議員質疑破壞水土保持而大幅刪減預算。這項互動展現了地方自治中的哪一種機制？',
+        opts:['(A) 地方立法機關（議會）監督制衡地方行政機關（縣政府）','(B) 中央政府直接撤換民選縣長','(C) 司法機關主動介入編列地方預算','(D) 政黨輪替取代人民選舉權'], ans:0,
+        trap:'對應清楚：縣市政府＝地方行政機關；縣市議會＝地方立法機關（負責審查預算、質詢監督）！',
+        steps:['縣政府提預算案→縣議會審查並刪減。','展現行政與立法「權力分立、相互制衡」的民主精神。'],
+        exp:'縣議會審查並刪減縣政府預算，正是地方立法機關監督制衡行政機關的展現，故選 (A)。' },
+      { id:'so_c10', year:'111年', subject:'公民', boss:false,
+        q:'阿強與阿明兩人合夥開早餐店，阿強每小時可做 20 份蛋餅或 10 杯奶茶；阿明每小時可做 10 份蛋餅或 10 杯奶茶。若兩人想依「比較利益法則」專業分工以增加總產量，應該怎麼分配工作？',
+        opts:['(A) 阿強專做蛋餅，阿明專做奶茶','(B) 阿強專做奶茶，阿明專做蛋餅','(C) 全部交給阿強做，阿明休息','(D) 兩人各做一半，完全不分工'], ans:0,
+        trap:'比較利益看「誰的機會成本較低」！別只看絕對產量！',
+        steps:['算做 1 份蛋餅成本：阿強放棄 0.5 杯奶茶；阿明放棄 1 杯奶茶 → 阿強做蛋餅成本低！','算做 1 杯奶茶成本：阿強放棄 2 份蛋餅；阿明只放棄 1 份蛋餅 → 阿明做奶茶成本低！'],
+        exp:'阿強在蛋餅具比較利益，阿明在奶茶具比較利益，分工合作可創造最大總產量，故選 (A)。' },
+      { id:'so_c11', year:'115年', subject:'公民', boss:true,
+        q:'小安在百貨公司專櫃試穿並買了一件外套，回家三天後單純改變心意不喜歡顏色，拿回專櫃要求依《消費者保護法》「7 天鑑賞期」無條件退貨。關於小安的主張，下列何者正確？',
+        opts:['(A) 不合理，實體店面購物原則上無 7 天無條件退貨鑑賞期（除非商品瑕疵）','(B) 完全合理，所有實體店面都強制規定必須提供 7 天鑑賞期','(C) 合理，只要還沒剪吊牌店家就違法必須雙倍退費','(D) 應直接向司法院提起大法官釋憲'], ans:0,
+        trap:'超容易搞混的消保法考點！只有「通訊交易（網購）」與「訪問交易（推銷）」才享有法定 7 天猶豫期；「實體店面」因為已經能親眼檢查，原則上沒有！',
+        steps:['辨識交易型態：百貨公司專櫃＝實體店面交易。','確認法規：實體店面商品無瑕疵時，並無法定 7 天無條件退貨權（除非店家自願提供）。'],
+        exp:'《消保法》7 天猶豫期僅適用於通訊交易與訪問交易，實體店面原則不適用，故選 (A)。' },
+      { id:'so_c12', year:'114年', subject:'公民', boss:false,
+        q:'我國立法委員選舉採「單一選區兩票制」，選民進入投票所會領到兩張選票：一張選區域立委，另一張「政黨票」用來分配全國不分區立委席次。政黨票須達到多少得票率門檻，才能參與分配不分區席次？',
+        opts:['(A) 5% 以上','(B) 50% 以上','(C) 1% 以上','(D) 25% 以上'], ans:0,
+        trap:'記住重要門檻：政黨票達「5%」可分配不分區立委席次（達 3% 可領政黨補助款）！',
+        steps:['確認制度：單一選區兩票制（一票選人、一票選黨）。','全國不分區席次分配門檻為政黨得票率達 5% 以上。'],
+        exp:'依《公職人員選舉罷免法》，政黨票得票率達 5% 以上始得分配不分區立委席次，故選 (A)。' },
+      { id:'so_c13', year:'113年', subject:'公民', boss:true,
+        q:'強烈颱風重創中南部高麗菜產地，導致大量農田泡水腐爛、市場到貨量銳減。在其他條件不變下，根據市場供需法則，高麗菜的「供給曲線」與「市場均衡價格」會如何變動？',
+        opts:['(A) 供給曲線向左移動（供給減少），均衡價格上漲、交易量減少','(B) 供給曲線向右移動（供給增加），均衡價格下跌','(C) 需求曲線向左移動，均衡價格下跌','(D) 供給與價格皆維持完全不變'], ans:0,
+        trap:'記住曲線移動方向：「左減、右增」！天災屬於生產端衝擊 → 供給減少（供給線左移）→ 供不應求 → 菜價飆漲！',
+        steps:['判斷受影響端：颱風摧毀菜田＝生產端「供給減少」。','畫出結果：供給曲線左移 → 市場均衡價格上升、均衡交易量減少。'],
+        exp:'天災造成農作供給減少（供給線左移），導致均衡價格上漲、交易量減少，故選 (A)。' },
+      { id:'so_c14', year:'112年', subject:'公民', boss:false,
+        q:'某新聞節目在法院尚未審判前，就直接在標題將涉嫌竊盜的嫌犯稱為「冷血大盜」，引發法界批評違反現代刑事訴訟的重要原則。這項原則強調「被告未經法院審判證明有罪確定前，均應推定其為無罪」，稱為什麼？',
+        opts:['(A) 無罪推定原則','(B) 契約自由原則','(C) 過失責任原則','(D) 誠實信用原則'], ans:0,
+        trap:'刑訴兩大鐵則：① 罪刑法定（法無明文不處罰）；② 無罪推定（未定讞前推定無罪，檢察官負舉證責任）！',
+        steps:['抓關鍵敘述：未經法院判決確定前，應推定被告無罪。','對應刑事人權保障核心＝無罪推定原則。'],
+        exp:'無罪推定原則保障被告人權，避免未審先判，故選 (A)。' },
+      { id:'so_c15', year:'110年', subject:'公民', boss:false,
+        q:'臺灣高度仰賴對外貿易，於 2002 年正式加入某個全球性經貿國際組織，藉此享有與各會員國間降低關稅、消除貿易障礙及透過爭端解決機制處理貿易糾紛的權利。這個國際組織是？',
+        opts:['(A) 世界貿易組織（WTO）','(B) 世界衛生組織（WHO）','(C) 聯合國安全理事會（UNSC）','(D) 國際紅十字會（ICRC）'], ans:0,
+        trap:'分清楚縮寫：WTO＝貿易關稅；WHO＝醫療衛生；APEC＝亞太經合會！',
+        steps:['抓關鍵職能：降低關稅、消除貿易障礙、解決國際貿易糾紛。','對應組織：世界貿易組織（WTO）。'],
+        exp:'WTO 旨在推動全球自由貿易與解決會員間貿易爭端，我國為正式會員，故選 (A)。' }
+    ];
+
+    // =========================================================================
+    // 1B. 45 題專屬「✨ 類似範例鞏固題庫」(1對1對應每題考點，答錯立即練類題！)
+    // =========================================================================
+    const SIMILAR_DATA = {
+      // --- 歷史類題 (15) ---
+      so_h01:{ tag:'荷西據點辨析', q:'【類似範例】17 世紀初期，西班牙人也曾進駐臺灣北部，並分別在基隆和平島與淡水河口修築哪兩座城堡，作為傳教與對日、對中貿易基地？',
+        opts:['(A) 聖薩爾瓦多城、聖多明哥城（紅毛城前身）','(B) 熱蘭遮城、普羅民遮城','(C) 億載金城、安平古堡','(D) 鳳山縣舊城、恆春古城'], ans:0,
+        exp:'荷蘭在南（熱蘭遮城、普羅民遮城），西班牙在北（基隆聖薩爾瓦多城、淡水聖多明哥城），故選 (A)。' },
+      so_h02:{ tag:'清領開港貿易', q:'【類似範例】清領後期開港後，臺北大稻埕成為全臺最重要的茶葉加工與集散中心，外國洋行林立。請問當時大稻埕加工好的烏龍茶，主要是經由哪一條河川與港口運銷歐美？',
+        opts:['(A) 淡水河・淡水港','(B) 高屏溪・打狗港','(C) 曾文溪・安平港','(D) 濁水溪・鹿港'], ans:0,
+        exp:'北部丘陵茶葉運至大稻埕精製後，經淡水河由淡水港出口，帶動臺北繁榮，故選 (A)。' },
+      so_h03:{ tag:'日治三階段方針', q:'【類似範例】1937 年中日戰爭爆發後，臺灣總督府推動「改日本姓名、說日語、參拜神社」並徵召臺籍志願兵赴南洋作戰。這一系列政策屬於日治時期哪一階段？',
+        opts:['(A) 皇民化運動時期','(B) 無方針主義時期','(C) 內地延長主義時期','(D) 土地改革時期'], ans:0,
+        exp:'1937–1945 年配合戰爭動員強推日本化，稱為「皇民化運動時期」，故選 (A)。' },
+      so_h04:{ tag:'日治農業經濟', q:'【類似範例】日治時期總督府在臺灣推廣「蓬萊米」並設立新式製糖會社，將大量米、糖運回日本本土，同時把日本工廠製造的紡織品銷往臺灣。這種殖民經濟分工稱為什麼？',
+        opts:['(A) 工業日本、農業臺灣','(B) 工業臺灣、農業南洋','(C) 進口替代時期','(D) 出口導向加工區'], ans:0,
+        exp:'日治前期至中期以「工業日本、農業臺灣」為原則，臺灣主要供應日本米糖與農產原料，故選 (A)。' },
+      so_h05:{ tag:'清領轉折事件', q:'【類似範例】1884 年清法戰爭波及臺灣（法軍攻打基隆、淡水並封鎖海峽），促使清廷在隔年（1885 年）做出哪一項重大行政決定，並任命劉銘傳為首任巡撫？',
+        opts:['(A) 臺灣正式建省，推動鐵路電報等現代化建設','(B) 宣布棄守臺灣並簽署馬關條約','(C) 實施更嚴格的渡臺禁令','(D) 將全臺移交給荷蘭東印度公司'], ans:0,
+        exp:'牡丹社事件（1874）促成沈葆楨來臺轉積極；清法戰爭（1884）則促使臺灣於 1885 年正式建省，故選 (A)。' },
+      so_h06:{ tag:'戰後土地改革', q:'【類似範例】1949 年臺灣推動土地改革的第一步，明文規定地主向佃農收取的田租最高不得超過主要農作物正產品收穫總量的 37.5%，這項政策稱為什麼？',
+        opts:['(A) 三七五減租','(B) 公地放領','(C) 耕者有其田','(D) 十大建設'], ans:0,
+        exp:'戰後土改三步驟依序為：三七五減租 → 公地放領 → 耕者有其田，故選 (A)。' },
+      so_h07:{ tag:'中國選才制度', q:'【類似範例】魏晉南北朝時期，朝廷採行某項選官制度，評定人才品第高度重視「家世門第」，最終演變成「上品無寒門，下品無勢族」的世族壟斷現象。這項制度是？',
+        opts:['(A) 九品官人法','(B) 科舉制度','(C) 察舉孝廉制','(D) 軍功爵制'], ans:0,
+        exp:'魏晉「九品官人法」導致門閥世族壟斷仕途，直到隋唐開辦科舉制度才打破，故選 (A)。' },
+      so_h08:{ tag:'地理大發現影響', q:'【類似範例】大航海時代除了美洲作物傳入歐亞外，歐洲人也將原本產於舊大陸的某項事物帶到美洲，卻導致美洲印第安原住民人口在百年內銳減超過八成。這項事物最可能是？',
+        opts:['(A) 天花與麻疹等舊大陸傳染病','(B) 番薯與玉米種子','(C) 印刷術與指南針','(D) 蒸氣火車與發電機'], ans:0,
+        exp:'美洲原住民對歐洲帶來的天花、麻疹等傳染病缺乏免疫力，造成人口大量死亡，故選 (A)。' },
+      so_h09:{ tag:'工業革命影響', q:'【類似範例】工業革命造成貧富差距擴大、工廠童工與血汗勞工問題嚴重，促使 19 世紀歐洲興起哪一種主張「改善勞工處境、由國家或公眾掌控生產工具以追求財富平均」的思潮？',
+        opts:['(A) 社會主義','(B) 君權神授說','(C) 重商主義','(D) 封建莊園制'], ans:0,
+        exp:'工業革命衍生的勞資對立與剝削問題，催生了主張平等與保障勞工的社會主義思潮，故選 (A)。' },
+      so_h10:{ tag:'冷戰與臺灣', q:'【類似範例】1950 年某場亞洲區域戰爭爆發，美國為防止共產勢力在西太平洋擴張，立刻派遣第七艦隊協防臺灣海峽並展開美援，使臺灣局勢轉危為安。這場戰爭是？',
+        opts:['(A) 韓戰','(B) 第一次世界大戰','(C) 甲午戰爭','(D) 鴉片戰爭'], ans:0,
+        exp:'1950 年韓戰爆發使美國將臺灣納入西太平洋防共島鏈，派遣第七艦隊協防並提供美援，故選 (A)。' },
+      so_h11:{ tag:'臺灣經濟階段', q:'【類似範例】1950 年代臺灣剛戰後物資缺乏，政府透過「提高進口關稅、限制外國紡織品進口」，扶植國內紡織、麵粉等民生輕工業以節省外匯。這段時期稱為什麼？',
+        opts:['(A) 進口替代時期','(B) 出口導向時期','(C) 產業升級高科技時期','(D) 日治軍需工業時期'], ans:0,
+        exp:'1950 年代以國產品取代進口民生品＝「進口替代」；1960 年代設加工出口區＝「出口導向」，故選 (A)。' },
+      so_h12:{ tag:'臺灣地名溯源', q:'【類似範例】臺灣有許多與早期漢人開墾水利或土地面積相關的地名，例如「頭份、五結、九張犁、瑠公圳」。若某地名出現「股」（如七股、五股），通常代表清領時期哪種開墾方式？',
+        opts:['(A) 眾人合資集股共同開墾土地','(B) 鄭成功軍隊駐紮的軍營','(C) 荷蘭人的海關稅務所','(D) 日治時期的糖廠鐵路'], ans:0,
+        exp:'「股、份、結」皆反映清領時期漢人合資開墾、按股分配土地的拓墾文化，故選 (A)。' },
+      so_h13:{ tag:'中國近代改革', q:'【類似範例】1915 年陳獨秀創辦《新青年》，胡適提倡白話文，知識分子高舉「德先生（民主）」與「賽先生（科學）」批判傳統禮教。這場運動屬於中國現代化哪一個層次？',
+        opts:['(A) 思想文化層次（新文化運動）','(B) 器物軍事層次（自強運動）','(C) 僅限武器改良層次','(D) 恢復帝制層次'], ans:0,
+        exp:'新文化運動提倡民主、科學與白話文，屬於最深層的「思想文化改革」，故選 (A)。' },
+      so_h14:{ tag:'戰間期危機', q:'【類似範例】同樣面對 1929 年經濟大恐慌，美國以羅斯福新政守住民主體制；但德國卻因經濟崩潰與凡爾賽條約屈辱，反而讓哪一種極端政權崛起並最終引發二次大戰？',
+        opts:['(A) 希特勒領導的納粹極權政權','(B) 英國君主立憲議會','(C) 法國啟蒙共和政府','(D) 美國聯邦民主制'], ans:0,
+        exp:'經濟大恐慌重創德國威瑪共和，促成希特勒納粹黨上台建立法西斯極權，故選 (A)。' },
+      so_h15:{ tag:'近代民主革命', q:'【類似範例】1789 年法國大革命爆發，國民會議發表《人權宣言》，宣告「人生而自由平等、主權在民」。這場革命與英國光榮革命一樣，都徹底動搖了歐洲哪一種傳統政治體制？',
+        opts:['(A) 君權神授的專制王權與封建特權','(B) 現代政黨輪替制度','(C) 三權分立憲政體制','(D) 全民普選制度'], ans:0,
+        exp:'英、美、法近代革命皆致力推翻專制王權與封建特權，確立主權在民與法治憲政，故選 (A)。' },
+
+      // --- 地理類題 (15) ---
+      so_g01:{ tag:'臺灣海岸比較', q:'【類似範例】臺南七股以「潟湖、沙洲、紅樹林與傳統鹽田、蚵架」景觀聞名。請問這類海岸地形最主要是由哪一種地質外營力作用所形成？',
+        opts:['(A) 河流與海浪的泥沙堆積作用（沙岸）','(B) 劇烈斷層抬升作用','(C) 冰河侵蝕形成的峽灣','(D) 火山熔岩直接入海冷卻'], ans:0,
+        exp:'臺灣西部海岸多河流攜帶泥沙堆積形成沙洲與潟湖，屬於堆積型沙岸，故選 (A)。' },
+      so_g02:{ tag:'臺灣夏季季風', q:'【類似範例】相較於冬季東北季風讓北部多雨，臺灣「夏季」盛行西南季風與午後雷陣雨，此時哪一區位於西南季風的迎風坡，常出現豪大雨並為水庫帶來主要水源？',
+        opts:['(A) 西南部（如嘉義、臺南、高雄、屏東）','(B) 僅限金門馬祖','(C) 只有雪山北麓','(D) 全臺夏季完全無雨'], ans:0,
+        exp:'夏季西南季風從南海帶來豐沛水氣，臺灣西南部為迎風面，降雨量極為集中，故選 (A)。' },
+      so_g03:{ tag:'氣候判讀實戰', q:'【類似範例】南半球澳洲伯斯屬於「溫帶地中海型氣候」，請問當地「最乾熱」與「最濕涼多雨」的月份分別是哪幾月？（小心南北半球季節相反！）',
+        opts:['(A) 1 月乾熱（夏乾）、7 月多雨（冬雨）','(B) 7 月乾熱、1 月多雨','(C) 全年 1 到 12 月皆暴雨','(D) 1 月零下 20 度結冰'], ans:0,
+        exp:'南半球 1 月是夏天、7 月是冬天！地中海型氣候「夏乾冬雨」，故南半球為 1 月乾、7 月雨，選 (A)。' },
+      so_g04:{ tag:'等高線進階', q:'【類似範例】登山社規劃兩條登頂路線：甲路線經過的等高線「間距很寬、相當稀疏」；乙路線經過的等高線「幾乎重疊在一起」。若想帶新手走「最平緩好走」的路線，應選哪一條？',
+        opts:['(A) 甲路線（等高線稀疏＝坡度平緩）','(B) 乙路線（等高線重疊＝斷崖峭壁）','(C) 兩條坡度完全一樣','(D) 無法從等高線判斷坡度'], ans:0,
+        trap:'口訣「密陡疏緩」！重疊代表垂直峭壁斷崖。',
+        exp:'等高線越稀疏坡度越平緩，重疊則代表陡峭懸崖，新手應選甲路線 (A)。' },
+      so_g05:{ tag:'人口指標判讀', q:'【類似範例】若某國今年「出生率低於死亡率」（自然增加率為負值），但全年總人口數卻依然微幅增加，這代表該國必然出現了哪一種人口現象？',
+        opts:['(A) 社會增加率為正（移入人口大於移出人口）','(B) 扶養比瞬間降為 0%','(C) 幼年人口比例超過 50%','(D) 醫療水準倒退'], ans:0,
+        exp:'人口成長＝自然增加（生－死）＋社會增加（移入－移出）；自然減少但總數增加，必為淨移入大於自然減少，選 (A)。' },
+      so_g06:{ tag:'中國區域差異', q:'【類似範例】中國北方華北平原（如山東、河南）冬季 1 月均溫低於 0°C、年雨量少於 750 毫米。當地傳統民居為了保暖與適應乾燥氣候，屋頂坡度與主食最可能是？',
+        opts:['(A) 屋頂較平緩、主食以小麥麵食（饅頭麵條）為主','(B) 屋頂極陡峭排水、主食以水稻米飯為主','(C) 全為水上高腳屋','(D) 盛產熱帶椰子與橡膠'], ans:0,
+        exp:'秦嶺—淮河以北較乾燥寒冷，傳統主食為小麥麵食，建築注重防寒且屋頂較平緩，故選 (A)。' },
+      so_g07:{ tag:'時區換算練習', q:'【類似範例】東京位於東經 135° 時區，臺北位於東經 120° 時區。當臺北時間為星期日上午 10:00 時，東京當地時間應為幾點？（口訣：每 15° 差 1 小時，東加西減）',
+        opts:['(A) 星期日上午 11:00','(B) 星期日上午 09:00','(C) 星期六晚上 23:00','(D) 星期日下午 13:00'], ans:0,
+        exp:'東京在臺北東邊 15°（快 1 小時），10:00 + 1 小時 = 11:00，故選 (A)。' },
+      so_g08:{ tag:'板塊與地形', q:'【類似範例】位於歐亞板塊與印度洋板塊「聚合碰撞」交界帶上的喜馬拉雅山脈，至今海拔高度仍在緩慢上升。這與臺灣中央山脈的形成機制有何共同點？',
+        opts:['(A) 皆因板塊聚合擠壓隆起形成褶皺高山','(B) 皆因板塊張裂形成海底中洋脊','(C) 皆因河流長期堆積形成沖積扇','(D) 皆位於板塊內部完全沒有地震'], ans:0,
+        exp:'喜馬拉雅山與臺灣中央山脈皆為板塊聚合擠壓隆起形成的年輕褶皺山脈，故選 (A)。' },
+      so_g09:{ tag:'工業區位選擇', q:'【類似範例】某成衣加工廠需要大量手工車縫作業員，且產品重量輕、運費占比低。該工廠為了降低生產成本，設廠時最優先考量的工業區位條件是？',
+        opts:['(A) 勞力區位（工資低廉、勞動力充沛地區）','(B) 原料區位（必須蓋在煉鋼廠旁邊）','(C) 動力區位（必須蓋在大型水力發電廠旁）','(D) 必須蓋在高山山頂'], ans:0,
+        exp:'成衣、鞋業、電子組裝屬勞力密集產業，設廠首重低廉充沛的「勞力區位」，故選 (A)。' },
+      so_g10:{ tag:'沙漠成因進階', q:'【類似範例】除了副熱帶高壓形成的熱帶沙漠（如撒哈拉），中國新疆的塔克拉瑪干沙漠則是屬於「溫帶沙漠」。造成新疆極度乾燥少雨的最主要原因是？',
+        opts:['(A) 深居歐亞大陸內陸、距海遙遠且受高山阻擋，水氣難以抵達','(B) 終年受赤道低氣壓籠罩','(C) 位於南極極圈內','(D) 沿岸有強大暖流經過'], ans:0,
+        exp:'溫帶沙漠（如中亞、新疆）主因是「深居內陸＋高山環繞阻隔水氣」，故選 (A)。' },
+      so_g11:{ tag:'洋流與漁場', q:'【類似範例】日本北海道外海是世界著名的四大漁場之一，漁獲量極為豐富。這主要是由於哪兩股冷暖洋流在此交會，帶來大量浮游生物吸引魚群聚集？',
+        opts:['(A) 黑潮（暖流）與親潮（寒流）交會','(B) 墨西哥灣流與秘魯涼流交會','(C) 赤道逆流單獨流經','(D) 全年結冰無洋流流動'], ans:0,
+        exp:'寒暖流交會處海水擾動、營養鹽豐富，日本北海道正因黑潮暖流與親潮寒流交會成為大漁場，選 (A)。' },
+      so_g12:{ tag:'臺灣水資源', q:'【類似範例】臺灣中南部（如嘉義、臺南、高雄）降雨高度集中在夏秋兩季，冬春季常常數月無雨。為了克服枯水期缺水危機，當地最常見的水資源調度方式是？',
+        opts:['(A) 興建水庫（如曾文水庫）在豐水期蓄水，供枯水期調節使用','(B) 全面抽乾沿海地下水','(C) 拆除所有攔河堰讓河水直接入海','(D) 冬天改種熱帶雨林作物'], ans:0,
+        exp:'面對荒溪型河川與降雨季節不均，興建水庫蓄豐濟枯是最重要的水資源調節措施，選 (A)。' },
+      so_g13:{ tag:'海洋性 vs 大陸性', q:'【類似範例】同位於北緯 50° 附近，西歐英國倫敦的年溫差僅約 13°C，而歐亞大陸深處的莫斯科年溫差卻高達 28°C 以上。造成兩地年溫差懸殊的主因是？',
+        opts:['(A) 距海遠近與西風、暖流調節（海洋性 vs 大陸性氣候）','(B) 倫敦位於赤道上','(C) 莫斯科海拔高達 8,000 公尺','(D) 倫敦全年沒有太陽照射'], ans:0,
+        exp:'倫敦受海洋、西風與北大西洋暖流調節（年溫差小）；莫斯科深居內陸具大陸性（冬冷夏熱年溫差大），選 (A)。' },
+      so_g14:{ tag:'季風與地形雨', q:'【類似範例】位於印度東北部的「乞拉朋吉」是世界年雨量最驚人的「雨極」（年雨量破萬毫米）。這主要是因為夏季西南季風吹拂到哪一座山脈南坡受阻抬升？',
+        opts:['(A) 喜馬拉雅山脈','(B) 安地斯山脈','(C) 洛磯山脈','(D) 阿爾卑斯山脈'], ans:0,
+        exp:'印度洋潮濕的西南季風受喜馬拉雅山南坡阻擋抬升，降下驚人地形雨，故選 (A)。' },
+      so_g15:{ tag:'焚風成因複習', q:'【類似範例】當颱風中心行經臺灣南方巴士海峽時，外圍強勁的「東南風」翻越中央山脈，這次反而是哪一個地區容易出現高溫乾熱的「焚風」現象？',
+        opts:['(A) 臺灣西部背風側（如新竹、苗栗、臺中）','(B) 迎風面的臺東與花蓮','(C) 澎湖外海','(D) 玉山山頂'], ans:0,
+        exp:'焚風永遠發生在「背風坡」！東南風時東岸是迎風面、西部變成背風面，故西部易出現焚風，選 (A)。' },
+
+      // --- 公民類題 (15) ---
+      so_c01:{ tag:'民法年齡新制', q:'【類似範例】依我國現行《民法》，下列哪一位青少年的行為「必須經過父母（法定代理人）事前允許或事後承認」才具完全法律效力？',
+        opts:['(A) 17 歲的高中生自行簽訂 30,000 元的機車分期買賣契約','(B) 18 歲的大一生自行到銀行開戶並簽租屋契約','(C) 15 歲的國中生拿零用錢在福利社買 30 元麵包','(D) 19 歲的社會新鮮人自行辦理手機門號'], ans:0,
+        exp:'17 歲未滿 18 歲屬限制行為能力人，買 3 萬元機車非日常生活必需，須父母同意；18、19 歲皆已成年具完全行為能力，選 (A)。' },
+      so_c02:{ tag:'行政與立法制衡', q:'【類似範例】承上題，若立法院對行政院院長的施政極度不滿，依憲法增修條文可提出「不信任案（倒閣）」；若不信任案表決通過，行政院院長除了須辭職外，還可以同時呈請總統做哪一項反制？',
+        opts:['(A) 解散立法院，重新舉行立法委員選舉','(B) 直接解散司法院大法官','(C) 宣布終身戒嚴取消所有選舉','(D) 沒收全體議員財產'], ans:0,
+        exp:'立法院倒閣成功後，行政院院長辭職並得呈請總統解散立法院，讓民意重新裁判，故選 (A)。' },
+      so_c03:{ tag:'機會成本實戰', q:'【類似範例】週末小美有三個選擇：家教賺 800 元、陪朋友看展覽（心中價值 650 元）、在家看劇（心中價值 400 元）。若小美最後選擇「看展覽」，她這個決定的機會成本是多少？',
+        opts:['(A) 800 元（放棄的家教收入）','(B) 1,200 元（家教＋看劇總和）','(C) 650 元（看展覽本身價值）','(D) 400 元（放棄的看劇價值）'], ans:0,
+        exp:'沒選到的是家教(800)與看劇(400)，取最高者 800 元即為機會成本（切記絕不加總！），選 (A)。' },
+      so_c04:{ tag:'法律位階應用', q:'【類似範例】若立法院三讀通過的某條法律被民眾質疑侵害憲法保障的言論自由，請問我國哪一個機關擁有「解釋憲法、宣告違憲法律無效」的最終權力？',
+        opts:['(A) 司法院（憲法法庭／大法官）','(B) 行政院公平交易委員會','(C) 考試院考選部','(D) 地方縣市議會'], ans:0,
+        exp:'司法院大法官組成憲法法庭，負責解釋憲法與審查法律是否違憲，故選 (A)。' },
+      so_c05:{ tag:'外部性比較', q:'【類似範例】為了降低工廠排放廢氣的「外部成本」，政府規定每排放一公噸二氧化碳須繳納碳費，把環境破壞轉成工廠自己的營運成本。這種做法在經濟學上稱為什麼？',
+        opts:['(A) 外部成本內部化','(B) 自由放任市場','(C) 外部效益極小化','(D) 貨幣通貨膨脹'], ans:0,
+        exp:'透過課徵碳費或罰款讓製造污染者自行負擔成本，稱為「外部成本內部化」，故選 (A)。' },
+      so_c06:{ tag:'刑法年齡責任', q:'【類似範例】11 歲的國小五年級生小皮（未滿 14 歲）在文具店偷拿了一支百元鋼筆。依據我國《刑法》規定，關於小皮的刑事責任，下列何者正確？',
+        opts:['(A) 未滿 14 歲屬無責任能力人，不罰（但父母須負民事賠償責任）','(B) 須判處 5 年以上有期徒刑','(C) 屬於完全責任能力人','(D) 必須立刻罰鍰 100 萬元'], ans:0,
+        exp:'《刑法》規定未滿 14 歲人之行為不罰（由教育輔導機制處理），但監護人仍須負民事損害賠償責任，選 (A)。' },
+      so_c07:{ tag:'三大訴訟分辨', q:'【類似範例】阿豪開車不慎擦撞路人小美導致骨折，事後兩人針對「醫藥費與精神慰撫金賠償金額」談不攏。若小美想透過法院要求阿豪賠錢，這屬於哪一種訴訟？',
+        opts:['(A) 民事訴訟（請求損害賠償）','(B) 行政訴訟（告政府機關）','(C) 憲法訴訟（宣告法律違憲）','(D) 監察院彈劾案'], ans:0,
+        exp:'私人間請求金錢賠償屬「民事訴訟」（註：過失傷害罪本身則另屬刑事責任），故選 (A)。' },
+      so_c08:{ tag:'需求線移動辨析', q:'【類似範例】夏天氣溫飆破 38°C，且媒體報導喝草莓冰沙可消暑養顏，導致在「冰沙價格完全沒變」的情況下，想買冰沙的消費者暴增。這會使需求曲線發生何種變化？',
+        opts:['(A) 整條需求曲線向右移動（需求增加）','(B) 沿著同一條需求曲線向右下移動','(C) 整條需求曲線向左移動','(D) 價格下跌導致供給線左移'], ans:0,
+        exp:'非本身價格因素（天氣、偏好改變）造成需求變動，會使「整條需求曲線」向右平行移動，選 (A)。' },
+      so_c09:{ tag:'地方自治權限', q:'【類似範例】我國地方政府分為「地方行政機關（縣市政府）」與「地方立法機關（縣市議會）」。下列哪一項職權是由「縣市議會」負責行使？',
+        opts:['(A) 審議地方自治條例、審查地方預算與質詢縣市長','(B) 親自指揮警察局抓捕嫌犯','(C) 審判殺人與竊盜刑事案件','(D) 印製發行新臺幣鈔票'], ans:0,
+        exp:'地方議會負責立法（自治條例）、審預算與監督質詢地方首長，故選 (A)。' },
+      so_c10:{ tag:'比較利益實算', q:'【類似範例】甲國每單位資源可生產 10 輛汽車或 20 台電腦；乙國可生產 5 輛汽車或 15 台電腦。依比較利益法則，哪一國適合專攻生產「電腦」？',
+        opts:['(A) 乙國（做 1 台電腦只放棄 1/3 輛車，比甲國的 1/2 輛低）','(B) 甲國（因為甲國產量比較多）','(C) 兩國都不該分工','(D) 乙國應專攻汽車'], ans:0,
+        exp:'算做 1 台電腦的機會成本：甲放棄 10/20=0.5 輛車；乙放棄 5/15=0.33 輛車，乙成本較低，故乙專攻電腦 (A)。' },
+      so_c11:{ tag:'消保法實戰', q:'【類似範例】與實體店面不同，小安改在網路購物平台買了一件外套，收到包裹後第 3 天覺得顏色與網頁照片有落差，決定依《消保法》要求退貨退款。小安的主張是否合法？',
+        opts:['(A) 合法！網購屬於通訊交易，享有收到貨 7 天內無條件退貨鑑賞期','(B) 不合法，網購一樣不能退貨','(C) 必須先向賣家支付雙倍違約金才能退','(D) 只有買超過 1 萬元才能退'], ans:0,
+        exp:'網購（通訊交易）與推銷（訪問交易）無法事前檢視商品，依法享有 7 天猶豫期無條件解約退貨，選 (A)。' },
+      so_c12:{ tag:'選舉制度辨析', q:'【類似範例】我國總統選舉與縣市長選舉，選民只需要在選票上投給 1 位候選人，由得票最多者當選。這與立委的「單一選區兩票制」不同，稱為哪一種原則下的直接選舉？',
+        opts:['(A) 普通、平等、直接、無記名投票原則','(B) 政黨比例代表制','(C) 間接由議員推派產生','(D) 財產限制投票制'], ans:0,
+        exp:'我國各項公職選舉皆依憲法採「普通、平等、直接、無記名」四大投票原則，故選 (A)。' },
+      so_c13:{ tag:'供需變動實戰', q:'【類似範例】與颱風減產相反，今年冬季風調雨順導致高麗菜大豐收、農田產量翻倍（供給大增）。在其他條件不變下，高麗菜的「供給曲線」與「均衡價格」會如何變動？',
+        opts:['(A) 供給曲線向右移動（供給增加），均衡價格下跌、交易量增加','(B) 供給曲線向左移動，均衡價格上漲','(C) 需求曲線向左移動','(D) 價格暴漲三倍'], ans:0,
+        exp:'大豐收＝供給增加（供給線右移）→ 供過於求 → 均衡價格下跌、交易量增加，故選 (A)。' },
+      so_c14:{ tag:'刑事人權原則', q:'【類似範例】除了無罪推定原則，現代刑法還強調「如果某個行為在做的時候，法律並沒有明文規定這是犯罪，國家就不能事後隨意抓人判刑」。這項原則稱為什麼？',
+        opts:['(A) 罪刑法定原則','(B) 誠實信用原則','(C) 比較利益原則','(D) 多數決原則'], ans:0,
+        exp:'「法無明文規定不為罪、不處罰」即刑法核心「罪刑法定原則」，故選 (A)。' },
+      so_c15:{ tag:'國際組織分辨', q:'【類似範例】除了加入 WTO 處理貿易關稅外，我國也是哪一個亞太區域重要經濟合作論壇的正式會員（以「中華臺北」名義參與），每年與美國、日本等領袖代表交流經貿？',
+        opts:['(A) 亞太經濟合作會議（APEC）','(B) 歐盟（EU）','(C) 北大西洋公約組織（NATO）','(D) 聯合國安全理事會'], ans:0,
+        exp:'我國於 1991 年加入亞太經濟合作會議（APEC），為重要正式經濟體會員，故選 (A)。' }
+    };
+
+    // =========================================================================
+    // 2. TAB 2: 🗺️ 圖表題組特訓 (歷史3 + 地理3 + 公民3) + 🧩 時間軸與邏輯積木 (8關)
+    // =========================================================================
+    const CASE_SETS = {
+      history: [
+        { id:'ch1', year:'114年題組', title:'📜 清領後期臺灣開港通商與重心北移',
+          paras:[
+            '1860 年代臺灣開港通商後，西方洋行紛紛在淡水、安平、打狗（高雄）設立據點，收購臺灣農林特產銷往歐美市場，徹底改變臺灣原本以中國大陸為主的「郊商」貿易結構。',
+            '下表為開港後期臺灣三大出口商品的產區與主要出口港統計：北部茶葉與樟腦出口額迅速超越南部蔗糖，促使清廷於 1875 年增設臺北府，並於 1885 年臺灣建省後逐步將重心北移。'
+          ],
+          tableHtml:`<div class="q-table-wrap"><table class="q-table"><thead><tr><th>出口商品</th><th>主要產區</th><th>主要出口港</th><th>貿易地位</th></tr></thead><tbody><tr><td>茶葉</td><td>北臺灣丘陵</td><td>淡水港（大稻埕加工）</td><td>出口總值第一</td></tr><tr><td>蔗糖</td><td>中南臺灣平原</td><td>安平、打狗港</td><td>傳統主力商品</td></tr><tr><td>樟腦</td><td>北中內山林地</td><td>淡水、雞籠港</td><td>全球市占率極高</td></tr></tbody></table></div>`,
+          qs:[
+            { id:'ch1_1', q:'1. 根據第 1 段，開港通商後臺灣對外貿易最大的轉變為何？', opts:['(A) 從鎖國轉為只跟日本交易','(B) 納入全球市場，洋行興起並衝擊傳統對大陸的郊商貿易','(C) 全面停止種植蔗糖與茶葉','(D) 臺灣成為重工業機械出口中心'], ans:1, hlPara:0,
+              tip:'鎖定第 1 段：「西方洋行紛紛設立據點…徹底改變原本以中國大陸為主的郊商貿易結構」，直接命中 (B)！' },
+            { id:'ch1_2', q:'2. 結合第 2 段與表格，造成臺灣政治經濟重心北移的主要推力是？', opts:['(A) 南部蔗糖完全停產','(B) 北部茶葉與樟腦出口大增，帶動大稻埕與淡水繁榮','(C) 清廷禁止商船停靠安平港','(D) 北部發現大量金礦與石油'], ans:1, hlPara:1,
+              tip:'鎖定第 2 段：「北部茶葉與樟腦出口額迅速超越南部蔗糖，促使增設臺北府並將重心北移」，選 (B)！' }
+          ] },
+        { id:'ch2', year:'113年題組', title:'📜 日治時期三階段統治政策比較',
+          paras:[
+            '日本統治臺灣長達五十年（1895–1945），依時代局勢可分為三大階段：前期「無方針主義（1895–1919）」以武力鎮壓抗日與穩定統治為主，並完成土地調查、人口普查與縱貫鐵路。',
+            '中期「內地延長主義（1919–1936）」改派文官總督，標榜臺日同化，臺灣知識分子趁勢發起非武裝政治社會運動；後期「皇民化運動（1937–1945）」因中日戰爭爆發，強推說國語（日語）、改日本姓名、參拜神社與徵召臺灣青年赴海外作戰。'
+          ],
+          qs:[
+            { id:'ch2_1', q:'1. 某位阿公回憶：「小時候學校要求全班改日本姓氏、每天早上要朝東京方向遙拜，大哥哥還被徵召當志願兵。」這段回憶屬於日治哪一時期？', opts:['(A) 無方針主義時期','(B) 內地延長主義時期','(C) 皇民化運動時期','(D) 荷蘭統治時期'], ans:2, hlPara:1,
+              tip:'鎖定第 2 段後半：「強推說日語、改日本姓名、參拜神社與徵召青年赴海外作戰」＝1937 年後的皇民化運動時期！' },
+            { id:'ch2_2', q:'2. 日治前期總督府推動土地調查、人口普查與縱貫鐵路，最根本的目的是？', opts:['(A) 掌握臺灣資源與戶口，奠定殖民統治與經濟開發基礎','(B) 準備立刻讓臺灣獨立建國','(C) 讓臺灣農民免費搭乘火車觀光','(D) 配合美國發動冷戰'], ans:0, hlPara:0,
+              tip:'鎖定第 1 段：前期以穩定統治與基礎建設為主，清查土地與人口正是為了有效徵稅與掌控資源，選 (A)！' }
+          ] },
+        { id:'ch3', year:'112年題組', title:'📜 啟蒙運動與近代民主憲政誕生',
+          paras:[
+            '17 至 18 世紀歐洲掀起「啟蒙運動」，思想家主張以「理性」檢視傳統權威與君權神授說。洛克提出「天賦人權」，認為政府若侵害人民生命、自由與財產，人民有權推翻政府。',
+            '孟德斯鳩進一步提出「三權分立（行政、立法、司法相互制衡）」以防範獨裁專制。這些思想直接影響 1776 年美國《獨立宣言》與 1789 年法國大革命《人權宣言》，奠定現代民主政治基石。'
+          ],
+          qs:[
+            { id:'ch3_1', q:'1. 現代民主國家普遍設有行政、立法、司法彼此監督制衡的機制，這項制度設計最主要源自哪位啟蒙思想家的主張？', opts:['(A) 孟德斯鳩','(B) 瓦特','(C) 哥倫布','(D) 秦始皇'], ans:0, hlPara:1,
+              tip:'鎖定第 2 段首句：「孟德斯鳩進一步提出三權分立以防範獨裁專制」，秒選 (A)！' },
+            { id:'ch3_2', q:'2. 根據第 1 段，啟蒙思想家批判「君權神授」的核心武器是什麼？', opts:['(A) 宗教審判','(B) 理性思考與天賦人權觀念','(C) 恢復封建莊園制','(D) 嚴格審查書報'], ans:1, hlPara:0,
+              tip:'鎖定第 1 段：「主張以理性檢視傳統權威…洛克提出天賦人權」，故選 (B)！' }
+          ] }
+      ],
+      geography: [
+        { id:'cg1', year:'115年題組', title:'🌍 全球四地氣候數據判讀實戰',
+          paras:[
+            '判讀氣候圖表掌握兩大口訣：「先看最冷月均溫定緯度（>18°C 熱帶、0–18°C 溫帶副熱帶、<0°C 寒溫帶）；再看降雨季節定類型（終年多雨＝雨林／溫海、夏乾冬雨＝地中海、夏雨冬乾＝季風／莽原）」。',
+            '下表列出甲、乙、丙三座北半球城市的氣候統計資料，請依數據回答問題：'
+          ],
+          tableHtml:`<div class="q-table-wrap"><table class="q-table"><thead><tr><th>城市</th><th>1 月均溫</th><th>7 月均溫</th><th>年雨量</th><th>主要雨季</th></tr></thead><tbody><tr><td>甲城</td><td>27°C</td><td>28°C</td><td>2,400 mm</td><td>全年皆有午後雷陣雨</td></tr><tr><td>乙城</td><td>6°C</td><td>17°C</td><td>820 mm</td><td>全年有雨（受西風吹拂）</td></tr><tr><td>丙城</td><td>-4°C</td><td>26°C</td><td>610 mm</td><td>集中在 7–8 月夏季</td></tr></tbody></table></div>`,
+          qs:[
+            { id:'cg1_1', q:'1. 根據表格，甲城與乙城分別屬於哪兩種氣候類型？', opts:['(A) 甲：熱帶雨林氣候／乙：溫帶海洋性氣候','(B) 甲：溫帶沙漠／乙：極地氣候','(C) 甲：溫帶地中海型／乙：熱帶莽原','(D) 甲：寒帶氣候／乙：熱帶季風'], ans:0, hlPara:1,
+              tip:'看表格：甲城終年 27–28°C 且年雨量 2400mm 全年有雨＝熱帶雨林；乙城冬暖夏涼（6–17°C）終年西風有雨＝溫帶海洋性！' },
+            { id:'cg1_2', q:'2. 丙城 1 月均溫低於 0°C 且降雨集中在 7–8 月夏季，最可能位於下列哪個地區？', opts:['(A) 中國華北（如北京，溫帶季風氣候）','(B) 新加坡（赤道附近）','(C) 英國倫敦（西歐沿海）','(D) 埃及開羅（北非沙漠）'], ans:0, hlPara:0,
+              tip:'對照第 1 段口訣：最冷月 <0°C 且「夏雨冬乾」＝典型的溫帶季風氣候（如中國華北、韓國），選 (A)！' }
+          ] },
+        { id:'cg2', year:'113年題組', title:'🌍 臺灣西部海岸變遷與地層下陷',
+          paras:[
+            '臺灣西部沿海多為河流沖積而成的沙岸地形，擁有大片沙洲、潟湖與濕地（如七股潟湖、高美濕地），昔日適合發展曬鹽與牡蠣養殖漁業。',
+            '然而近年因河川中上游興建水庫與攔砂壩，導致入海泥沙量銳減，海岸線不斷倒退侵蝕；加上沿海養殖業長期超抽地下水，引發嚴重地層下陷與海水倒灌，成為臺灣重要的環境保育課題。'
+          ],
+          qs:[
+            { id:'cg2_1', q:'1. 造成臺灣西部沙岸線逐漸倒退、沙洲縮減的主要人為原因為何？', opts:['(A) 上游興建水庫與攔砂壩，攔截了原本補注海岸的泥沙','(B) 珊瑚礁過度生長阻擋海浪','(C) 東北季風吹走所有砂石','(D) 冰河融化將沙洲推向中央山脈'], ans:0, hlPara:1,
+              tip:'鎖定第 2 段首句：「河川中上游興建水庫與攔砂壩，導致入海泥沙量銳減，海岸線倒退侵蝕」，選 (A)！' },
+            { id:'cg2_2', q:'2. 針對西部沿海地層下陷與海水倒灌問題，下列哪一項對策最治本？', opts:['(A) 輔導養殖業轉型循環水養殖，減少抽取地下水','(B) 繼續加倍抽取深層地下水','(C) 在沙洲上興建更多高樓大廈','(D) 全面禁止任何河川流入大海'], ans:0, hlPara:1,
+              tip:'鎖定第 2 段：地層下陷主因是「超抽地下水」，故治本之道為減少抽地下水、推動循環水養殖，選 (A)！' }
+          ] },
+        { id:'cg3', year:'111年題組', title:'🌍 臺灣人口結構轉變與高齡少子化',
+          paras:[
+            '隨著醫療進步與平均壽命延長，加上晚婚、不婚與育兒成本提高，臺灣人口結構已從早期的「金字塔型（高出生、高死亡）」快速轉變為「彈頭型／倒金字塔型（低出生、低死亡）」。',
+            '當 65 歲以上老年人口占比達 7% 稱「高齡化社會」、達 14% 稱「高齡社會」、達 20% 稱「超高齡社會」。面對勞動力縮減，政府正推動長照 2.0、育兒津貼與鼓勵中高齡再就業等配套措施。'
+          ],
+          qs:[
+            { id:'cg3_1', q:'1. 當某國 65 歲以上人口比例突破 20% 時，在人口學上正式進入哪一個階段？', opts:['(A) 高齡化社會','(B) 高齡社會','(C) 超高齡社會','(D) 人口紅利高峰期'], ans:2, hlPara:1,
+              tip:'記好三個數字：7% 高齡化 → 14% 高齡 → 20% 超高齡！第 2 段直接給出答案 (C)！' },
+            { id:'cg3_2', q:'2. 下列哪一項現象最可能出現在「低出生、低死亡」的超高齡社會？', opts:['(A) 國小減班併校、長照與銀髮產業需求大增','(B) 兒童玩具與嬰兒車銷量每年翻倍暴增','(C) 青壯年扶養負擔大幅減輕','(D) 平均餘命縮短至 40 歲'], ans:0, hlPara:0,
+              tip:'結合第 1、2 段：少子化→國小減班；高齡化→長照與銀髮照護需求暴增，選 (A)！' }
+          ] }
+      ],
+      civics: [
+        { id:'cc1', year:'115年題組', title:'⚖️ 17 歲高中生網購手機的民法爭議',
+          paras:[
+            '17 歲的高二生小軒（未滿 18 歲），未經父母同意，私下拿壓歲錢在拍賣網站向賣家購買一支 28,000 元的高階智慧型手機。父母發現後認為手機超出日常生活所需，立刻通知賣家拒絕承認這筆交易。',
+            '依據現行《民法》，7 歲以上未滿 18 歲屬於「限制行為能力人」，其簽訂契約原則上須經法定代理人（父母）事前允許或事後承認才生效；但「純獲法律上利益（如無條件收贈品）」或「依年齡身分日常生活所必需（如買文具、早餐）」則例外有效。'
+          ],
+          qs:[
+            { id:'cc1_1', q:'1. 根據本文與現行《民法》，小軒這筆 28,000 元的手機買賣契約效力為何？', opts:['(A) 無效，因小軒為限制行為能力人且父母事後拒絕承認','(B) 完全有效，因滿 16 歲就已經是民法成年人','(C) 完全有效，因使用自己的壓歲錢就不需父母同意','(D) 屬於刑事犯罪，小軒會被判處有期徒刑'], ans:0, hlPara:1,
+              tip:'鎖定第 2 段：未滿 18 歲為限制行為能力人，買 28,000 元手機非日常生活所必需，父母拒絕承認即「無效」，選 (A)！' },
+            { id:'cc1_2', q:'2. 若 17 歲的小軒是在超商花 65 元買三明治當早餐，未先問過父母，此交易效力為何？', opts:['(A) 有效，屬於依其年齡與身分「日常生活所必需」','(B) 無效，店員必須等父母到場簽名才能賣','(C) 須先向地方法院聲請調解才有效','(D) 屬於無行為能力人之行為'], ans:0, hlPara:1,
+              tip:'鎖定第 2 段但書：「依年齡身分日常生活所必需（如買文具、早餐）」例外有效！故選 (A)！' }
+          ] },
+        { id:'cc2', year:'113年題組', title:'⚖️ 綠色經濟：碳費與外部成本內部化',
+          paras:[
+            '傳統高排碳工廠在生產商品時，雖然支付了原料與薪資，卻把溫室氣體排放造成的氣候變遷災害留給全人類承擔，造成嚴重的「外部成本」，導致市場失靈。',
+            '為了解決這個問題，各國政府陸續推動「課徵碳費／碳稅」制度，強制排碳大戶依排放量繳費，將原本外部化的環境損害轉為企業的生產成本（外部成本內部化），藉此誘因促使企業投資綠能與減碳技術。'
+          ],
+          qs:[
+            { id:'cc2_1', q:'1. 政府對排碳大戶課徵「碳費」，在經濟學上的核心目的為何？', opts:['(A) 將外部成本內部化，促使企業減少排碳並轉型綠能','(B) 鼓勵工廠盡量多排放二氧化碳','(C) 徹底消滅所有自由市場交易','(D) 讓商品價格永遠固定不變'], ans:0, hlPara:1,
+              tip:'鎖定第 2 段：「將原本外部化的環境損害轉為企業的生產成本（外部成本內部化），促使投資減碳技術」，選 (A)！' },
+            { id:'cc2_2', q:'2. 與排碳的外部成本相反，下列哪一種生活行為會產生「外部效益（正外部性）」？', opts:['(A) 市民踴躍接種流感疫苗，降低社區傳染風險','(B) 騎士改裝排氣管在深夜製造巨大噪音','(C) 遊客在海灘隨意丟棄塑膠垃圾','(D) 工廠深夜偷排黑煙'], ans:0, hlPara:0,
+              tip:'外部效益＝自己做的事順便造福別人！接種疫苗形成群體免疫保護他人，正是經典外部效益，選 (A)！' }
+          ] },
+        { id:'cc3', year:'112年題組', title:'⚖️ 租屋糾紛怎麼解？民事權利救濟三管道',
+          paras:[
+            '大學生阿凱退租時，房東無故扣留 15,000 元押金不還。面對這類私人間的財產糾紛，阿凱不必立刻花大錢跑法院，可以先與房東私下協商達成「和解」。',
+            '若私下談不攏，可向鄉鎮市區公所的「調解委員會」申請免費調解（調解成立經法院核定後，與法院確定判決具相同效力）；若仍破裂，最後再向地方法院提起「民事訴訟」請求返還押金。'
+          ],
+          qs:[
+            { id:'cc3_1', q:'1. 若阿凱與房東在區公所「調解委員會」達成共識並經法院核定，這份調解書的法律效力為何？', opts:['(A) 與法院確定判決具有相同法律效力，房東不得反悔','(B) 只是口頭參考，完全沒有強制力','(C) 必須再打一次刑事官司才算數','(D) 只有里長認可時才有效'], ans:0, hlPara:1,
+              tip:'鎖定第 2 段括號重點：「調解成立經法院核定後，與法院確定判決具相同效力」，會考超常考這句！選 (A)！' },
+            { id:'cc3_2', q:'2. 這起扣留押金糾紛屬於哪一類法律案件？應向哪個法院起訴？', opts:['(A) 民事糾紛・地方法院民事庭','(B) 刑事重罪・軍事法院','(C) 行政處分・監察院','(D) 憲法爭議・考試院'], ans:0, hlPara:1,
+              tip:'私人間租屋押金爭議＝民事糾紛，訴訟應向地方法院提起民事訴訟，選 (A)！' }
+          ] }
+      ]
+    };
+
+    const REORDER_DATA = [
+      { id:'sr1', subject:'歷史', tag:'臺灣史時間軸', prompt:'請由早到晚拼出臺灣歷史統治時期順序：',
+        chunks:['荷西時期（1624）→','鄭氏時期（1662）→','清領時期（1683）→','日治時期（1895）→','戰後民國（1945）'],
+        hint:'口訣：荷西 → 鄭氏 → 清領 → 日治 → 戰後！' },
+      { id:'sr2', subject:'歷史', tag:'日治三階段', prompt:'請由早到晚排列日治時期總督府三大治臺方針：',
+        chunks:['無方針主義（武力鎮壓）→','內地延長主義（同化・文官總督）→','皇民化運動（戰爭動員）'],
+        hint:'1895 無方針 → 1919 內地延長 → 1937 皇民化！' },
+      { id:'sr3', subject:'歷史', tag:'中國朝代歌', prompt:'請依歷史先後順序排列下列中國重要朝代：',
+        chunks:['秦漢（大一統）→','魏晉南北朝（分裂）→','隋唐（盛世與科舉）→','宋元（商業與版圖）→','明清（海禁與鎖國）'],
+        hint:'口訣：秦漢魏晉南北朝，隋唐五代宋元明清！' },
+      { id:'sr4', subject:'歷史', tag:'世界近代史', prompt:'請依時間順序排列改變歐洲的四大歷史浪潮：',
+        chunks:['文藝復興（14世紀）→','地理大發現（15世紀末）→','啟蒙運動（17–18世紀）→','工業革命（18世紀後半）'],
+        hint:'先思想藝術復興 → 出海大發現 → 理性啟蒙 → 蒸汽機工業革命！' },
+      { id:'sr5', subject:'地理', tag:'臺灣逆時針環島', prompt:'由臺灣北部出發「逆時針」環島，依序會看到的海岸地形：',
+        chunks:['北部：岬灣海岸（野柳）→','西部：沙洲潟湖（七股）→','南部：珊瑚礁（墾丁）→','東部：斷層海岸（清水斷崖）'],
+        hint:'北 → 西 → 南 → 東 ＝ 逆時針！' },
+      { id:'sr6', subject:'地理', tag:'緯度氣候帶', prompt:'從「赤道（0°）」往「北極（90°N）」移動，氣候帶的順序為：',
+        chunks:['熱帶雨林氣候（赤道）→','熱帶沙漠氣候（回歸線）→','溫帶氣候（中緯度）→','極地苔原冰原（高緯度）'],
+        hint:'由低緯度（最熱）往高緯度（最冷）排列！' },
+      { id:'sr7', subject:'公民', tag:'法律位階金字塔', prompt:'請由「效力最高」到「效力最低」排列我國法律位階：',
+        chunks:['憲法（最高根本大法）＞','法律（立法院三讀・總統公布）＞','命令（行政機關發布規則）'],
+        hint:'鐵則：憲法 ＞ 法律 ＞ 命令，下位不可牴觸上位！' },
+      { id:'sr8', subject:'公民', tag:'民法行為能力', prompt:'依現行《民法》（滿 18 歲成年），由年幼到成年依序排列：',
+        chunks:['未滿 7 歲：無行為能力人 →','7 至未滿 18 歲：限制行為能力人 →','滿 18 歲：完全行為能力人'],
+        hint:'記住兩個關鍵數字：7 歲、18 歲！' }
+    ];
+
+    // =========================================================================
+    // 3. TAB 3: 🐾 100 組社會科高頻考點名詞庫 (歷史34 + 地理33 + 公民33)
+    // =========================================================================
+    const RAW_TERMS = [
+      // --- 歷史 (34) ---
+      ['熱蘭遮城','歷史','荷西時期','荷蘭人在大員（臺南安平）建的貿易與統治中心','別與淡水的紅毛城（聖多明哥城）搞混'],
+      ['軍屯制度','歷史','鄭氏時期','鄭成功為解決軍糧不足，命軍隊開墾荒地','留下左營、前鎮、新營等「營／鎮」地名'],
+      ['渡臺禁令','歷史','清領前期','清廷限制漢人渡臺且禁止攜眷，造成男多女少','直到 1874 年牡丹社事件後才正式廢除'],
+      ['郊商','歷史','清領前期','清領前期從事臺灣與中國大陸貿易的同業公會','口訣「一府二鹿三艋舺」，開港後漸被洋行取代'],
+      ['開港通商','歷史','清領後期','1860 年代開放淡水、雞籠、安平、打狗四港','帶動茶、糖、樟腦外銷與政治經濟重心北移'],
+      ['牡丹社事件','歷史','清領後期','1874 年日本藉口琉球漂民事件出兵恆春','清廷由消極轉積極治臺，派沈葆楨開山撫番'],
+      ['劉銘傳','歷史','清領後期','臺灣建省後首任巡撫，推動現代化建設','建基隆到新竹鐵路、電報、郵政、西學堂'],
+      ['嘉南大圳','歷史','日治時期','八田與一設計的水利工程與烏山頭水庫','配合「三年輪作制」，讓嘉南看天田變糧倉'],
+      ['臺灣文化協會','歷史','日治中期','1921 年林獻堂、蔣渭水等創立的啟蒙組織','屬於內地延長主義時期的「非武裝抗日」'],
+      ['皇民化運動','歷史','日治後期','1937 年中日戰爭後強推日語、改姓、拜神社','目的是動員臺灣人力物力投入日本海外戰爭'],
+      ['三七五減租','歷史','戰後臺灣','1949 年土地改革第一步，限縮佃租至 37.5%','後續接公地放領、耕者有其田，促農民增產'],
+      ['十大建設','歷史','戰後臺灣','1970 年代推動中山高、中正機場、中鋼、中船','奠定臺灣重工業與現代交通基礎，帶動經濟起飛'],
+      ['科舉制度','歷史','中國史','隋唐創設的公開考試選才制度','打破魏晉九品官人法世族壟斷，促進階層流動'],
+      ['絲綢之路','歷史','中國史','漢武帝派張騫通西域後打通的東西陸上商道','促進絲綢、葡萄、胡瓜與佛教文化交流'],
+      ['鄭和下西洋','歷史','中國史','明成祖派鄭和七次遠航至印度洋與非洲東岸','目的是宣揚國威與朝貢貿易，非追求殖民利潤'],
+      ['南京條約','歷史','中國近代','1842 年鴉片戰爭後中國第一個不平等條約','割讓香港島、五口通商、協定關稅'],
+      ['文藝復興','歷史','世界史','14 世紀始於義大利，強調「人文主義」與現世','從以神為中心轉向以「人」為中心'],
+      ['哥倫布大交換','歷史','世界史','地理大發現後歐亞非與美洲物種文化大交流','番薯、玉米、馬鈴薯傳入歐亞促使人口激增'],
+      ['啟蒙運動','歷史','世界史','17–18 世紀歐洲強調「理性」反對君權神授','洛克天賦人權、孟德斯鳩三權分立'],
+      ['工業革命','歷史','世界史','18 世紀後半英國蒸汽機帶動機器與工廠制','引發都市化、勞資對立與新帝國主義擴張'],
+      ['出口導向','歷史','戰後臺灣','1960 年代設高雄加工出口區，利用廉價勞力外銷','區分 1950 年代的「進口替代」內銷保護'],
+      ['進口替代','歷史','戰後臺灣','1950 年代透過高關稅保護國內紡織等民生輕工業','以國產品取代進口品，節省外匯'],
+      ['解除戒嚴','歷史','戰後臺灣','1987 年蔣經國宣布解嚴，開放黨禁與報禁','臺灣正式邁向民主化與政黨政治新里程'],
+      ['三年輪作制','歷史','日治時期','嘉南大圳實施水稻、甘蔗、雜糧輪流給水耕作','確保有限水資源能公平灌溉大片嘉南平原'],
+      ['馬關條約','歷史','清領末期','1895 年甲午戰爭清廷戰敗，割讓臺灣與澎湖給日本','引發臺灣民主國成立與乙未抗日戰爭'],
+      ['自強運動','歷史','中國近代','清末以「師夷長技以制夷」推動器物軍事改革','僅學西方船堅砲利，未觸及政治制度'],
+      ['戊戌變法','歷史','中國近代','1898 年光緒帝與康有為推動政治制度改革','遭慈禧太后發動政變失敗，史稱百日維新'],
+      ['新文化運動','歷史','中國近代','民初提倡白話文、民主（德先生）與科學（賽先生）','屬於中國現代化最深層的「思想改革」'],
+      ['五四運動','歷史','中國近代','1919 年因巴黎和會山東問題引發愛國學生運動','高喊「外爭主權、內除國賊」，拒簽凡爾賽條約'],
+      ['光榮革命','歷史','世界史','1688 年英國不流血政變，隔年通過《權利法案》','正式確立英國「國會至上」的君主立憲制'],
+      ['美國獨立宣言','歷史','世界史','1776 年北美十三州受啟蒙思想影響脫離英國獨立','宣告人生而平等與天賦人權原則'],
+      ['法國大革命','歷史','世界史','1789 年攻占巴士底獄，發表《人權宣言》','標舉自由、平等、博愛，衝擊歐洲封建王權'],
+      ['羅斯福新政','歷史','世界史','1933 年美國為應對經濟大恐慌，由政府介入救市','興辦公共工程以工代賑、制定《社會安全法》'],
+      ['冷戰時期','歷史','世界史','1945–1991 年美蘇兩大陣營對峙，不直接全面開戰','代表事件：柏林圍牆、韓戰、越戰、古巴危機'],
+
+      // --- 地理 (33) ---
+      ['岬灣海岸','地理','臺灣海岸','臺灣北部（如野柳、基隆）海岸線曲折、水深多良港','與西部平坦水淺的沙岸完全相反'],
+      ['沙洲與潟湖','地理','臺灣海岸','臺灣西部（如七股潟湖）河流泥沙堆積形成','適合曬鹽與養殖牡蠣，但易淤積不利大船進出'],
+      ['斷層海岸','地理','臺灣海岸','臺灣東部（如清水斷崖）板塊抬升形成峭壁直逼大海','平直陡峭、海水極深但缺乏腹地'],
+      ['地形雨','地理','臺灣氣候','濕潤氣流遇高山被迫抬升冷卻凝結降雨','冬季東北季風在基隆、宜蘭降下豐沛地形雨'],
+      ['雨影效應','地理','臺灣氣候','氣流越過山脈到背風坡下沉增溫變乾燥少雨','冬季中南部乾燥、臺東夏季焚風皆屬此原理'],
+      ['等高線判讀','地理','地圖判讀','等高線越密集代表坡度越陡，越稀疏代表越平緩','V字形尖端指向高處為河谷，指向低處為山脊'],
+      ['時區換算','地理','經緯度','全球每 15° 經度差 1 小時，計算口訣「東加西減」','臺北(120°E)比倫敦(0°)快 8 小時'],
+      ['秦嶺—淮河線','地理','中國地理','1月 0°C 等溫線與 750mm 等雨量線重合的重要分界','以南水田稻米南船，以北旱作小麥北馬'],
+      ['扶養比','地理','人口地理','（幼年＋老年人口）÷ 青壯年人口 × 100%','高齡少子化會使青壯年負擔加重、扶養比上升'],
+      ['超高齡社會','地理','人口地理','65 歲以上老年人口占比達 20% 以上','口訣：7% 高齡化 → 14% 高齡 → 20% 超高齡'],
+      ['溫帶地中海型','地理','世界氣候','全球唯一「夏乾冬雨」氣候（南歐、加州）','盛產耐旱耐陽的橄欖、葡萄、柑橘'],
+      ['熱帶雨林氣候','地理','世界氣候','赤道附近受赤道低壓籠罩，終年高溫多午後雷陣雨','亞馬遜盆地、剛果盆地，物種最豐富'],
+      ['溫帶海洋性','地理','世界氣候','西歐沿海受盛行西風與暖流影響，冬暖夏涼全年有雨','如英國倫敦，適合酪農業發展'],
+      ['熱帶沙漠氣候','地理','世界氣候','回歸線附近受副熱帶高壓下沉氣流籠罩，終年乾燥','日溫差極大，如非洲撒哈拉沙漠'],
+      ['副熱帶高氣壓','地理','世界氣候','南北回歸線附近氣流下沉區，乾燥少雨','造就撒哈拉沙漠、阿拉伯沙漠等熱帶沙漠'],
+      ['溫帶季風氣候','地理','世界氣候','東亞中緯度（華北、日韓），夏雨冬乾、冬均溫 <0°C','與熱帶／副熱帶季風最大差異在冬季結冰'],
+      ['人口金字塔','地理','人口地理','底寬頂窄＝高出生年輕型；底窄頂寬＝高齡少子','臺灣正快速轉向底窄的倒金字塔／彈頭型'],
+      ['國際分工','地理','經濟地理','跨國企業依各國優勢分散研發、代工與銷售','是經濟全球化的核心運作模式'],
+      ['地層下陷','地理','環境變遷','沿海地區長期超抽地下水導致地表沉降','易引發海水倒灌、土壤鹽鹼化與淹水'],
+      ['焚風','地理','氣候現象','氣流翻越山脈後在背風坡下沉增溫變乾熱','臺灣臺東夏季受西南氣流越過中央山脈常見'],
+      ['黑潮暖流','地理','臺灣海洋','流經臺灣東部與海峽的強勁暖流，調節氣候','冬季與中國沿岸流交會，帶來豐富烏魚漁獲'],
+      ['荒溪型河川','地理','臺灣水文','臺灣河川坡陡流急、豐枯水期流量懸殊','導致降雨雖多卻不易蓄水，須建水庫調節'],
+      ['梅雨鋒面','地理','臺灣氣候','5–6 月冷暖氣團在臺灣上空勢均力敵形成滯留鋒','為臺灣帶來重要春末夏初灌溉與水庫水源'],
+      ['珊瑚礁海岸','地理','臺灣海岸','臺灣南部（墾丁）與離島由珊瑚蟲骨骼堆積形成','海水清澈溫暖，適合潛水觀光但不利建大港'],
+      ['板塊聚合交界','地理','板塊地形','歐亞板塊與菲律賓海板塊擠壓碰撞造就臺灣島','導致臺灣多高山（玉山）、地震與豐富溫泉'],
+      ['北大西洋暖流','地理','世界地理','配合西風帶流經西歐與北歐沿岸的強大暖流','使高緯度西歐與挪威港口冬季終年不結冰'],
+      ['西南季風（南亞）','地理','世界地理','南亞印度 6–9 月由印度洋吹向陸地的濕潤季風','決定印度農業收成，異常時易釀嚴重旱澇'],
+      ['熱帶莽原氣候','地理','世界地理','分布於熱帶雨林兩側，特徵為「夏雨冬乾」','高草稀疏喬木，非洲東非動物大遷徙發生地'],
+      ['溫帶大陸性','地理','世界地理','分布於中緯度內陸（如歐亞腹地），距海遙遠','年溫差與日溫差極大、乾燥少雨'],
+      ['人口紅利','地理','人口地理','青壯年勞動人口占比高、扶養比低的黃金時期','有利經濟起飛；高齡少子化後人口紅利會消失'],
+      ['都市熱島效應','地理','環境變遷','市區高樓柏油吸熱、排熱多，氣溫顯著高於郊區','可透過增加公園綠地與透水鋪面緩解'],
+      ['溫室效應加劇','地理','環境變遷','大量燃燒化石燃料排放二氧化碳造成全球暖化','引發冰川融化、海平面上升與極端氣候'],
+      ['比例尺大小','地理','地圖判讀','大比例尺（如1:5000）涵蓋範圍小但內容超詳細','小比例尺（如1:100萬）涵蓋範圍廣但較簡略'],
+
+      // --- 公民 (33) ---
+      ['完全行為能力','公民','民法重點','現行《民法》滿 18 歲成年，可獨立簽約開戶','別掉進舊法 20 歲的考題陷阱！'],
+      ['限制行為能力','公民','民法重點','7 歲以上未滿 18 歲，原則須法定代理人同意','例外：純獲法律利益或日常生活所必需有效'],
+      ['無行為能力','公民','民法重點','未滿 7 歲或受監護宣告者，須由法定代理人代為','其自行簽訂的契約原則上無效'],
+      ['少年事件處理法','公民','刑法重點','12 歲以上未滿 18 歲少年觸法優先適用','採「保護優先」原則，以輔導教育替代嚴刑'],
+      ['法律位階','公民','法治觀念','憲法 ＞ 法律（立法院三讀）＞ 命令（行政機關）','下位規範絕不可牴觸上位規範，牴觸無效'],
+      ['五權分立','公民','中央政府','行政、立法、司法、考試、監察五院分工制衡','源自孫中山思想與孟德斯鳩三權分立'],
+      ['覆議與倒閣','公民','中央政府','行政院認法律窒礙難行提覆議；立法院可提不信任案','展現行政與立法相互制衡的責任政治'],
+      ['調解委員會','公民','權利救濟','鄉鎮市區公所免費調解民事與告訴乃論刑事案','調解成立經法院核定，與法院確定判決同效力'],
+      ['行政救濟','公民','權利救濟','人民不服政府罰單、稅單等行政處分時提起','標準程序：先提訴願，不服再向行政法院提行政訴訟'],
+      ['罪刑法定原則','公民','刑法重點','行為之處罰，以行為時之法律有明文規定者為限','保障人權，法律沒規定為犯罪就不能隨意定罪'],
+      ['機會成本','公民','經濟學','做選擇時，放棄的其他選項中「價值最高」的那個','絕對不可把沒選到的選項全部加總！'],
+      ['需求法則','公民','經濟學','其他條件不變，價格越低需求量越多（反向關係）','本身價格變動只會沿著同一條需求曲線移動'],
+      ['地方自治監督','公民','地方政府','縣市政府為行政機關，縣市議會負責審查預算質詢','展現地方層級的行政立法制衡'],
+      ['供給法則','公民','經濟學','其他條件不變，價格越高生產者願意供給量越多','價格與供給量呈正向關係'],
+      ['比較利益法則','公民','經濟學','各自專攻「機會成本較低」的項目再分工交換','即使一人樣樣都快，分工仍能讓總產量變大'],
+      ['外部成本','公民','經濟學','經濟活動造成未反映在成本、轉嫁他人的損害','如工廠排廢水、二手菸，可課碳費內部化'],
+      ['外部效益','公民','經濟學','經濟活動順帶帶給社會他人的無償好處','如接種疫苗形成群體免疫、鄰居種花美化環境'],
+      ['消費者保護法','公民','生活法律','網購／郵購享 7 天鑑賞期無條件退貨免負擔費用','實體店面購物原則上「沒有」7 天鑑賞期！'],
+      ['著作權合理使用','公民','智慧財產','非營利教育研究在合理範圍內引用並註明出處','整本影印或轉賣絕不屬於合理使用'],
+      ['公民不服從','公民','民主政治','公開、非暴力違反不公義法律以喚起社會改革','參與者須願意承擔後續法律責任'],
+      ['無罪推定原則','公民','刑法重點','被告未經法院判決有罪確定前，均應推定無罪','檢察官負舉證責任，媒體與大眾不可未審先判'],
+      ['單一選區兩票制','公民','選舉制度','我國立委選舉：一票選區域候選人、一票投政黨','政黨票達 5% 門檻即可參與分配不分區席次'],
+      ['政黨輪替','公民','民主政治','不同政黨透過定期公平選舉和平交替執政權','是民主政治成熟與責任政治的重要指標'],
+      ['內閣制與總統制','公民','政府體制','內閣制（英、日）行政立法合一；總統制（美）分立','我國採偏向雙首長制（半總統制）'],
+      ['通訊交易鑑賞期','公民','生活法律','網購、郵購享收到商品 7 天內無條件退貨免運','實體店面購物因能現場檢查，原則無 7 天鑑賞期'],
+      ['供給曲線左移','公民','經濟學','天災減產或原料大漲使供給減少，供給線向左移','導致市場均衡價格上漲、均衡交易量減少'],
+      ['替代品與互補品','公民','經濟學','替代品可互相取代（咖啡vs茶）；互補品須搭配（筆電vs滑鼠）','咖啡漲價會使茶的需求增加；油價漲會使汽車需求減'],
+      ['通貨膨脹','公民','經濟學','一般物價水準全面且持續性上漲，貨幣購買力下降','中央銀行常透過「升息」回收資金來抑制通膨'],
+      ['匯率升值與貶值','公民','經濟學','新臺幣升值有利出國旅遊與進口，但不利出口商','新臺幣貶值則有利臺灣出口外銷產業'],
+      ['國民法官制度','公民','司法改革','滿 23 歲國民有機會隨機抽籤與職業法官共同審判','適用重大刑事案件，提升司法透明與多元觀點'],
+      ['世界貿易組織 WTO','公民','國際組織','推動全球降低關稅、消除貿易障礙與解決貿易爭端','我國於 2002 年正式加入為會員'],
+      ['社會安全網','公民','社會福利','透過社會保險（健保、勞保）與社會救助保障弱勢','目標是維持人民基本生活尊嚴、縮短貧富差距'],
+      ['媒體識讀','公民','媒體素養','面對新聞與社群訊息時，主動查證來源與分辨立場','避免誤信假訊息、認知偏誤或同溫層效應']
+    ];
+
+    const VOCAB_DATA = RAW_TERMS.map((r, i) => ({
+      id: 'st_' + (i + 1),
+      word: r[0], subject: r[1], tag: r[2], meaning: r[3], trap: r[4]
+    }));
+
+    // =========================================================================
+    // 4. TAB 4: 🎬 4 套 60 秒社會必考互動微課程
+    // =========================================================================
+    const LESSONS_DATA = [
+      { id:'sl1', title:'📜 歷史秒殺術：臺灣史四大時期與關鍵轉折', tag:'歷史必考',
+        steps:[
+          { h:'1. 一條線背完臺灣史', body:'記住 4 個年份轉折點：1624 荷西（熱蘭遮城）→ 1662 鄭氏（軍屯）→ 1683 清領（前期消極、1860 開港北移、1874 牡丹社事件轉積極）→ 1895 日治（無方針→內地延長→皇民化）→ 1945 戰後。' },
+          { h:'2. 考題關鍵字秒對照', body:'看到「茶、糖、樟腦、洋行」＝清領後期開港；看到「嘉南大圳、臺灣文化協會」＝日治中期；看到「改日本姓、說日語」＝皇民化；看到「三七五減租、十大建設」＝戰後！' },
+          { h:'3. 課中暫停闖關', quiz:{ q:'沈葆楨推動「開山撫番、廢除渡臺禁令、增設臺北府」，是受到哪一場歷史事件的刺激？', opts:['(A) 牡丹社事件（1874）','(B) 霧社事件（1930）'], ans:0, fb:'完全正確！牡丹社事件讓清廷驚覺臺灣海防重要，轉為積極治臺！' } }
+        ] },
+      { id:'sl2', title:'🌍 地理秒殺術：氣候圖兩步判讀法', tag:'地理必考',
+        steps:[
+          { h:'1. 第一步：看最冷月均溫定緯度', body:'最冷月 > 18°C ＝熱帶；0–18°C ＝溫帶／副熱帶（不結冰）；< 0°C ＝溫帶季風／寒帶（會結冰）。同時看 7 月高溫＝北半球，1 月高溫＝南半球！' },
+          { h:'2. 第二步：看降雨季節秒鎖定', body:'全年大雨＝熱帶雨林；冬暖夏涼全年有雨＝溫帶海洋性；夏乾冬雨＝溫帶地中海型（全球唯一！）；夏雨冬乾＝季風或熱帶莽原；全年乾旱＝沙漠。' },
+          { h:'3. 課中暫停闖關', quiz:{ q:'北半球某地 7 月 27°C 幾乎無雨，1 月 10°C 降雨量達 120mm，這是哪種氣候？', opts:['(A) 溫帶地中海型氣候','(B) 熱帶雨林氣候'], ans:0, fb:'精準！看到「夏乾冬雨」四個字直接秒選溫帶地中海型氣候！' } }
+        ] },
+      { id:'sl3', title:'⚖️ 公民秒殺術：民法 18 歲新制與三大法律分界', tag:'公民必考',
+        steps:[
+          { h:'1. 2023 最新年齡門檻必背', body:'民法：未滿 7 歲（無行為能力）、7–未滿 18 歲（限制行為能力）、滿 18 歲（完全行為能力成年人）！刑法：未滿 14 歲不罰、14–未滿 18 歲得減輕、12–未滿 18 歲優先適用《少年事件處理法》。' },
+          { h:'2. 權利救濟三路線', body:'私人財產契約糾紛＝民事（和解→調解→民事訴訟）；偷竊傷害犯罪＝刑事（檢察官偵查起訴）；對政府罰單稅單不服＝行政救濟（訴願→行政訴訟）。' },
+          { h:'3. 課中暫停闖關', quiz:{ q:'滿 18 歲的大一生未問過父母，自行簽下租屋契約並到銀行開戶，依現行《民法》是否有效？', opts:['(A) 完全有效（已滿 18 歲成年）','(B) 無效（須滿 20 歲）'], ans:0, fb:'答對了！別掉進舊法 20 歲的陷阱，現行民法滿 18 歲就是成年人喔！' } }
+        ] },
+      { id:'sl4', title:'📊 經濟秒殺術：機會成本、需求法則與外部性', tag:'經濟防雷',
+        steps:[
+          { h:'1. 機會成本絕不加總！', body:'算出所有選項價值後，把「選中的」劃掉，從「沒選到的」裡面挑「價值最高的那 1 個」就是機會成本！' },
+          { h:'2. 外部成本 vs 外部效益', body:'自己活動害到別人（污染、噪音）＝外部成本，政府可課碳費／開罰來「內部化」；自己活動造福別人（打疫苗、種花）＝外部效益，政府可發補助鼓勵！' },
+          { h:'3. 課中暫停闖關', quiz:{ q:'小華放棄看電影（值 300 元）與玩遊戲（值 250 元），選擇去打工賺 400 元。他打工的機會成本是多少？', opts:['(A) 300 元','(B) 550 元'], ans:0, fb:'漂亮避雷！機會成本是放棄選項中「最高的那一個」（300 元），千萬不要相加！' } }
+        ] }
+    ];
+
+    // =========================================================================
+    // 5. LOCALSTORAGE 與全域狀態 (cap2027_so_*)
+    // =========================================================================
+    const LS = {
+      WRONG_QUIZ: 'cap2027_so_wrong_quiz',
+      STREAK: 'cap2027_so_streak',
+      LEARNED_VOCAB: 'cap2027_so_learned_vocab',
+      WRONG_VOCAB: 'cap2027_so_wrong_vocab',
+      READ_DONE: 'cap2027_so_read_done',
+      STATS: 'cap2027_so_stats',
+      MOCK_HISTORY: 'cap2027_so_mock_history'
+    };
+
+    function readLS(k, def) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; }
+    }
+    function writeLS(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+
+    const state = {
+      tab: 'quiz',
+      speed: 1.0,
+      quizCat: '全部',
+      quizYear: '全年度',
+      quizAns: {},
+      similarOpen: {},
+      similarAns: {},
+      readSub: 'history',
+      caseIdx: { history: 0, geography: 0, civics: 0 },
+      caseAns: {},
+      caseTip: {},
+      caseHl: {},
+      reorderPage: 0,
+      reorderPicked: [],
+      reorderState: '',
+      vocabView: 'all',
+      vocabCat: '全部',
+      vocabQuery: '',
+      vocabPage: 0,
+      lessonStep: {},
+      lessonQuizAns: {},
+      wrongQuiz: readLS(LS.WRONG_QUIZ, {}),
+      streak: readLS(LS.STREAK, { count: 0, lastDate: '' }),
+      learnedVocab: readLS(LS.LEARNED_VOCAB, []),
+      wrongVocab: readLS(LS.WRONG_VOCAB, {}),
+      readDone: readLS(LS.READ_DONE, {}),
+      stats: readLS(LS.STATS, {}),
+      mockHistory: readLS(LS.MOCK_HISTORY, [])
+    };
+
+    function recordStat(qid, isCorrect) {
+      if (!state.stats[qid]) state.stats[qid] = { ok: 0, ng: 0 };
+      if (isCorrect) state.stats[qid].ok += 1;
+      else state.stats[qid].ng += 1;
+      writeLS(LS.STATS, state.stats);
+    }
+
+    function getWrongQuizIds() {
+      return Object.keys(state.wrongQuiz).filter(k => state.wrongQuiz[k] > 0 && QUIZ_DATA.some(q => q.id === k));
+    }
+
+    function subBadgeClass(sub) {
+      if (sub === '歷史') return 'badge-his';
+      if (sub === '地理') return 'badge-geo';
+      return 'badge-civ';
+    }
+
+    // =========================================================================
+    // 6. 語音朗讀、Toast、Header 倒數與 Modal
+    // =========================================================================
+    function speakZh(text) {
+      try {
+        if (!('speechSynthesis' in window)) return showToast('此瀏覽器不支援語音朗讀');
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text).replace(/[（(][A-D][)）]/g, ''));
+        u.lang = 'zh-TW';
+        u.rate = state.speed;
+        const vs = window.speechSynthesis.getVoices();
+        const v = vs.find(x => x.lang.includes('zh-TW')) || vs.find(x => x.lang.includes('zh'));
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function toggleSpeed() {
+      state.speed = state.speed === 1.0 ? 0.75 : 1.0;
+      document.getElementById('speedBtn').textContent = state.speed === 0.75 ? '🐢 0.75x' : '🐇 1.0x';
+      showToast(state.speed === 0.75 ? '🐢 已切換 0.75x 慢速清晰朗讀' : '🐇 已切換 1.0x 標準語速');
+    }
+
+    let toastT = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function updateHeaderBadges() {
+      const days = Math.max(0, Math.ceil((new Date('2027-05-15T00:00:00+08:00') - new Date()) / 86400000));
+      document.getElementById('countdownBadge').textContent = `⏳ 距會考 ${days} 天`;
+      document.getElementById('streakBadge').textContent = `🔥 連續 ${state.streak.count || 0} 天`;
+    }
+
+    function openModal(html) {
+      document.getElementById('modalPanel').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      if (window._flashTimer) { clearInterval(window._flashTimer); window._flashTimer = null; }
+      if (window._mockTimer) { clearInterval(window._mockTimer); window._mockTimer = null; }
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function closeModalBackdrop(e) {
+      if (e.target.id === 'modalOverlay') closeModal();
+    }
+
+    function openInstallModal() {
+      const code = generateBackupCode();
+      openModal(`
+        <div class="modal-head">
+          <h3 style="margin:0;font-size:17px;font-weight:900;">📲 裝進 iPhone ＆ 進度備份還原</h3>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          <div style="padding:12px;border-radius:15px;background:#fff1f2;border:1.5px solid #fecdd3;">
+            <strong style="color:#be123c;">步驟 1：下載並上傳到 GitHub 總部專案</strong><br/>
+            點下方下載乾淨的 <code>social.html</code>，拖曳上傳至你的 GitHub 專案覆蓋即可同步最新版！
+          </div>
+          <div style="padding:12px;border-radius:15px;background:#eef2ff;border:1.5px solid #c7d2fe;">
+            <strong style="color:#3730a3;">💾 社會科進度備份／還原碼（換手機不歸零）</strong>
+            <div style="font-size:11.5px;color:#4b5563;margin:4px 0 8px;">複製下方代碼保存；換裝置後貼上按「還原」即可恢復答錯專區、100 組名詞與模擬考紀錄！</div>
+            <textarea id="backupCodeBox" class="backup-area" placeholder="貼上 CAP2027SO_ 備份碼...">${code}</textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn btn-purple btn-sm" style="flex:1" onclick="copyBackupCode()">📋 一鍵複製備份碼</button>
+              <button class="btn btn-rose btn-sm" style="flex:1" onclick="restoreBackupCode()">🔄 貼上還原進度</button>
+            </div>
+          </div>
+          <button class="btn btn-sky btn-full" onclick="downloadCleanHtml()">⬇️ 立即下載乾淨的 social.html</button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 7. 主路由
+    // =========================================================================
+    function switchTab(t) {
+      state.tab = t;
+      ['quiz','reading','vocab','lessons','diag'].forEach(k => {
+        const b = document.getElementById('nav-' + k);
+        if (b) b.classList.toggle('active', k === t);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openWrongZone() {
+      state.quizCat = '🚨 答錯專區';
+      state.quizYear = '全年度';
+      switchTab('quiz');
+    }
+
+    function render() {
+      const el = document.getElementById('mainView');
+      if (state.tab === 'quiz') renderQuiz(el);
+      else if (state.tab === 'reading') renderReading(el);
+      else if (state.tab === 'vocab') renderVocab(el);
+      else if (state.tab === 'lessons') renderLessons(el);
+      else renderDiag(el);
+    }
+
+    // =========================================================================
+    // 8. TAB 1: 🎯 刷題闖關 + 🚨 答錯專區（重複練習＋類似範例多練習）
+    // =========================================================================
+    function speakQuizQ(qid) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (q) speakZh(q.q);
+    }
+
+    function speakDetective(qid) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (q) speakZh(`社會破案提醒！陷阱是：${q.trap}。解題步驟：${q.steps.join('。')}。${q.exp}`);
+    }
+
+    function openDetective(qid) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (!q) return;
+      openModal(`
+        <div class="modal-head">
+          <span style="font-size:16px;font-weight:900;">🕵️‍♂️ 探險小柴・社會破案（${q.year}・${q.subject}）</span>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="padding:11px;border-radius:14px;background:#fef2f2;border:1.5px solid #fca5a5;margin-bottom:10px;font-size:13px;">
+          <strong style="color:#b91c1c;">⚠️ 出題陷阱雷達：</strong>${q.trap}
+        </div>
+        <div style="padding:11px;border-radius:14px;background:#fff1f2;border:1.5px solid #fecdd3;margin-bottom:10px;font-size:13px;">
+          <strong style="color:#be123c;">🎯 解題技巧步驟：</strong>
+          <ol style="margin:6px 0 0 18px;padding:0;line-height:1.7;">
+            ${q.steps.map(s => `<li>${s}</li>`).join('')}
+          </ol>
+        </div>
+        <div style="padding:11px;border-radius:14px;background:#fffbeb;border:1.5px solid #fcd34d;margin-bottom:12px;font-size:13px;">
+          <strong style="color:#92400e;">📖 完整解析：</strong>${q.exp}
+        </div>
+        <button class="btn btn-amber btn-full" onclick="speakDetective('${q.id}')">🔊 語音教學（唸出破案步驟）</button>
+      `);
+    }
+
+    function pickQuizOpt(qid, idx) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (!q) return;
+      state.quizAns[qid] = idx;
+      const isOk = idx === q.ans;
+      recordStat(qid, isOk);
+      if (isOk) {
+        showToast('🎉 答對了！探險小柴給你按讚！');
+      } else {
+        state.wrongQuiz[qid] = (state.wrongQuiz[qid] || 0) + 1;
+        writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+        showToast('🚨 答錯已自動收入「答錯專區」！可點下方做類似範例');
+      }
+      render();
+    }
+
+    function retrySingleQuiz(qid) {
+      delete state.quizAns[qid];
+      showToast('🔄 已重置本題，請重新作答！');
+      render();
+    }
+
+    function retryAllWrongZone() {
+      const ids = getWrongQuizIds();
+      ids.forEach(id => {
+        delete state.quizAns[id];
+        delete state.similarAns[id];
+      });
+      showToast(`🔄 已重置 ${ids.length} 題錯題與類題，開始重新挑戰！`);
+      render();
+    }
+
+    function toggleSimilar(qid) {
+      state.similarOpen[qid] = !state.similarOpen[qid];
+      render();
+    }
+
+    function pickSimilarOpt(qid, oi) {
+      const sim = SIMILAR_DATA[qid];
+      if (!sim) return;
+      state.similarAns[qid] = oi;
+      if (oi === sim.ans) showToast('🌟 類題答對了！這個考點你完全搞懂了！');
+      else showToast('💡 類題再看一次解析，按重練再試一次！');
+      render();
+    }
+
+    function retrySimilar(qid) {
+      delete state.similarAns[qid];
+      render();
+    }
+
+    function clearWrongQuiz(qid) {
+      delete state.wrongQuiz[qid];
+      delete state.quizAns[qid];
+      delete state.similarOpen[qid];
+      delete state.similarAns[qid];
+      writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+      showToast('✅ 太棒了！已將此題從答錯專區移出！');
+      render();
+    }
+
+    function renderQuiz(el) {
+      const wrongIds = getWrongQuizIds();
+      const wrongCount = wrongIds.length;
+      const cats = ['全部','🚨 答錯專區','🔥 A++ 魔王','📜 歷史','🌍 地理','⚖️ 公民'];
+      const years = ['全年度','115年','114年','113年','112年','111年','110年'];
+
+      const catRow = cats.map(c => {
+        const isWrongPill = c === '🚨 答錯專區';
+        const label = isWrongPill ? `🚨 答錯專區 (${wrongCount})` : c;
+        const extraCls = isWrongPill ? 'pill-alert' : '';
+        return `<button class="pill ${extraCls} ${state.quizCat === c ? 'active' : ''}" onclick="state.quizCat='${c}';render()">${label}</button>`;
+      }).join('');
+      const yearRow = years.map(y => `<button class="pill ${state.quizYear === y ? 'active' : ''}" onclick="state.quizYear='${y}';render()">${y}</button>`).join('');
+
+      const list = QUIZ_DATA.filter(q => {
+        if (state.quizYear !== '全年度' && q.year !== state.quizYear) return false;
+        if (state.quizCat === '🚨 答錯專區') return (state.wrongQuiz[q.id] || 0) > 0;
+        if (state.quizCat === '🔥 A++ 魔王') return q.boss;
+        if (state.quizCat === '📜 歷史') return q.subject === '歷史';
+        if (state.quizCat === '🌍 地理') return q.subject === '地理';
+        if (state.quizCat === '⚖️ 公民') return q.subject === '公民';
+        return true;
+      });
+
+      const isWrongZone = state.quizCat === '🚨 答錯專區';
+      const wrongZoneBanner = isWrongZone ? `
+        <section class="wrong-banner">
+          <div class="flex-between mb-2">
+            <div>
+              <div style="font-size:15.5px;font-weight:900;color:#b91c1c;">🚨 社會科答錯專區（重複練習＋類似範例）</div>
+              <div style="font-size:12px;color:#7f1d1d;margin-top:2px;">
+                目前共有 <strong>${wrongCount} 題</strong> 自動收錄的錯題，每題皆附同考點「✨ 類似範例」加強演練！
+              </div>
+            </div>
+          </div>
+          ${wrongCount > 0 ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              <button class="btn btn-rose btn-sm" style="padding:9px;" onclick="retryAllWrongZone()">🔄 全部重新作答</button>
+              <button class="btn btn-purple btn-sm" style="padding:9px;" onclick="startWrongDrill()">⚡ 錯題＋類題特訓</button>
+            </div>
+          ` : ''}
+        </section>
+      ` : '';
+
+      const cards = list.length === 0
+        ? `<div class="clay-card" style="text-align:center;padding:28px;">
+            <div style="font-size:36px;">🏆🐕</div>
+            <div style="font-weight:900;margin-top:6px;">${isWrongZone ? '太強了！目前答錯專區是空的（零錯題）！' : '這個篩選條件目前沒有題目喔！'}</div>
+            ${isWrongZone ? `<div style="font-size:12px;color:#6b7280;margin-top:4px;">平常刷題、快閃或模擬考只要答錯，都會自動記錄到這裡並附上類似範例讓你多練習。</div>` : ''}
+          </div>`
+        : list.map(q => {
+            const picked = state.quizAns[q.id];
+            const wrongCnt = state.wrongQuiz[q.id] || 0;
+            const sim = SIMILAR_DATA[q.id];
+            const simOpen = !!state.similarOpen[q.id];
+            const simPicked = state.similarAns[q.id];
+
+            const opts = q.opts.map((o, oi) => {
+              let cls = '';
+              if (picked !== undefined) {
+                if (oi === q.ans) cls = 'correct';
+                else if (oi === picked) cls = 'wrong';
+              }
+              return `<button class="opt-btn ${cls}" onclick="pickQuizOpt('${q.id}', ${oi})">${o}</button>`;
+            }).join('');
+
+            const simHtml = (sim && simOpen) ? `
+              <div class="similar-box">
+                <div class="flex-between mb-2">
+                  <span class="badge badge-purple">✨ 類似範例多做練習・${sim.tag}</span>
+                  <div class="flex-wrap">
+                    <button class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:11px;" onclick="speakZh('${sim.q.replace(/'/g,'')}')">🔊</button>
+                    ${simPicked !== undefined ? `<button class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:11px;" onclick="retrySimilar('${q.id}')">🔄 重練類題</button>` : ''}
+                  </div>
+                </div>
+                <div style="font-size:14px;font-weight:800;line-height:1.65;color:#1e1b4b;">${sim.q}</div>
+                <div class="opt-list">
+                  ${sim.opts.map((so, soi) => {
+                    let scls = '';
+                    if (simPicked !== undefined) {
+                      if (soi === sim.ans) scls = 'correct';
+                      else if (soi === simPicked) scls = 'wrong';
+                    }
+                    return `<button class="opt-btn ${scls}" onclick="pickSimilarOpt('${q.id}', ${soi})">${so}</button>`;
+                  }).join('')}
+                </div>
+                ${simPicked !== undefined ? `
+                  <div class="tip-box" style="margin-top:8px;background:${simPicked === sim.ans ? '#ecfdf5' : '#fef2f2'};border-color:${simPicked === sim.ans ? '#6ee7b7' : '#fca5a5'};color:${simPicked === sim.ans ? '#065f46' : '#991b1b'};">
+                    <strong>${simPicked === sim.ans ? '🌟 類題完全答對！觀念成功打通！' : `💡 類題正解：${sim.opts[sim.ans]}`}</strong><br/>
+                    ${sim.exp}
+                  </div>
+                ` : ''}
+              </div>
+            ` : '';
+
+            return `
+              <article class="clay-card" style="${wrongCnt > 0 && isWrongZone ? 'border-color:#fca5a5;' : ''}">
+                <div class="flex-between mb-2">
+                  <div class="flex-wrap">
+                    <span class="badge badge-rose">${q.year}</span>
+                    <span class="badge ${subBadgeClass(q.subject)}">${q.subject}</span>
+                    ${q.boss ? '<span class="badge badge-red">🔥 A++ 魔王</span>' : ''}
+                    ${wrongCnt > 0 ? `<span class="badge badge-red">🚨 累計錯 ${wrongCnt} 次</span>` : ''}
+                  </div>
+                  <div class="flex-wrap">
+                    <button class="btn btn-soft btn-sm" onclick="speakQuizQ('${q.id}')">🔊</button>
+                    <button class="btn btn-amber btn-sm" onclick="openDetective('${q.id}')">🕵️‍♂️ 社會破案</button>
+                  </div>
+                </div>
+                <div style="font-size:15px;font-weight:700;line-height:1.72;">${q.q}</div>
+                ${q.tableHtml || ''}
+                <div class="opt-list">${opts}</div>
+                ${picked !== undefined ? `
+                  <div class="tip-box">
+                    <strong>${picked === q.ans ? '🎉 答對了！' : `💡 正解：${q.opts[q.ans]}（已自動記錄至答錯專區）`}</strong><br/>
+                    ${q.exp}
+                  </div>
+                ` : ''}
+                <div class="flex-wrap" style="margin-top:10px;padding-top:9px;border-top:1.5px dashed #fecdd3;justify-content:space-between;">
+                  <div class="flex-wrap">
+                    ${picked !== undefined ? `<button class="btn btn-soft btn-sm" onclick="retrySingleQuiz('${q.id}')">🔄 重練此題</button>` : ''}
+                    ${sim ? `<button class="btn btn-purple btn-sm" onclick="toggleSimilar('${q.id}')">✨ ${simOpen ? '收合類似範例' : '類似範例多練習'}</button>` : ''}
+                  </div>
+                  ${wrongCnt > 0 ? `<button class="btn btn-emerald btn-sm" onclick="clearWrongQuiz('${q.id}')">✓ 已搞懂，移出專區</button>` : ''}
+                </div>
+                ${simHtml}
+              </article>
+            `;
+          }).join('');
+
+      el.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button class="btn btn-purple btn-md" style="padding:11px 8px;" onclick="startFlashQuiz()">⚡ 每日 5 題快閃</button>
+          <button class="btn btn-rose btn-md" style="padding:11px 8px;" onclick="startMockExam()">⏱️ 15 題限時模擬考</button>
+        </div>
+        <div class="pill-row">${catRow}</div>
+        <div class="pill-row">${yearRow}</div>
+        ${wrongZoneBanner}
+        <div style="font-size:12px;font-weight:800;color:#be123c;margin:0 4px 10px;">共顯示 ${list.length} / ${QUIZ_DATA.length} 題（每題皆附 1 對 1 類似範例練習）</div>
+        ${cards}
+      `;
+    }
+
+    // --- WRONG ZONE + SIMILAR EXAMPLES DRILL MODAL (錯題＋類題連刷特訓) ---
+    let wDrill = { items: [], idx: 0, ok: 0, picked: undefined };
+
+    function startWrongDrill() {
+      const ids = getWrongQuizIds().sort(() => Math.random() - 0.5).slice(0, 4);
+      if (ids.length === 0) return showToast('目前答錯專區沒有錯題喔！');
+      const items = [];
+      ids.forEach(id => {
+        const orig = QUIZ_DATA.find(q => q.id === id);
+        if (orig) {
+          items.push({ kind: '原錯題重練', id: orig.id, subject: orig.subject, q: orig.q, tableHtml: orig.tableHtml || '', opts: orig.opts, ans: orig.ans, exp: orig.exp });
+          const sim = SIMILAR_DATA[id];
+          if (sim) {
+            items.push({ kind: `✨ 類似範例（${sim.tag}）`, id: orig.id, isSimilar: true, subject: orig.subject, q: sim.q, tableHtml: '', opts: sim.opts, ans: sim.ans, exp: sim.exp });
+          }
+        }
+      });
+      wDrill = { items, idx: 0, ok: 0, picked: undefined };
+      renderWrongDrill();
+    }
+
+    function pickWrongDrillOpt(oi) {
+      if (wDrill.picked !== undefined) return;
+      wDrill.picked = oi;
+      const cur = wDrill.items[wDrill.idx];
+      if (oi === cur.ans) {
+        wDrill.ok++;
+        showToast('🎉 答對了！');
+      } else {
+        if (!cur.isSimilar) {
+          state.wrongQuiz[cur.id] = (state.wrongQuiz[cur.id] || 0) + 1;
+          writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+        }
+        showToast('💡 看一下下方解析再繼續！');
+      }
+      renderWrongDrill();
+    }
+
+    function nextWrongDrill() {
+      wDrill.idx++;
+      wDrill.picked = undefined;
+      renderWrongDrill();
+    }
+
+    function renderWrongDrill() {
+      if (wDrill.idx >= wDrill.items.length) {
+        openModal(`
+          <div class="modal-head">
+            <span style="font-size:16px;font-weight:900;">⚡ 錯題＋類題連刷特訓完成！</span>
+            <button class="close-x" onclick="closeModal();render();">✕</button>
+          </div>
+          <div class="grade-banner">
+            <div style="font-size:34px;">${wDrill.ok === wDrill.items.length ? '🏆' : '💪'}</div>
+            <div style="font-size:20px;font-weight:900;color:#be123c;margin:4px 0;">答對 ${wDrill.ok} / ${wDrill.items.length} 題</div>
+            <div style="font-size:12.5px;color:#4b5563;">先重練原錯題、馬上接類似範例，這是最強的考前補洞記憶法！</div>
+          </div>
+          <button class="btn btn-purple btn-full" onclick="startWrongDrill()">🔄 再練一輪錯題＋類題</button>
+          <button class="btn btn-soft btn-full" style="margin-top:8px;" onclick="closeModal();render();">返回答錯專區</button>
+        `);
+        return;
+      }
+
+      const cur = wDrill.items[wDrill.idx];
+      const picked = wDrill.picked;
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:${cur.isSimilar ? '#4338ca' : '#b91c1c'};font-size:13.5px;">⚡ 錯題＋類題特訓 (${wDrill.idx + 1}/${wDrill.items.length})</span>
+          <button class="close-x" onclick="closeModal();render();">✕</button>
+        </div>
+        <div class="flex-wrap mb-2">
+          <span class="badge ${cur.isSimilar ? 'badge-purple' : 'badge-red'}">${cur.kind}</span>
+          <span class="badge ${subBadgeClass(cur.subject)}">${cur.subject}</span>
+        </div>
+        <div style="font-size:14.5px;font-weight:700;line-height:1.7;">${cur.q}</div>
+        ${cur.tableHtml}
+        <div class="opt-list">
+          ${cur.opts.map((o, oi) => {
+            let cls = '';
+            if (picked !== undefined) {
+              if (oi === cur.ans) cls = 'correct';
+              else if (oi === picked) cls = 'wrong';
+            }
+            return `<button class="opt-btn ${cls}" onclick="pickWrongDrillOpt(${oi})">${o}</button>`;
+          }).join('')}
+        </div>
+        ${picked !== undefined ? `
+          <div class="tip-box">
+            <strong>${picked === cur.ans ? '🎉 答對了！' : `💡 正解：${cur.opts[cur.ans]}`}</strong><br/>
+            ${cur.exp}
+          </div>
+          <button class="btn btn-rose btn-full" style="margin-top:10px;" onclick="nextWrongDrill()">
+            ${wDrill.idx < wDrill.items.length - 1 ? '下一題 →' : '🏁 查看特訓結算'}
+          </button>
+        ` : ''}
+      `);
+    }
+
+    // --- DAILY 5-QUESTION FLASH CHALLENGE ---
+    let flash = { qs: [], idx: 0, res: [], sec: 0 };
+    function fmtClock(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+
+    function startFlashQuiz() {
+      const wrongIds = getWrongQuizIds();
+      const wPool = QUIZ_DATA.filter(q => wrongIds.includes(q.id)).sort(() => Math.random() - 0.5);
+      const oPool = QUIZ_DATA.filter(q => !wrongIds.includes(q.id)).sort(() => Math.random() - 0.5);
+      flash = { qs: [...wPool, ...oPool].slice(0, 5), idx: 0, res: [], sec: 0 };
+      if (window._flashTimer) clearInterval(window._flashTimer);
+      window._flashTimer = setInterval(() => {
+        flash.sec++;
+        const c = document.getElementById('flashClock');
+        if (c) c.textContent = fmtClock(flash.sec);
+      }, 1000);
+      renderFlash();
+    }
+
+    function ansFlash(oi) {
+      const cur = flash.qs[flash.idx];
+      const ok = oi === cur.ans;
+      recordStat(cur.id, ok);
+      flash.res.push(ok);
+      if (!ok) {
+        state.wrongQuiz[cur.id] = (state.wrongQuiz[cur.id] || 0) + 1;
+        writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+      }
+      flash.idx++;
+      if (flash.idx >= flash.qs.length) {
+        if (window._flashTimer) { clearInterval(window._flashTimer); window._flashTimer = null; }
+        const today = new Date().toISOString().slice(0, 10);
+        if (state.streak.lastDate !== today) {
+          state.streak.count = (state.streak.count || 0) + 1;
+          state.streak.lastDate = today;
+          writeLS(LS.STREAK, state.streak);
+          updateHeaderBadges();
+        }
+      }
+      renderFlash();
+    }
+
+    function renderFlash() {
+      const lights = flash.qs.map((_, i) => {
+        const bg = i < flash.res.length ? (flash.res[i] ? '#10b981' : '#ef4444') : (i === flash.idx ? '#6366f1' : '#e2e8f0');
+        return `<div style="flex:1;height:8px;border-radius:999px;background:${bg};"></div>`;
+      }).join('');
+
+      if (flash.idx >= flash.qs.length) {
+        const score = flash.res.filter(Boolean).length;
+        const missed = 5 - score;
+        openModal(`
+          <div class="modal-head">
+            <span style="font-size:16px;font-weight:900;">⚡ 每日 5 題快閃結算</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+          <div class="grade-banner">
+            <div style="font-size:32px;">${score === 5 ? '🏆' : score >= 4 ? '🎉' : '💪'}</div>
+            <div style="font-size:20px;font-weight:900;color:#be123c;margin:4px 0;">答對 ${score} / 5 題！</div>
+            <div style="font-size:13px;font-weight:800;color:#4b5563;">用時 ${fmtClock(flash.sec)} ｜ 連續挑戰 ${state.streak.count} 天</div>
+            ${missed > 0 ? `<div style="font-size:12px;color:#b91c1c;margin-top:5px;">🚨 答錯的 ${missed} 題已自動收入「答錯專區」！</div>` : ''}
+          </div>
+          ${missed > 0 ? `<button class="btn btn-rose btn-full" style="margin-bottom:8px;" onclick="closeModal();openWrongZone();">🚨 立刻去答錯專區練類題</button>` : ''}
+          <button class="btn btn-purple btn-full" onclick="startFlashQuiz()">⚡ 再挑戰一輪</button>
+          <button class="btn btn-soft btn-full" style="margin-top:8px;" onclick="closeModal();render();">返回刷題畫面</button>
+        `);
+        return;
+      }
+
+      const cur = flash.qs[flash.idx];
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:#4338ca;">⚡ 每日快閃 (${flash.idx + 1}/5)</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="flashClock" class="badge badge-purple" style="font-family:monospace;">${fmtClock(flash.sec)}</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;margin-bottom:12px;">${lights}</div>
+        <div class="badge ${subBadgeClass(cur.subject)} mb-2">${cur.year} ・ ${cur.subject}</div>
+        <div style="font-size:14.5px;font-weight:700;line-height:1.7;">${cur.q}</div>
+        ${cur.tableHtml || ''}
+        <div class="opt-list">
+          ${cur.opts.map((o, oi) => `<button class="opt-btn" onclick="ansFlash(${oi})">${o}</button>`).join('')}
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 9. TAB 2: 🗺️ 圖表題組特訓 (歷史 / 地理 / 公民 / 時間軸積木)
+    // =========================================================================
+    function ansCaseQ(qid, oi, ans) {
+      state.caseAns[qid] = oi;
+      const ok = oi === ans;
+      recordStat(qid, ok);
+      if (ok) {
+        state.readDone[qid] = true;
+        writeLS(LS.READ_DONE, state.readDone);
+        showToast('🎉 答對了！精準抓到圖表與段落線索！');
+      } else {
+        showToast('💡 點下方解題技巧看看關鍵線索在哪一段！');
+      }
+      render();
+    }
+
+    function toggleCaseTip(pid, qid, hlPara) {
+      const sub = state.readSub;
+      const p = CASE_SETS[sub][state.caseIdx[sub]];
+      const q = p.qs.find(x => x.id === qid);
+      const open = !state.caseTip[qid];
+      state.caseTip[qid] = open;
+      state.caseHl[pid] = open ? hlPara : null;
+      render();
+      if (open && q) speakZh(`第 ${hlPara + 1} 段線索提示：${q.tip}`);
+    }
+
+    function jumpCasePara(pid, pIdx) {
+      const el = document.getElementById(`cpara-${pid}-${pIdx}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function speakCaseArticle() {
+      const sub = state.readSub;
+      const p = CASE_SETS[sub][state.caseIdx[sub]];
+      if (p) speakZh(p.title + '。' + p.paras.join('。'));
+    }
+
+    function renderReading(el) {
+      const subTabs = [
+        ['history', '📜 歷史史料 (3)'],
+        ['geography', '🌍 地理圖表 (3)'],
+        ['civics', '⚖️ 公民實例 (3)'],
+        ['reorder', '🧩 時間軸積木 (8)']
+      ].map(([k, lbl]) => `<button class="pill ${state.readSub === k ? 'active' : ''}" onclick="state.readSub='${k}';render()">${lbl}</button>`).join('');
+
+      if (state.readSub === 'reorder') {
+        const cur = REORDER_DATA[state.reorderPage];
+        const scrambled = cur.chunks.map((txt, idx) => ({ txt, idx }))
+          .sort((a, b) => ((a.idx * 7 + state.reorderPage * 3) % 5) - ((b.idx * 7 + state.reorderPage * 3) % 5));
+        const placedHtml = state.reorderPicked.length === 0
+          ? `<span style="font-size:12.5px;color:#be123c;font-weight:700;">👇 點下方積木，依正確順序排好！</span>`
+          : state.reorderPicked.map((origIdx, pos) => `<button class="chip-block placed" onclick="removeBlock(${pos})">${cur.chunks[origIdx]}</button>`).join('');
+        const bankHtml = scrambled.map(item => {
+          const used = state.reorderPicked.includes(item.idx);
+          return `<button class="chip-block ${used ? 'used' : ''}" onclick="pickBlock(${item.idx})">${item.txt}</button>`;
+        }).join('');
+
+        el.innerHTML = `
+          <div class="pill-row">${subTabs}</div>
+          <section class="clay-card">
+            <div class="flex-between mb-2">
+              <div class="flex-wrap">
+                <span class="badge ${subBadgeClass(cur.subject)}">${cur.subject}</span>
+                <span class="badge badge-rose">第 ${state.reorderPage + 1} / ${REORDER_DATA.length} 關・${cur.tag}</span>
+              </div>
+              <button class="btn btn-soft btn-sm" onclick="showToast('💡 ${cur.hint}')">💡 提示</button>
+            </div>
+            <div style="font-size:14.5px;font-weight:800;margin-bottom:10px;">${cur.prompt}</div>
+            <div class="block-zone">${placedHtml}</div>
+            <div class="flex-wrap mb-3">${bankHtml}</div>
+            ${state.reorderState === 'ok' ? `<div class="tip-box" style="background:#d1fae5;border-color:#10b981;color:#065f46;">🎉 太厲害了！順序完全正確！<br/><strong>${cur.chunks.join(' ')}</strong></div>` : ''}
+            ${state.reorderState === 'ng' ? `<div class="tip-box" style="background:#fee2e2;border-color:#ef4444;color:#991b1b;">💡 順序差一點點！點上方積木可退回重排，提示：${cur.hint}</div>` : ''}
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn btn-soft btn-sm" onclick="state.reorderPicked=[];state.reorderState='';render()">🔄 重排</button>
+              <button class="btn btn-rose btn-md" style="flex:1" onclick="checkReorder()">✨ 檢查過關</button>
+            </div>
+            <div class="pager">
+              <button class="btn btn-soft btn-sm" ${state.reorderPage === 0 ? 'disabled' : ''} onclick="moveReorder(-1)">← 上一關</button>
+              <span style="font-size:12px;font-weight:800;color:#6b7280;">第 ${state.reorderPage + 1} / ${REORDER_DATA.length} 關</span>
+              <button class="btn btn-soft btn-sm" ${state.reorderPage === REORDER_DATA.length - 1 ? 'disabled' : ''} onclick="moveReorder(1)">下一關 →</button>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      const sub = state.readSub;
+      const list = CASE_SETS[sub];
+      const idx = state.caseIdx[sub] || 0;
+      const p = list[idx];
+      const switcher = list.map((x, i) => `<button class="pill ${i === idx ? 'active' : ''}" onclick="state.caseIdx['${sub}']=${i};render()">${x.year.slice(0,4)} ${x.title.slice(2, 11)}</button>`).join('');
+      const hlIdx = state.caseHl[p.id];
+
+      const parasHtml = p.paras.map((txt, pi) => `
+        <div id="cpara-${p.id}-${pi}" class="para-box ${hlIdx === pi ? 'hl' : ''}">
+          <span class="para-tag">【第 ${pi + 1} 段】</span>${txt}
+        </div>
+      `).join('');
+
+      const qsHtml = p.qs.map(q => {
+        const picked = state.caseAns[q.id];
+        const tipOpen = !!state.caseTip[q.id];
+        const opts = q.opts.map((o, oi) => {
+          let cls = '';
+          if (picked !== undefined) {
+            if (oi === q.ans) cls = 'correct';
+            else if (oi === picked) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" onclick="ansCaseQ('${q.id}',${oi},${q.ans})">${o}</button>`;
+        }).join('');
+
+        return `
+          <div class="clay-card">
+            <div style="font-size:14.5px;font-weight:800;line-height:1.6;">${q.q}</div>
+            <div class="opt-list">${opts}</div>
+            <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;">
+              <button class="btn btn-amber btn-sm" onclick="toggleCaseTip('${p.id}','${q.id}',${q.hlPara})">
+                🎯 ${tipOpen ? '收合解題技巧' : '解題技巧（語音＋高亮段落）'}
+              </button>
+              ${tipOpen ? `<button class="btn btn-soft btn-sm" onclick="jumpCasePara('${p.id}',${q.hlPara})">📍 看第 ${q.hlPara + 1} 段</button>` : ''}
+            </div>
+            ${tipOpen ? `<div class="tip-box"><strong>🎯 第 ${q.hlPara + 1} 段破題關鍵：</strong>${q.tip}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="pill-row">${subTabs}</div>
+        <div class="pill-row">${switcher}</div>
+        <article class="clay-card">
+          <div class="flex-between mb-2">
+            <span class="badge badge-rose">${p.year}</span>
+            <button class="btn btn-soft btn-sm" onclick="speakCaseArticle()">🔊 朗讀全文</button>
+          </div>
+          <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;">${p.title}</h3>
+          ${parasHtml}
+          ${p.tableHtml || ''}
+        </article>
+        ${qsHtml}
+      `;
+    }
+
+    function pickBlock(idx) {
+      if (!state.reorderPicked.includes(idx)) { state.reorderPicked.push(idx); state.reorderState = ''; render(); }
+    }
+    function removeBlock(pos) { state.reorderPicked.splice(pos, 1); state.reorderState = ''; render(); }
+    function checkReorder() {
+      const cur = REORDER_DATA[state.reorderPage];
+      if (state.reorderPicked.length < cur.chunks.length) return showToast('還有積木還沒排上去喔！');
+      const ok = state.reorderPicked.every((v, i) => v === i);
+      state.reorderState = ok ? 'ok' : 'ng';
+      if (ok) speakZh(cur.chunks.join(''));
+      render();
+    }
+    function moveReorder(d) {
+      state.reorderPage = Math.max(0, Math.min(REORDER_DATA.length - 1, state.reorderPage + d));
+      state.reorderPicked = []; state.reorderState = ''; render();
+    }
+
+    // =========================================================================
+    // 10. TAB 3: 🐾 100 組社會考點名詞庫 (每頁 10 組 + 複習區 + 自動測驗小遊戲)
+    // =========================================================================
+    function getFilteredVocab() {
+      const q = (state.vocabQuery || '').trim().toLowerCase();
+      return VOCAB_DATA.filter(v => {
+        if (state.vocabView === 'review' && !state.learnedVocab.includes(v.id)) return false;
+        if (state.vocabView === 'wrong' && !(state.wrongVocab[v.id] > 0)) return false;
+        if (state.vocabCat !== '全部' && v.subject !== state.vocabCat) return false;
+        if (q && !(v.word.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q) || v.trap.toLowerCase().includes(q) || v.tag.toLowerCase().includes(q))) return false;
+        return true;
+      });
+    }
+
+    function toggleVocabLearned(vid) {
+      const wasLearned = state.learnedVocab.includes(vid);
+      if (wasLearned) {
+        state.learnedVocab = state.learnedVocab.filter(x => x !== vid);
+        showToast('已移回「尚未學習」');
+      } else {
+        state.learnedVocab.push(vid);
+        showToast('✅ 已標記學會並同步收入複習區！');
+      }
+      writeLS(LS.LEARNED_VOCAB, state.learnedVocab);
+
+      if (!wasLearned && state.vocabView === 'all') {
+        const list = getFilteredVocab();
+        const slice = list.slice(state.vocabPage * 10, state.vocabPage * 10 + 10);
+        if (slice.length > 0 && slice.every(item => state.learnedVocab.includes(item.id))) {
+          render();
+          setTimeout(() => startVocabGame(slice), 320);
+          return;
+        }
+      }
+      render();
+    }
+
+    function speakVocabItem(vid) {
+      const v = VOCAB_DATA.find(x => x.id === vid);
+      if (v) speakZh(`${v.word}，${v.meaning}。陷阱提醒：${v.trap}`);
+    }
+
+    function renderVocab(el) {
+      const total = VOCAB_DATA.length;
+      const learned = state.learnedVocab.length;
+      const unlearned = total - learned;
+      const pct = Math.round((learned / total) * 100);
+      const wrongCnt = Object.keys(state.wrongVocab).filter(k => state.wrongVocab[k] > 0).length;
+
+      const list = getFilteredVocab();
+      const totalPages = Math.max(1, Math.ceil(list.length / 10));
+      if (state.vocabPage >= totalPages) state.vocabPage = 0;
+      const slice = list.slice(state.vocabPage * 10, state.vocabPage * 10 + 10);
+      const pageDone = slice.filter(v => state.learnedVocab.includes(v.id)).length;
+
+      const viewTabs = [
+        ['all', `📚 全部名詞 (${total})`],
+        ['review', `🔄 複習區 (${learned})`],
+        ['wrong', `🚨 名詞錯題 (${wrongCnt})`]
+      ].map(([k, l]) => `<button class="pill ${state.vocabView === k ? 'active' : ''}" onclick="state.vocabView='${k}';state.vocabPage=0;render()">${l}</button>`).join('');
+
+      const catTabs = ['全部','歷史','地理','公民'].map(c =>
+        `<button class="pill ${state.vocabCat === c ? 'active' : ''}" onclick="state.vocabCat='${c}';state.vocabPage=0;render()">${c}</button>`
+      ).join('');
+
+      const cards = slice.length === 0
+        ? `<div class="clay-card" style="text-align:center;padding:24px;font-weight:800;color:#6b7280;">目前這個分類沒有考點名詞喔！</div>`
+        : slice.map((v, idx) => {
+            const isDone = state.learnedVocab.includes(v.id);
+            const wTimes = state.wrongVocab[v.id] || 0;
+            const num = state.vocabPage * 10 + idx + 1;
+            return `
+              <div class="clay-card" style="border-color:${isDone ? '#6ee7b7' : 'var(--card-border)'};">
+                <div class="flex-between mb-2">
+                  <div class="flex-wrap">
+                    <span class="badge badge-rose">#${num}</span>
+                    <span style="font-size:17px;font-weight:900;color:#262b33;">${v.word}</span>
+                    <span class="badge ${subBadgeClass(v.subject)}">${v.subject}・${v.tag}</span>
+                    ${wTimes > 0 ? `<span class="badge badge-red">錯 ${wTimes} 次</span>` : ''}
+                  </div>
+                  <div class="flex-wrap">
+                    <button class="btn btn-soft btn-sm" onclick="speakVocabItem('${v.id}')">🔊</button>
+                    <button class="btn ${isDone ? 'btn-rose' : 'btn-soft'} btn-sm" onclick="toggleVocabLearned('${v.id}')">${isDone ? '✅ 已學會' : '○ 標記學會'}</button>
+                  </div>
+                </div>
+                <div style="font-size:13.5px;font-weight:700;color:#262b33;">📖 ${v.meaning}</div>
+                <div style="font-size:12px;font-weight:700;color:#b45309;margin-top:4px;">⚠️ 考點提醒：${v.trap}</div>
+              </div>
+            `;
+          }).join('');
+
+      el.innerHTML = `
+        <section class="clay-card">
+          <div class="flex-between mb-2">
+            <span style="font-size:14px;font-weight:900;color:#be123c;">🐾 社會高頻考點名詞儀表板</span>
+            <span class="badge badge-rose">完成率 ${pct}%</span>
+          </div>
+          <div class="progress-track mb-2">
+            <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#fb7185,#e11d48);"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:12px;font-weight:900;">
+            <div style="padding:7px;border-radius:12px;background:#fff1f2;">全部<div style="font-size:17px;">${total}</div></div>
+            <div style="padding:7px;border-radius:12px;background:#d1fae5;color:#065f46;">已學會<div style="font-size:17px;">${learned}</div></div>
+            <div style="padding:7px;border-radius:12px;background:#fef3c7;color:#92400e;">尚未學<div style="font-size:17px;">${unlearned}</div></div>
+          </div>
+          <input id="vocabSearchBox" class="search-input" style="margin-top:10px;" value="${state.vocabQuery}" placeholder="🔍 搜尋歷史事件、地理氣候、公民法條關鍵字..." oninput="state.vocabQuery=this.value;state.vocabPage=0;render();const b=document.getElementById('vocabSearchBox');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length);}" />
+        </section>
+
+        <div class="pill-row">${viewTabs}</div>
+        <div class="pill-row">${catTabs}</div>
+
+        <div class="flex-between mb-2" style="padding:0 4px;">
+          <span style="font-size:12px;font-weight:800;color:#be123c;">本頁進度 ${pageDone} / ${slice.length}（滿 10 組自動觸發測驗）</span>
+          ${slice.length > 0 ? `<button class="btn btn-purple btn-sm" onclick="startVocabGamePage()">🎮 測驗本頁 ${slice.length} 組</button>` : ''}
+        </div>
+
+        ${cards}
+
+        <div class="pager">
+          <button class="btn btn-soft btn-sm" ${state.vocabPage === 0 ? 'disabled' : ''} onclick="state.vocabPage--;render();window.scrollTo({top:0,behavior:'smooth'})">← 上一頁</button>
+          <span style="font-size:12px;font-weight:800;color:#6b7280;">第 ${state.vocabPage + 1} / ${totalPages} 頁（每頁 10 組）</span>
+          <button class="btn btn-soft btn-sm" ${state.vocabPage >= totalPages - 1 ? 'disabled' : ''} onclick="state.vocabPage++;render();window.scrollTo({top:0,behavior:'smooth'})">下一頁 →</button>
+        </div>
+      `;
+    }
+
+    // --- 10-TERM AUTO QUIZ MINI-GAME ---
+    let vGame = { items: [], idx: 0, ok: 0, ng: 0 };
+
+    function startVocabGamePage() {
+      const list = getFilteredVocab();
+      const slice = list.slice(state.vocabPage * 10, state.vocabPage * 10 + 10);
+      if (slice.length > 0) startVocabGame(slice);
+    }
+
+    function startVocabGame(slice) {
+      vGame = { items: [...slice].sort(() => Math.random() - 0.5), idx: 0, ok: 0, ng: 0 };
+      renderVocabGame();
+    }
+
+    function pickVocabGameOpt(chosenId) {
+      const cur = vGame.items[vGame.idx];
+      if (chosenId === cur.id) {
+        vGame.ok++;
+        showToast('🎉 答對了！');
+      } else {
+        vGame.ng++;
+        state.wrongVocab[cur.id] = (state.wrongVocab[cur.id] || 0) + 1;
+        writeLS(LS.WRONG_VOCAB, state.wrongVocab);
+        showToast(`💡 正解：${cur.meaning}（已存入名詞錯題區）`);
+      }
+      vGame.idx++;
+      renderVocabGame();
+    }
+
+    function renderVocabGame() {
+      if (vGame.idx >= vGame.items.length) {
+        openModal(`
+          <div class="modal-head">
+            <span style="font-size:16px;font-weight:900;">🎮 考點名詞測驗結算</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+          <div class="grade-banner">
+            <div style="font-size:32px;">${vGame.ng === 0 ? '👑' : '🌟'}</div>
+            <div style="font-size:20px;font-weight:900;color:#be123c;">答對 ${vGame.ok} / ${vGame.items.length} 組</div>
+            <div style="font-size:12.5px;color:#4b5563;margin-top:4px;">${vGame.ng > 0 ? `答錯的 ${vGame.ng} 組已自動收入 🚨 名詞錯題區！` : '全數過關！這 10 組社會考點已經穩穩拿下！'}</div>
+          </div>
+          <button class="btn btn-rose btn-full" onclick="closeModal();render();">完成並返回</button>
+        `);
+        return;
+      }
+      const cur = vGame.items[vGame.idx];
+      const distractors = VOCAB_DATA.filter(x => x.id !== cur.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const choices = [cur, ...distractors].sort(() => Math.random() - 0.5);
+
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:#4338ca;">🎮 考點名詞小遊戲 (${vGame.idx + 1}/${vGame.items.length})</span>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="text-align:center;padding:14px;border-radius:18px;background:#fff1f2;border:2px solid #fecdd3;margin-bottom:12px;">
+          <div class="badge ${subBadgeClass(cur.subject)} mb-2">${cur.subject}・${cur.tag}</div>
+          <div style="font-size:22px;font-weight:900;color:#262b33;">${cur.word}</div>
+        </div>
+        <div style="font-size:12.5px;font-weight:800;color:#4b5563;margin-bottom:6px;">請選出最正確的考點說明：</div>
+        <div class="opt-list">
+          ${choices.map(ch => `<button class="opt-btn" onclick="pickVocabGameOpt('${ch.id}')">${ch.meaning}</button>`).join('')}
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 11. TAB 4: 🎬 4 套 60 秒互動微課
+    // =========================================================================
+    function speakLessonStep(lid) {
+      const l = LESSONS_DATA.find(x => x.id === lid);
+      if (!l) return;
+      const s = l.steps[state.lessonStep[lid] || 0];
+      speakZh(s.quiz ? s.quiz.q : `${s.h}。${s.body}`);
+    }
+
+    function renderLessons(el) {
+      const cards = LESSONS_DATA.map(l => {
+        const sIdx = state.lessonStep[l.id] || 0;
+        const step = l.steps[sIdx];
+        const pct = Math.round(((sIdx + 1) / l.steps.length) * 100);
+        let bodyHtml = `<div style="font-size:14px;line-height:1.75;color:#262b33;">${step.body || ''}</div>`;
+        if (step.quiz) {
+          const ans = state.lessonQuizAns[l.id];
+          bodyHtml = `
+            <div style="font-size:14px;font-weight:800;margin-bottom:8px;">⏸️ 課中闖關：${step.quiz.q}</div>
+            <div class="opt-list">
+              ${step.quiz.opts.map((o, oi) => {
+                let cls = '';
+                if (ans !== undefined) {
+                  if (oi === step.quiz.ans) cls = 'correct';
+                  else if (oi === ans) cls = 'wrong';
+                }
+                return `<button class="opt-btn ${cls}" onclick="state.lessonQuizAns['${l.id}']=${oi};render()">${o}</button>`;
+              }).join('')}
+            </div>
+            ${ans !== undefined ? `<div class="tip-box">${ans === step.quiz.ans ? '🎉 ' : '💡 '}${step.quiz.fb}</div>` : ''}
+          `;
+        }
+        return `
+          <section class="clay-card">
+            <div class="flex-between mb-2">
+              <span class="badge badge-purple">${l.tag}</span>
+              <button class="btn btn-soft btn-sm" onclick="speakLessonStep('${l.id}')">🔊 語音導讀</button>
+            </div>
+            <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;">${l.title}</h3>
+            <div class="progress-track mb-2" style="height:7px;"><div class="progress-fill" style="width:${pct}%;background:#e11d48;"></div></div>
+            <div style="font-size:13px;font-weight:900;color:#be123c;margin-bottom:6px;">${step.h}（${sIdx + 1}/${l.steps.length}）</div>
+            ${bodyHtml}
+            <div class="pager">
+              <button class="btn btn-soft btn-sm" ${sIdx === 0 ? 'disabled' : ''} onclick="state.lessonStep['${l.id}']=${sIdx - 1};render()">← 上一步</button>
+              <button class="btn btn-rose btn-sm" ${sIdx === l.steps.length - 1 ? 'disabled' : ''} onclick="state.lessonStep['${l.id}']=${sIdx + 1};render()">下一步 →</button>
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      el.innerHTML = `<div style="font-size:12px;font-weight:800;color:#be123c;margin:0 4px 10px;">🎬 4 套 60 秒會考社會必考微課程（含語音導讀與課中闖關）</div>${cards}`;
+    }
+
+    // =========================================================================
+    // 12. TAB 5: 📈 三科弱點診斷 + ⏱️ 15 題限時模擬考 + 💾 備份還原碼
+    // =========================================================================
+    function computeDomainStats() {
+      const domains = [
+        { key: '歷史', icon: '📜', ids: [], targetCat: '📜 歷史' },
+        { key: '地理', icon: '🌍', ids: [], targetCat: '🌍 地理' },
+        { key: '公民', icon: '⚖️', ids: [], targetCat: '⚖️ 公民' }
+      ];
+      QUIZ_DATA.forEach(q => {
+        if (q.subject === '歷史') domains[0].ids.push(q.id);
+        else if (q.subject === '地理') domains[1].ids.push(q.id);
+        else domains[2].ids.push(q.id);
+      });
+      CASE_SETS.history.forEach(p => p.qs.forEach(q => domains[0].ids.push(q.id)));
+      CASE_SETS.geography.forEach(p => p.qs.forEach(q => domains[1].ids.push(q.id)));
+      CASE_SETS.civics.forEach(p => p.qs.forEach(q => domains[2].ids.push(q.id)));
+
+      return domains.map(d => {
+        let ok = 0, ng = 0;
+        d.ids.forEach(id => {
+          const st = state.stats[id];
+          if (st) { ok += st.ok || 0; ng += st.ng || 0; }
+        });
+        const total = ok + ng;
+        const rate = total > 0 ? Math.round((ok / total) * 100) : null;
+        return { ...d, ok, ng, total, rate };
+      });
+    }
+
+    function jumpToWeakest(idx) {
+      const ds = computeDomainStats();
+      const target = ds[idx] || ds[0];
+      state.quizCat = target.targetCat;
+      state.quizYear = '全年度';
+      switchTab('quiz');
+      showToast(`🎯 已切換至「${target.key}」專攻刷題！`);
+    }
+
+    function renderDiag(el) {
+      const ds = computeDomainStats();
+      const wrongCount = getWrongQuizIds().length;
+      const attempted = ds.filter(d => d.total > 0);
+      let weakestIdx = 0;
+      if (attempted.length > 0) {
+        let minRate = 101;
+        ds.forEach((d, i) => {
+          if (d.total > 0 && d.rate < minRate) { minRate = d.rate; weakestIdx = i; }
+        });
+      }
+      const totalAttempts = ds.reduce((s, d) => s + d.total, 0);
+      const totalOk = ds.reduce((s, d) => s + d.ok, 0);
+      const overallRate = totalAttempts > 0 ? Math.round((totalOk / totalAttempts) * 100) : 0;
+
+      const rows = ds.map((d, i) => {
+        let badge = '<span class="badge badge-civ">🌱 待測驗</span>';
+        let barColor = 'linear-gradient(90deg,#94a3b8,#cbd5e1)';
+        let isWeak = false;
+        if (d.total > 0) {
+          if (d.rate >= 90) { badge = '<span class="badge badge-geo">🏆 精熟 A++</span>'; barColor = 'linear-gradient(90deg,#10b981,#059669)'; }
+          else if (d.rate >= 75) { badge = '<span class="badge badge-civ">👍 穩定</span>'; barColor = 'linear-gradient(90deg,#38bdf8,#0284c7)'; }
+          else { badge = '<span class="badge badge-red">⚠️ 最需補強</span>'; barColor = 'linear-gradient(90deg,#f87171,#dc2626)'; isWeak = true; }
+          if (i === weakestIdx && d.rate < 90) isWeak = true;
+        }
+        return `
+          <div class="diag-row ${isWeak ? 'weakest' : ''}">
+            <div class="flex-between mb-2">
+              <div class="flex-wrap">
+                <span style="font-size:15px;font-weight:900;">${d.icon} ${d.key}</span>
+                ${badge}
+              </div>
+              <div style="font-size:12.5px;font-weight:900;color:${isWeak ? '#b91c1c' : '#be123c'};">
+                ${d.total > 0 ? `${d.rate}% (${d.ok}/${d.total} 題)` : '尚無作答'}
+              </div>
+            </div>
+            <div class="progress-track" style="height:9px;">
+              <div class="progress-fill" style="width:${d.rate || 0}%;background:${barColor};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const historyHtml = state.mockHistory.length === 0
+        ? `<div style="text-align:center;padding:16px;font-size:12.5px;color:#6b7280;font-weight:700;">尚未完成 15 題社會模擬考，快按上方按鈕測測會考等第！</div>`
+        : state.mockHistory.slice(0, 8).map(h => `
+            <div class="flex-between" style="padding:9px 11px;border-radius:13px;background:#f8fafc;border:1.5px solid #e2e8f0;margin-bottom:7px;font-size:12.5px;">
+              <div>
+                <div style="font-weight:900;color:#262b33;">${h.date} ｜ 用時 ${h.usedTime}</div>
+                <div style="font-size:11px;color:#6b7280;margin-top:2px;">答對 ${h.score} / 15 題（${Math.round(h.score / 15 * 100)}%）</div>
+              </div>
+              <span class="badge ${h.score >= 14 ? 'badge-geo' : h.score >= 12 ? 'badge-civ' : h.score >= 8 ? 'badge-his' : 'badge-red'}" style="font-size:12px;padding:4px 10px;">${h.grade}</span>
+            </div>
+          `).join('');
+
+      el.innerHTML = `
+        <section class="wrong-banner">
+          <div class="flex-between">
+            <div>
+              <h3 style="margin:0;font-size:15.5px;font-weight:900;color:#b91c1c;">🚨 社會科答錯專區（目前 ${wrongCount} 題）</h3>
+              <div style="font-size:11.5px;color:#7f1d1d;margin-top:2px;">答錯自動收錄，支援重複練習與同考點類似範例特訓</div>
+            </div>
+            <button class="btn btn-rose btn-sm" onclick="openWrongZone()">立即前往 →</button>
+          </div>
+        </section>
+
+        <section class="clay-card">
+          <div class="flex-between mb-2">
+            <div>
+              <h2 style="margin:0;font-size:16.5px;font-weight:900;">📈 歷史・地理・公民弱點診斷</h2>
+              <div style="font-size:11.5px;color:#6b7280;margin-top:2px;">累計作答 ${totalAttempts} 題次 ｜ 總正確率 ${totalAttempts > 0 ? overallRate + '%' : '—'}</div>
+            </div>
+            <span class="badge badge-rose">A++ 雷達</span>
+          </div>
+          ${rows}
+          <button class="btn btn-amber btn-full" style="margin-top:6px;" onclick="jumpToWeakest(${weakestIdx})">
+            🎯 專攻最弱科：${ds[weakestIdx].key}（立即刷題）
+          </button>
+        </section>
+
+        <section class="clay-card">
+          <h3 style="margin:0 0 4px;font-size:15.5px;font-weight:900;">⏱️ 15 題限時模擬考（歷史5・地理5・公民5）</h3>
+          <div style="font-size:11.5px;color:#6b7280;margin-bottom:10px;">限時 15 分鐘・交卷後錯題自動收錄答錯專區</div>
+          <button class="btn btn-purple btn-full" onclick="startMockExam()">🚀 立即開始 15 題社會模擬考</button>
+          <div style="font-size:12.5px;font-weight:900;color:#be123c;margin:13px 0 8px;">📋 歷次模擬考成績紀錄（近 8 次）</div>
+          ${historyHtml}
+        </section>
+
+        <section class="clay-card">
+          <div class="flex-between">
+            <div>
+              <h3 style="margin:0;font-size:15px;font-weight:900;">💾 進度備份／還原碼</h3>
+              <div style="font-size:11.5px;color:#6b7280;margin-top:2px;">換裝置不遺失答錯專區與考點名詞進度</div>
+            </div>
+            <button class="btn btn-soft btn-sm" onclick="openInstallModal()">🔑 開啟備份</button>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- 15-QUESTION TIMED MOCK EXAM ENGINE ---
+    let mock = { qs: [], idx: 0, ans: {}, secLeft: 900, submitted: false, reviewOpen: {} };
+
+    function estimateCAPGrade(score) {
+      if (score >= 14) return { code: 'A++', label: '🏆 A++（精熟頂標）', msg: '超強表現！維持這個節奏社會穩拿 A++！' };
+      if (score === 13) return { code: 'A+', label: '🥇 A+（精熟前標）', msg: '離 A++ 只差 1 題，把錯題和類似範例練完立刻滿分！' };
+      if (score === 12) return { code: 'A', label: '✨ A（精熟）', msg: '已達精熟水準！補強最弱的一科就能衝上 A++！' };
+      if (score >= 10) return { code: 'B++', label: '👍 B++（基礎優良）', msg: '距離精熟 A 只差一步，進答錯專區練類題馬上突破！' };
+      if (score >= 8) return { code: 'B+', label: '📘 B+（基礎穩健）', msg: '基礎不錯，建議搭配互動微課與考點名詞複習！' };
+      if (score >= 6) return { code: 'B', label: '🌱 B（基礎）', msg: '持續累積時間軸與氣候判讀技巧，分數會快速拉升！' };
+      return { code: 'C', label: '💪 C（待加強）', msg: '別灰心！錯題都已自動存入答錯專區，搭配類題一步步累積！' };
+    }
+
+    function startMockExam() {
+      const pick = (sub, n) => QUIZ_DATA.filter(q => q.subject === sub).sort(() => Math.random() - 0.5).slice(0, n);
+      const qs = [...pick('歷史', 5), ...pick('地理', 5), ...pick('公民', 5)].sort(() => Math.random() - 0.5);
+      mock = { qs, idx: 0, ans: {}, secLeft: 900, submitted: false, reviewOpen: {} };
+      if (window._mockTimer) clearInterval(window._mockTimer);
+      window._mockTimer = setInterval(() => {
+        mock.secLeft--;
+        const el = document.getElementById('mockClock');
+        if (el) el.textContent = fmtClock(Math.max(0, mock.secLeft));
+        if (mock.secLeft <= 0) submitMockExam(true);
+      }, 1000);
+      renderMockModal();
+    }
+
+    function selectMockOpt(oi) {
+      if (mock.submitted) return;
+      mock.ans[mock.qs[mock.idx].id] = oi;
+      renderMockModal();
+    }
+
+    function jumpMock(i) {
+      if (i < 0 || i >= mock.qs.length) return;
+      mock.idx = i;
+      renderMockModal();
+    }
+
+    function submitMockExam(auto = false) {
+      if (mock.submitted) return;
+      if (window._mockTimer) { clearInterval(window._mockTimer); window._mockTimer = null; }
+      mock.submitted = true;
+      let score = 0;
+      let wrongAdded = 0;
+      mock.qs.forEach(q => {
+        const ok = mock.ans[q.id] === q.ans;
+        if (ok) score++;
+        else {
+          state.wrongQuiz[q.id] = (state.wrongQuiz[q.id] || 0) + 1;
+          wrongAdded++;
+        }
+        recordStat(q.id, ok);
+      });
+      if (wrongAdded > 0) writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+      const usedSec = Math.max(1, 900 - Math.max(0, mock.secLeft));
+      const g = estimateCAPGrade(score);
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.mockHistory.unshift({ date: dateStr, score, grade: g.code, usedTime: fmtClock(usedSec) });
+      if (state.mockHistory.length > 20) state.mockHistory = state.mockHistory.slice(0, 20);
+      writeLS(LS.MOCK_HISTORY, state.mockHistory);
+      showToast(auto ? '⏰ 時間到！錯題已自動收錄答錯專區' : '🏁 交卷完成！錯題已自動收錄答錯專區');
+      renderMockModal();
+      render();
+    }
+
+    function toggleMockReview(qid) {
+      mock.reviewOpen[qid] = !mock.reviewOpen[qid];
+      renderMockModal();
+    }
+
+    function renderMockModal() {
+      if (mock.submitted) {
+        let score = 0;
+        const subMap = { '歷史': [0, 0], '地理': [0, 0], '公民': [0, 0] };
+        const wrongList = [];
+        mock.qs.forEach((q, idx) => {
+          const ok = mock.ans[q.id] === q.ans;
+          if (ok) score++;
+          else wrongList.push({ q, idx });
+          subMap[q.subject][1]++;
+          if (ok) subMap[q.subject][0]++;
+        });
+        const g = estimateCAPGrade(score);
+        const usedTime = fmtClock(Math.max(1, 900 - Math.max(0, mock.secLeft)));
+
+        const catHtml = Object.entries(subMap).map(([k, [ok, tot]]) => `
+          <div style="text-align:center;padding:8px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+            <div style="font-size:11.5px;font-weight:800;color:#4b5563;">${k}</div>
+            <div style="font-size:16px;font-weight:900;color:${ok === tot ? '#047857' : '#be123c'};">${ok} / ${tot}</div>
+          </div>
+        `).join('');
+
+        const reviewHtml = mock.qs.map((q, i) => {
+          const picked = mock.ans[q.id];
+          const ok = picked === q.ans;
+          const open = !!mock.reviewOpen[q.id];
+          return `
+            <div style="padding:10px;border-radius:14px;border:1.5px solid ${ok ? '#a7f3d0' : '#fca5a5'};background:${ok ? '#f0fdf4' : '#fef2f2'};margin-bottom:8px;font-size:12.5px;">
+              <div class="flex-between">
+                <span style="font-weight:900;color:${ok ? '#065f46' : '#991b1b'};">第 ${i + 1} 題（${q.subject}）${ok ? '✅ 答對' : '✕ 答錯'}</span>
+                <div style="display:flex;gap:5px;">
+                  <button class="btn btn-amber btn-sm" style="padding:3px 8px;font-size:11px;" onclick="speakDetective('${q.id}')">🔊 語音破案</button>
+                  <button class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:11px;" onclick="toggleMockReview('${q.id}')">${open ? '收合' : '檢討'}</button>
+                </div>
+              </div>
+              ${open ? `
+                <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;line-height:1.6;">
+                  <div style="font-weight:700;margin-bottom:4px;">${q.q}</div>
+                  <div style="color:#991b1b;">你的作答：${picked !== undefined ? q.opts[picked] : '未作答'}</div>
+                  <div style="color:#065f46;font-weight:800;">正確答案：${q.opts[q.ans]}</div>
+                  <div style="color:#b45309;margin-top:4px;">⚠️ 陷阱：${q.trap}</div>
+                  <div style="color:#374151;margin-top:3px;">📖 ${q.exp}</div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        openModal(`
+          <div class="modal-head">
+            <span style="font-size:16px;font-weight:900;">🏆 15 題社會模擬考結算</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+          <div class="grade-banner">
+            <div style="font-size:12px;font-weight:800;color:#be123c;">預估會考等第</div>
+            <div style="font-size:26px;font-weight:900;color:#be123c;margin:4px 0;">${g.label}</div>
+            <div style="font-size:14px;font-weight:900;">答對 ${score} / 15 題（${Math.round(score / 15 * 100)}%）｜ 用時 ${usedTime}</div>
+            <div style="font-size:12px;color:#4b5563;margin-top:5px;">${g.msg}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">${catHtml}</div>
+          ${wrongList.length > 0 ? `
+            <button class="btn btn-rose btn-full" style="margin-bottom:12px;" onclick="closeModal();openWrongZone();">
+              🚨 前往答錯專區重練這 ${wrongList.length} 題＋類似範例
+            </button>
+          ` : ''}
+          <div style="font-size:12.5px;font-weight:900;color:#be123c;margin-bottom:6px;">🕵️‍♂️ 逐題破案檢討</div>
+          ${reviewHtml}
+          <button class="btn btn-soft btn-full" style="margin-top:6px;" onclick="closeModal();render();">完成檢討並返回</button>
+        `);
+        return;
+      }
+
+      const cur = mock.qs[mock.idx];
+      const answeredCount = Object.keys(mock.ans).length;
+      const numGrid = mock.qs.map((q, i) => {
+        const cls = i === mock.idx ? 'cur' : (mock.ans[q.id] !== undefined ? 'done' : '');
+        return `<button class="mock-num ${cls}" onclick="jumpMock(${i})">${i + 1}</button>`;
+      }).join('');
+      const picked = mock.ans[cur.id];
+      const opts = cur.opts.map((o, oi) => `
+        <button class="opt-btn" style="${picked === oi ? 'background:#ffe4e6;border-color:#e11d48;color:#be123c;' : ''}" onclick="selectMockOpt(${oi})">${o}</button>
+      `).join('');
+
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:#4338ca;font-size:14px;">⏱️ 15 題模擬考（已答 ${answeredCount}/15）</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="mockClock" class="badge badge-purple" style="font-family:monospace;font-size:12px;">${fmtClock(mock.secLeft)}</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+        </div>
+        <div class="mock-grid">${numGrid}</div>
+        <div class="flex-between mb-2">
+          <span class="badge ${subBadgeClass(cur.subject)}">第 ${mock.idx + 1} 題 ｜ ${cur.year} ｜ ${cur.subject}</span>
+          <button class="btn btn-soft btn-sm" onclick="speakQuizQ('${cur.id}')">🔊 朗讀</button>
+        </div>
+        <div style="font-size:14.5px;font-weight:600;line-height:1.68;">${cur.q}</div>
+        ${cur.tableHtml || ''}
+        <div class="opt-list">${opts}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-soft btn-sm" ${mock.idx === 0 ? 'disabled' : ''} onclick="jumpMock(${mock.idx - 1})">← 上一題</button>
+          ${mock.idx < 14
+            ? `<button class="btn btn-sky btn-md" style="flex:1" onclick="jumpMock(${mock.idx + 1})">下一題 →</button>`
+            : `<button class="btn btn-rose btn-md" style="flex:1" onclick="submitMockExam(false)">🏁 交卷並預估等第</button>`
+          }
+          ${mock.idx < 14 ? `<button class="btn btn-amber btn-sm" onclick="submitMockExam(false)">🏁 提前交卷</button>` : ''}
+        </div>
+      `);
+    }
+
+    // --- BACKUP & RESTORE CODE (CAP2027SO_) ---
+    function generateBackupCode() {
+      try {
+        const payload = {
+          v: 1,
+          wrongQuiz: state.wrongQuiz,
+          streak: state.streak,
+          learnedVocab: state.learnedVocab,
+          wrongVocab: state.wrongVocab,
+          readDone: state.readDone,
+          stats: state.stats,
+          mockHistory: state.mockHistory
+        };
+        return 'CAP2027SO_' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      } catch (e) { return ''; }
+    }
+
+    function copyBackupCode() {
+      const box = document.getElementById('backupCodeBox');
+      if (!box) return;
+      box.value = generateBackupCode();
+      box.select();
+      box.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('📋 已複製社會科進度備份碼！');
+      } catch (e) {
+        showToast('請長按上方文字框手動複製');
+      }
+    }
+
+    function restoreBackupCode() {
+      const box = document.getElementById('backupCodeBox');
+      if (!box || !box.value.trim()) return showToast('⚠️ 請先貼上備份碼再按還原！');
+      try {
+        let raw = box.value.trim();
+        if (raw.startsWith('CAP2027SO_')) raw = raw.slice(10);
+        const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!data || typeof data !== 'object' || !Array.isArray(data.learnedVocab)) throw new Error('格式不符');
+        state.wrongQuiz = data.wrongQuiz || {};
+        state.streak = data.streak || { count: 0, lastDate: '' };
+        state.learnedVocab = data.learnedVocab || [];
+        state.wrongVocab = data.wrongVocab || {};
+        state.readDone = data.readDone || {};
+        state.stats = data.stats || {};
+        state.mockHistory = data.mockHistory || [];
+
+        writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+        writeLS(LS.STREAK, state.streak);
+        writeLS(LS.LEARNED_VOCAB, state.learnedVocab);
+        writeLS(LS.WRONG_VOCAB, state.wrongVocab);
+        writeLS(LS.READ_DONE, state.readDone);
+        writeLS(LS.STATS, state.stats);
+        writeLS(LS.MOCK_HISTORY, state.mockHistory);
+
+        updateHeaderBadges();
+        closeModal();
+        render();
+        showToast('🎉 社會科學習進度已成功還原！');
+      } catch (e) {
+        showToast('❌ 備份碼格式錯誤，請確認有完整複製！');
+      }
+    }
+
+    // --- ONE-CLICK DOWNLOAD CLEAN social.html ---
+    function downloadCleanHtml() {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[data-bard-client-injected="true"], script[src]').forEach(el => el.remove());
+        const mv = clone.querySelector('#mainView');
+        if (mv) mv.innerHTML = '';
+        const mo = clone.querySelector('#modalOverlay');
+        if (mo) mo.classList.remove('open');
+        const ts = clone.querySelector('#toast');
+        if (ts) ts.classList.remove('show');
+
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'social.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        showToast('✅ 已下載乾淨版 social.html！可直接上傳 GitHub');
+      } catch (e) {
+        showToast('⚠️ 下載受瀏覽器限制，請再試一次');
+      }
+    }
+
+    // =========================================================================
+    // 13. INIT
+    // =========================================================================
+    window.onload = function () {
+      updateHeaderBadges();
+      switchTab('quiz');
+    };
+  </script>
+
+</body></html>
