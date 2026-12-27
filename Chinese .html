@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="會考國文小柴">
+  <meta name="theme-color" content="#e6f7f5">
+  <title>2027 會考國文 A++ 書童小柴衝刺 (階段 3B 終極完全版)</title>
+  <style>
+    :root {
+      --bg-top: #e6f7f5;
+      --bg-bot: #d5f2ec;
+      --card-bg: #ffffff;
+      --mint-50: #f0fdfa;
+      --mint-100: #ccfbf1;
+      --mint-200: #99f6e4;
+      --mint-500: #14b8a6;
+      --mint-600: #0d9488;
+      --mint-700: #0f766e;
+      --sky-500: #0ea5e9;
+      --sky-700: #0369a1;
+      --purple-500: #6366f1;
+      --purple-700: #4338ca;
+      --amber-100: #fef3c7;
+      --amber-500: #f59e0b;
+      --amber-700: #b45309;
+      --red-100: #fee2e2;
+      --red-500: #ef4444;
+      --red-700: #b91c1c;
+      --emerald-100: #d1fae5;
+      --emerald-700: #047857;
+      --text-main: #262b33;
+      --text-sub: #4b5563;
+      --text-muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 96px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "SF Pro Rounded", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.78) 2px, transparent 2px),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      background-size: 22px 22px, 100% 100%;
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.58;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 12px 18px;
+    }
+
+    /* Sticky Header */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(230, 247, 245, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 8px 0 4px;
+      margin-bottom: 6px;
+    }
+
+    /* 3D Bubbly Clay Cards */
+    .clay-card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      border: 2px solid #c6eee5;
+      box-shadow: 0 5px 0 #a9e2d5, 0 10px 22px rgba(13, 148, 136, 0.08);
+      padding: 15px;
+      margin-bottom: 13px;
+    }
+
+    /* 3D Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: translateY(3px); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #0f766e;
+    }
+    .btn-mint:active { box-shadow: 0 1px 0 #0f766e; }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #0369a1;
+    }
+    .btn-sky:active { box-shadow: 0 1px 0 #0369a1; }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #818cf8 0%, #4f46e5 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #3730a3;
+    }
+    .btn-purple:active { box-shadow: 0 1px 0 #3730a3; }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #b45309;
+    }
+    .btn-amber:active { box-shadow: 0 1px 0 #b45309; }
+
+    .btn-soft {
+      background: var(--mint-50);
+      color: var(--mint-700);
+      border: 2px solid var(--mint-200);
+      box-shadow: 0 3px 0 var(--mint-200);
+    }
+    .btn-soft:active { box-shadow: 0 1px 0 var(--mint-200); }
+
+    .btn-red-soft {
+      background: #fef2f2;
+      color: var(--red-700);
+      border: 2px solid #fecaca;
+      box-shadow: 0 3px 0 #fecaca;
+    }
+
+    .btn-sm { font-size: 12px; padding: 6px 10px; }
+    .btn-md { font-size: 13px; padding: 9px 14px; }
+    .btn-full { width: 100%; padding: 11px 16px; font-size: 14px; }
+
+    /* Header Layout */
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mascot-box {
+      width: 48px; height: 48px; border-radius: 16px;
+      background: linear-gradient(135deg, #ccfbf1, #a7f3d0);
+      border: 2px solid #5eead4;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 25px; flex-shrink: 0;
+    }
+    @keyframes floatShiba {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
+    .float-shiba { display: inline-block; animation: floatShiba 3s ease-in-out infinite; }
+    .app-title { margin: 0; font-size: 16px; font-weight: 900; color: var(--text-main); letter-spacing: -0.3px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    }
+    .badge-amber { background: var(--amber-100); color: #92400e; border: 1px solid #fcd34d; }
+    .badge-mint { background: var(--mint-50); color: var(--mint-700); border: 1px solid #99f6e4; }
+    .badge-sky { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .badge-red { background: var(--red-100); color: var(--red-700); border: 1px solid #fca5a5; }
+    .badge-purple { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+
+    .header-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .header-bar2 {
+      margin-top: 10px; padding-top: 10px; border-top: 2px dashed #d1fae5;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Filter Pills */
+    .pill-row {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0; border: 2px solid #ccfbf1; background: #fff; color: var(--text-sub);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .pill.active {
+      background: var(--mint-600); color: #fff; border-color: var(--mint-700);
+      box-shadow: 0 3px 0 #115e59;
+    }
+    .pill.year-active {
+      background: var(--sky-500); color: #fff; border-color: #0284c7;
+      box-shadow: 0 3px 0 var(--sky-700);
+    }
+
+    /* Segmented Sub-tabs */
+    .seg-bar {
+      background: rgba(204, 251, 241, 0.85);
+      padding: 5px; border-radius: 18px;
+      display: flex; gap: 4px; margin-bottom: 12px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .seg-bar::-webkit-scrollbar { display: none; }
+    .seg-btn {
+      flex: 1; min-width: fit-content; border: none; border-radius: 13px; padding: 8px 8px;
+      font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap;
+      background: transparent; color: var(--text-sub); transition: all 0.15s;
+    }
+    .seg-btn.active { background: var(--mint-600); color: #fff; box-shadow: 0 3px 0 #115e59; }
+
+    /* Quiz Options */
+    .opt-list { display: flex; flex-direction: column; gap: 8px; margin: 11px 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 14px;
+      border: 2px solid #e5e7eb; background: #f9fafb; color: var(--text-main);
+      font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.5;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .opt-btn:hover { background: var(--mint-50); border-color: #99f6e4; }
+    .opt-btn.correct { background: var(--emerald-100); border-color: #10b981; color: #065f46; font-weight: 800; }
+    .opt-btn.wrong { background: var(--red-100); border-color: var(--red-500); color: #991b1b; }
+
+    /* Data Mini Tables */
+    .data-table-wrap { overflow-x: auto; margin: 10px 0; border-radius: 14px; border: 2px solid #99f6e4; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+    .data-table th { background: #ccfbf1; color: #0f766e; font-weight: 900; padding: 7px 8px; text-align: left; border-bottom: 2px solid #99f6e4; }
+    .data-table td { padding: 7px 8px; border-bottom: 1px solid #e5e7eb; color: var(--text-main); vertical-align: top; }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    /* Highlighted Clue Paragraph & Clickable Classical Words */
+    .para-box {
+      padding: 9px 11px; border-radius: 14px; margin: 7px 0;
+      font-size: 15px; line-height: 1.85; color: var(--text-main);
+      border: 2px solid transparent; transition: all 0.25s ease;
+    }
+    .para-num {
+      display: inline-block; font-size: 11px; font-weight: 900;
+      color: var(--mint-700); background: var(--mint-100);
+      padding: 1px 7px; border-radius: 6px; margin-right: 6px;
+    }
+    .clue-highlight {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+    }
+    .cw-link {
+      border-bottom: 2px dashed #0d9488;
+      cursor: pointer;
+      font-weight: 800;
+      color: #0f766e;
+      padding: 0 1px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .cw-link:hover, .cw-link:active { background: #ccfbf1; }
+
+    /* Tip Box */
+    .tip-box {
+      margin-top: 10px; padding: 12px; border-radius: 15px;
+      background: #fffbeb; border: 2px solid #fcd34d;
+      font-size: 13px; color: var(--text-main); line-height: 1.65;
+    }
+
+    /* Pagination */
+    .pager {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 4px 2px 10px;
+    }
+    .pager-info { font-size: 12px; font-weight: 800; color: var(--text-sub); }
+
+    /* Puzzle Tiles */
+    .puzzle-tray {
+      min-height: 80px; padding: 12px; border-radius: 16px;
+      background: var(--mint-50); border: 2px dashed #5eead4;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-bottom: 12px;
+    }
+    .tile {
+      padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 800;
+      cursor: pointer; border: 2px solid #99f6e4; background: #fff; color: var(--text-main);
+      box-shadow: 0 3px 0 #ccfbf1; transition: all 0.12s;
+    }
+    .tile.in-tray {
+      background: var(--mint-600); color: #fff; border-color: var(--mint-700);
+      box-shadow: 0 3px 0 #115e59;
+    }
+    .tile:disabled { opacity: 0.28; cursor: default; box-shadow: none; }
+
+    /* Vocab Dashboard */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat-box { text-align: center; padding: 9px 6px; border-radius: 15px; border: 1.5px solid #e5e7eb; }
+    .stat-label { font-size: 11px; font-weight: 800; }
+    .stat-val { font-size: 22px; font-weight: 900; line-height: 1.2; margin-top: 2px; }
+    .progress-track { width: 100%; height: 11px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #2dd4bf, #0d9488); border-radius: 999px; transition: width 0.35s ease; }
+    .search-input {
+      width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 14px;
+      border: 2px solid #99f6e4; background: var(--mint-50); color: var(--text-main);
+      font-family: inherit; font-size: 14px; outline: none;
+    }
+    .search-input:focus { border-color: var(--mint-600); background: #fff; }
+    .vocab-card.learned { background: #ecfdf5; border-color: #6ee7b7; }
+    .vocab-word { font-size: 18px; font-weight: 900; color: var(--text-main); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 2px solid #ccfbf1;
+      box-shadow: 0 -4px 16px rgba(13, 148, 136, 0.09);
+      padding: 6px 8px max(10px, env(safe-area-inset-bottom));
+    }
+    .nav-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .nav-btn {
+      border: none; background: transparent; border-radius: 15px;
+      padding: 7px 2px; display: flex; flex-direction: column; align-items: center;
+      color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn .lbl { font-size: 10.5px; font-weight: 800; margin-top: 4px; }
+    .nav-btn.active { background: var(--mint-100); color: var(--mint-700); transform: scale(1.03); }
+
+    /* Mock Exam Question Grid */
+    .mock-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+    .mock-num {
+      border: 2px solid #e5e7eb; background: #f8fafc; color: var(--text-sub);
+      border-radius: 10px; padding: 6px 0; font-size: 12px; font-weight: 900;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .mock-num.answered { background: #ccfbf1; border-color: #14b8a6; color: #0f766e; }
+    .mock-num.current { background: #4f46e5; border-color: #3730a3; color: #fff; transform: scale(1.04); }
+    .backup-area {
+      width: 100%; min-height: 76px; padding: 10px; border-radius: 12px;
+      border: 2px solid #99f6e4; background: #f8fafc; color: var(--text-main);
+      font-family: monospace; font-size: 11.5px; resize: vertical; outline: none;
+    }
+    .backup-area:focus { border-color: var(--mint-600); background: #fff; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.56);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-body {
+      width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+      background: #fff; border-radius: 24px; border: 2px solid #c6eee5;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      padding: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .close-x {
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: #f1f5f9; color: #475569; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 14px; left: 50%; z-index: 60;
+      transform: translate(-50%, -18px); opacity: 0; pointer-events: none;
+      background: #1f2937; color: #fff; font-size: 13px; font-weight: 800;
+      padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      transition: all 0.22s ease; max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .flex-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .mb-2 { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- STICKY TOP BAR -->
+    <div class="sticky-header">
+      <header class="clay-card" style="margin-bottom:0;padding:12px 14px;">
+        <div class="header-top">
+          <div class="brand-row">
+            <div class="mascot-box"><span class="float-shiba" aria-label="書童小柴">🐕</span></div>
+            <div>
+              <h1 class="app-title">2027 會考國文 A++ 小柴衝刺 📜</h1>
+              <div class="badge-row">
+                <span id="countdownBadge" class="badge badge-amber">⏳ 距離 2027 會考 139 天</span>
+                <span id="streakBadge" class="badge badge-mint">🔥 連勝 0 天</span>
+              </div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button id="speedBtn" class="btn btn-soft btn-sm" onclick="toggleSpeechRate()">🐇 1.0x</button>
+            <button class="btn btn-soft btn-sm" onclick="openInstallModal()">📲 裝手機／備份</button>
+            <button class="btn btn-sky btn-sm" onclick="downloadCleanHtml()">⬇️ 下載</button>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <!-- MAIN DYNAMIC VIEW -->
+    <main id="mainView"></main>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button id="nav-quiz" class="nav-btn active" onclick="switchTab('quiz')"><span class="ico">🎯</span><span class="lbl">刷題</span></button>
+      <button id="nav-reading" class="nav-btn" onclick="switchTab('reading')"><span class="ico">📚</span><span class="lbl">閱讀</span></button>
+      <button id="nav-vocab" class="nav-btn" onclick="switchTab('vocab')"><span class="ico">🐾</span><span class="lbl">字詞</span></button>
+      <button id="nav-lessons" class="nav-btn" onclick="switchTab('lessons')"><span class="ico">🎬</span><span class="lbl">微課</span></button>
+      <button id="nav-diag" class="nav-btn" onclick="switchTab('diag')"><span class="ico">📈</span><span class="lbl">診斷</span></button>
+    </div>
+  </nav>
+
+  <!-- MODAL -->
+  <div id="modalOverlay" class="modal-overlay" onclick="closeModalBackdrop(event)">
+    <div id="modalBody" class="modal-body" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast">✅ 已打包下載乾淨的 index.html！</div>
+
+  <script>
+    // =========================================================================
+    // 1. PERSISTENT STORAGE (cap2027_ch_*)
+    // =========================================================================
+    const LS = {
+      WRONG_QUIZ: 'cap2027_ch_wrong_quiz',
+      STREAK: 'cap2027_ch_streak',
+      LEARNED_VOCAB: 'cap2027_ch_learned_vocab',
+      WRONG_VOCAB: 'cap2027_ch_wrong_vocab',
+      READ_DONE: 'cap2027_ch_read_done',
+      QUIZ_STATS: 'cap2027_ch_quiz_stats',
+      MOCK_HISTORY: 'cap2027_ch_mock_history'
+    };
+
+    const CORE_CATS = ['文言文', '白話閱讀', '形音義', '成語詞語', '語文常識'];
+
+    function defaultQuizStats() {
+      const o = {};
+      CORE_CATS.forEach(c => { o[c] = { total: 0, correct: 0 }; });
+      return o;
+    }
+
+    function mapCoreCat(cat) {
+      if (cat === '文言單題' || cat === '文言文') return '文言文';
+      if (cat === '圖表邏輯' || cat === '白話閱讀') return '白話閱讀';
+      if (cat === '形音義') return '形音義';
+      if (cat === '成語詞語') return '成語詞語';
+      return '語文常識';
+    }
+
+    function readLS(k, fb) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
+    }
+    function writeLS(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+
+    const state = {
+      tab: 'quiz',
+      speechRate: 1.0,
+      quizCat: '全部',
+      quizYear: '全年度',
+      quizAns: {},
+      readSub: 'modern', // modern | classical | multi | puzzle
+      modernIdx: 0, modernPage: 1, modernAns: {}, modernTips: {}, modernHL: null,
+      classIdx: 0, classPage: 1, classAns: {}, classTips: {}, classHL: null,
+      classShowNotes: false, classShowTrans: false,
+      multiIdx: 0, multiPage: 1, multiAns: {}, multiTips: {}, multiHL: null,
+      puzzlePage: 1, puzzlePicked: [], puzzleStatus: null, puzzleHint: false,
+      vocabSub: 'all', // all | review | wrong
+      vocabCat: '全部 (155)',
+      vocabSearch: '',
+      vocabPage: 1,
+      lessonStep: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      lessonQuiz: {},
+      wrongQuiz: readLS(LS.WRONG_QUIZ, {}),
+      streak: readLS(LS.STREAK, { count: 0, lastDate: '' }),
+      learnedVocab: readLS(LS.LEARNED_VOCAB, []),
+      wrongVocab: readLS(LS.WRONG_VOCAB, {}),
+      readDone: readLS(LS.READ_DONE, {}),
+      quizStats: readLS(LS.QUIZ_STATS, defaultQuizStats()),
+      mockHistory: readLS(LS.MOCK_HISTORY, [])
+    };
+
+    function recordStat(rawCat, isCorrect) {
+      const c = mapCoreCat(rawCat);
+      if (!state.quizStats[c]) state.quizStats[c] = { total: 0, correct: 0 };
+      state.quizStats[c].total += 1;
+      if (isCorrect) state.quizStats[c].correct += 1;
+      writeLS(LS.QUIZ_STATS, state.quizStats);
+    }
+
+    // =========================================================================
+    // 2. CLASSICAL WORD POPUP DICTIONARY (文言關鍵字詞點查庫)
+    // =========================================================================
+    const CW_DICT = {
+      '客': { zy: 'ㄎㄜˋ', mean: '動詞，作客、客居他鄉', trans: '暫時居住在外地', ext: '名詞轉動詞用法，如「嘗從余客荔城」。', vid: 'v091' },
+      '過': { zy: 'ㄍㄨㄛˋ', mean: '名詞，過失、錯誤（或動詞「經過」）', trans: '我的過錯', ext: '「志余過也」為名詞；「過綿亭山」為動詞經過。', vid: 'v092' },
+      '見': { zy: 'ㄐㄧㄢˋ', mean: '助詞，表「被動」（相當於「被」）', trans: '被賞識／被發現', ext: '會考超高頻！「不見察」＝不被賞識；「見覓」＝被發現。', vid: 'v093' },
+      '去': { zy: 'ㄑㄩˋ', mean: '動詞，離開', trans: '離開魯國', ext: '文言「去」多作「離開」解，非現代「前往」，如「去之燕」。', vid: 'v094' },
+      '之': { zy: 'ㄓ', mean: '動詞「前往」／代詞「他、它」／助詞「的」', trans: '前往燕國／勸阻他', ext: '「去之燕」＝離開(魯)前往燕國；「余止之」＝我阻止他。', vid: 'v095' },
+      '亡': { zy: 'ㄨㄤˊ', mean: '動詞，遺失、逃亡', trans: '丟失了布／逃走', ext: '「亡布八尋」＝遺失八尋布；「亡命」＝逃亡。', vid: 'v096' },
+      '信': { zy: 'ㄒㄧㄣˋ', mean: '名詞，守信用（或副詞「確實」）', trans: '守時報曉講信用', ext: '「守夜不失時者信也」指守信用；「信馬閑行」指隨意。', vid: 'v097' },
+      '坐': { zy: 'ㄗㄨㄛˋ', mean: '動詞，因罪受罰、獲罪', trans: '因王宮失竊而受罰', ext: '古代法律用語，如「王宮失盜而坐乙」。', vid: 'v098' },
+      '其': { zy: 'ㄑㄧˊ', mean: '代詞「他的」／語氣詞「難道、大概」', trans: '他的母親／難道', ext: '「其母」＝他的母親；「其何不為福乎」＝難道不會變成福？', vid: 'v099' },
+      '易': { zy: 'ㄧˋ', mean: '動詞，更換、改變', trans: '更換柱子', ext: '「是如易柱」＝就像更換柱子；「移風易俗」。', vid: 'v100' },
+      '猶': { zy: 'ㄧㄡˊ', mean: '副詞「仍然、還是」／動詞「好像」', trans: '仍然天天煮來吃', ext: '「君猶日瀹而食之」＝仍然；「猶射者」＝好像。', vid: 'v101' },
+      '嘗': { zy: 'ㄔㄤˊ', mean: '副詞，曾經', trans: '曾經跟隨我', ext: '文言敘事常見時間副詞，如「嘗從余客荔城」。', vid: 'v102' },
+      '遂': { zy: 'ㄙㄨㄟˋ', mean: '副詞，於是、就', trans: '於是離開前往燕國', ext: '承接連詞，如「遂去之燕」「遂厚賞循王」。', vid: 'v103' },
+      '乃': { zy: 'ㄋㄞˇ', mean: '副詞，於是、就／判斷詞「是」', trans: '於是重新召用', ext: '「王悟，乃復召江乙」＝於是；「乃魏泰所為」＝是。', vid: 'v104' },
+      '悉': { zy: 'ㄒㄧ', mean: '副詞，全部、都', trans: '全部都', ext: '文言高頻副詞，如「男女衣著，悉如外人」。', vid: 'v105' },
+      '如': { zy: 'ㄖㄨˊ', mean: '動詞，前往、到（或「好像」）', trans: '前往京師', ext: '後接地點必當「前往」解，如「使如京師舉進士」。', vid: 'v106' },
+      '卒': { zy: 'ㄗㄨˊ', mean: '副詞，最終、終於（或名詞「士兵」）', trans: '最後成為名臣', ext: '「後卒為名臣」＝後來終於成為名臣。', vid: 'v107' },
+      '致': { zy: 'ㄓˋ', mean: '動詞，禮讓、交還、招來', trans: '禮讓車右之位', ext: '「致右焉」＝禮讓右座；「有術以致人」＝招來人幫忙。', vid: 'v108' },
+      '訓': { zy: 'ㄒㄩㄣˋ', mean: '名詞，典範、準則', trans: '可以作為典範', ext: '「可以為訓矣」＝可以作為準則典範（同「不足為訓」）。', vid: 'v109' }
+    };
+
+    function wrapCW(text) {
+      const keys = Object.keys(CW_DICT);
+      let out = text;
+      keys.forEach(k => {
+        const re = new RegExp(k, 'g');
+        out = out.replace(re, `<span class="cw-link" onclick="openCWModal('${k}')">${k}</span>`);
+      });
+      return out;
+    }
+
+    function openCWModal(word) {
+      const info = CW_DICT[word];
+      if (!info) return;
+      const isLearned = state.learnedVocab.includes(info.vid);
+      openModal(`
+        <div class="modal-head">
+          <div class="flex-wrap">
+            <span style="font-size:26px;font-weight:900;color:#0f766e;">${word}</span>
+            <span class="badge badge-mint">${info.zy}</span>
+            <span class="badge badge-sky">文言點字查義</span>
+          </div>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px;font-size:13.5px;">
+          <div style="padding:10px 12px;border-radius:14px;background:#f0fdfa;border:1.5px solid #99f6e4;">
+            <strong style="color:#0f766e;">📌 本句字義：</strong>${info.mean}
+          </div>
+          <div style="padding:10px 12px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0;">
+            <strong>💬 白話翻譯：</strong>${info.trans}
+          </div>
+          <div style="padding:10px 12px;border-radius:14px;background:#fffbeb;border:1.5px solid #fde68a;">
+            <strong style="color:#b45309;">🎯 會考延伸用法：</strong>${info.ext}
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button class="btn btn-soft btn-md" style="flex:1" onclick="speakText('${word}，${info.mean}。${info.ext}')">🔊 朗讀</button>
+            <button class="btn ${isLearned ? 'btn-mint' : 'btn-amber'} btn-md" style="flex:1.4" onclick="addCWToReview('${info.vid}','${word}')">
+              ${isLearned ? '✅ 已在複習區' : '⭐ 加入字詞複習區'}
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function addCWToReview(vid, word) {
+      if (!state.learnedVocab.includes(vid)) {
+        state.learnedVocab.push(vid);
+        writeLS(LS.LEARNED_VOCAB, state.learnedVocab);
+        showToast(`⭐ 已將「${word}」加入字詞複習區！`);
+      } else {
+        showToast(`「${word}」已經在複習區囉！`);
+      }
+      openCWModal(word);
+    }
+
+    // =========================================================================
+    // 3. TAB 1 DATA: 42 AUTHENTIC 110–115 CAP QUESTIONS
+    // =========================================================================
+    const QUIZ_DATA = [
+      // 115年 (4)
+      { id:'115_Q20', year:'115年', category:'文言單題', isBoss:true,
+        q:'蔣堂為淮南轉運使，屬縣依例致賀，皆投書即還。有一縣令使人獨求回書，曰：「寧得罪，不得書不敢回邑。」蘇子美曰：「小吏如此野狠，其令可知。」蔣曰：「不然，令必能者，使人不敢慢其命令如此。」後卒為名臣。關於文中人物的敘述，何者最恰當？',
+        opts:['(A) 小吏仗勢欺人，目無尊長','(B) 縣令治事有方，管理嚴格','(C) 蔣堂寫信推薦蘇子美為吳中令','(D) 蘇子美有識人之明而成為名臣'], ans:1,
+        trap:'主語省略陷阱：「後卒為名臣」的主語是縣令，不是蘇子美！',
+        steps:['步驟1：抓蔣堂評語「令必能者，使人不敢慢其命令如此」＝縣令治事有方、管理嚴格。','步驟2：排除(C)(D)主語張冠李戴，穩選(B)！'],
+        exp:'蔣堂從小吏不敢怠慢縣令之命，反推縣令管理嚴格且具才能，後來果然成為名臣。'
+      },
+      { id:'115_Q21', year:'115年', category:'文言單題', isBoss:false,
+        q:'或問世間何物最硬，其人戲稱「為兄面上髭鬚最硬，兄面皮厚竟被看出」。鬚者回嘲曰：「足下面皮更老，這等硬鬚還鑽不透。」以鬚者的立場來看，下列何者最硬？',
+        opts:['(A) 石頭與鋼鐵','(B) 鬚者的面皮','(C) 面皮上的髭鬚','(D) 無鬚者的面皮'], ans:3,
+        trap:'敬詞對象陷阱：「足下」稱呼對方（無鬚者），不是自己！',
+        steps:['步驟1：分清角色——鬚者稱無鬚者為「足下」。','步驟2：「這等硬鬚還鑽不透」＝你的臉皮更硬，連硬鬍子都穿不出來，選(D)！'],
+        exp:'鬚者反唇相譏，嘲笑無鬚者臉皮更厚硬，連硬鬚都鑽不出來。'
+      },
+      { id:'115_Q22', year:'115年', category:'文言單題', isBoss:true,
+        q:'士大夫有言欲涸梁山泊以為農田者，或詰秋夏諸水並入何以受之。貢父徐曰：「卻於泊之傍鑿一池，大小正同，則可受其水矣。」坐中皆絕倒，言者大慚沮。關於文中眾人的想法，何者最恰當？',
+        opts:['(A) 為解決淹水提議涸泊為田','(B) 詰問者擔憂泥沙淤積','(C) 貢父表面提出方法，實則藉此凸顯欲涸梁山泊為田的荒謬','(D) 眾人堅持涸泊為田'], ans:2,
+        trap:'反諷歸謬法：貢父不是認真建議再挖一個一樣大的湖！',
+        steps:['步驟1：看反應「坐中皆絕倒（大笑），言者大慚沮（羞愧）」。','步驟2：湖旁再挖一樣大的湖等於白忙一場，藉反諷凸顯荒謬，選(C)！'],
+        exp:'劉貢父以荒唐對策反諷涸湖為田之議的不切實際。'
+      },
+      { id:'115_Q23', year:'115年', category:'語文常識', isBoss:true,
+        q:'【甲】寒梅清秀誰知？霜禽翠羽同期。瀟灑寒塘月淡，暗香幽意，一枝雪裡偏宜。【乙】野橋當日誰栽？前村昨夜先開。雪散珍珠亂篩，多情嬌態，一枝風送香來。二曲比較何者最恰當？',
+        opts:['(A) 甲以雪喻梅，乙以珍珠喻梅','(B) 二者皆有視覺與嗅覺的摹寫','(C) 皆於首句提問，次句明確回答','(D) 二者的視線皆由近而遠'], ans:1,
+        trap:'甲曲「雪裡」是背景環境，並沒有拿雪比喻梅花！',
+        steps:['步驟1：視覺——甲「月淡、雪裡」、乙「雪散珍珠」。','步驟2：嗅覺——甲「暗香」、乙「風送香來」，兩曲皆具視嗅覺摹寫，選(B)！'],
+        exp:'二曲皆有視覺與嗅覺摹寫，首句設問皆未在次句回答。'
+      },
+      // 114年 (6)
+      { id:'114_Q08', year:'114年', category:'語文常識', isBoss:false,
+        q:'貫雲石〈小梁州〉秋：「芙蓉映水菊花黃，滿目秋光。枯荷葉底鷺鷥藏。金風盪，飄動桂枝香……」關於這首曲的分析，何者最恰當？',
+        opts:['(A) 題目為〈小梁州〉，是散曲中的小令','(B) 在曲作的中間換韻，不是一韻到底','(C) 以「菊花」、「金風」、「桂枝」呼應「秋」','(D) 以斜月新雁象徵世間繁華成空'], ans:2,
+        trap:'元曲常識：〈小梁州〉是曲牌名，「秋」才是題目！且元曲一韻到底。',
+        steps:['步驟1：刪(A)曲牌非題目、刪(B)元曲不換韻。','步驟2：菊花、金風（秋風）、桂枝皆為秋季典型意象，選(C)！'],
+        exp:'菊花、金風、桂枝皆緊扣題目「秋」。'
+      },
+      { id:'114_Q18', year:'114年', category:'語文常識', isBoss:false,
+        q:'皎然〈尋陸鴻漸不遇〉：「移家雖帶郭，野徑入桑麻。近種籬邊菊，秋來未著花。扣門無犬吠，欲去問西家。報道山中去，歸來每日斜。」作者此次訪友曾看見下列何者？',
+        opts:['(A) 荒蕪的農地','(B) 盛開的菊花','(C) 歸來的鴻漸','(D) 鴻漸的鄰居'], ans:3,
+        trap:'細節核對：「未著花」還沒開，「不遇」沒見到朋友！',
+        steps:['步驟1：排除(A)桑麻非荒蕪、(B)未著花、(C)不遇。','步驟2：「欲去問西家，報道山中去」＝詢問西邊鄰居，選(D)！'],
+        exp:'作者敲門無人應，轉而詢問西邊鄰居才得知陸鴻漸上山去了。'
+      },
+      { id:'114_Q19', year:'114年', category:'成語詞語', isBoss:false,
+        q:'下列文句中的詞語，何者使用最恰當？',
+        opts:['(A) 這部電影的戰爭場面逼真，其慘烈不可名狀','(B) 他表面上雖然毫不在乎，但心裡卻不以為意','(C) 他的心情不言而喻，大家都不知他是喜是怒','(D) 長官對此事不置可否，讓下屬有明確的方向'], ans:0,
+        trap:'邏輯矛盾檢查：(B)(C)(D) 都與成語原意衝突！',
+        steps:['步驟1：(A)不可名狀＝無法用言語形容，貼切！','步驟2：不以為意＝不在乎；不言而喻＝不用說就懂；不置可否＝不表態，皆與句意矛盾。'],
+        exp:'僅(A)語意通順正確。'
+      },
+      { id:'114_Q20', year:'114年', category:'文言單題', isBoss:true,
+        q:'太祖以事責丞相李善長，劉基言善長能調和諸將。太祖曰：「是數欲害汝，汝竟為之言耶？吾將相汝矣。」基曰：「是如易柱，須得大木。若束小木為之，且立覆。」何者最恰當？',
+        opts:['(A) 太祖因多次陷害劉基而心存愧疚','(B) 太祖想以李善長替代劉基為丞相','(C) 劉基認為李善長調和諸將就像束小木','(D) 劉基認為李善長比自己適合擔任丞相'], ans:3,
+        trap:'譬喻對應：「大木」喻李善長，「小木」是劉基自謙！',
+        steps:['步驟1：「吾將相汝」＝太祖想讓劉基當丞相，刪(B)。','步驟2：換柱需大木(李善長)，束小木(自己)會立刻倒塌，故選(D)！'],
+        exp:'劉基不計私怨，以大木推舉李善長、自謙小木。'
+      },
+      { id:'114_Q22', year:'114年', category:'文言單題', isBoss:false,
+        q:'安邑里賣餅者得「吾」與萬錢以多其本，後過其戶不聞謳歌，賣餅者曰：「本流既大，所謀益增，不暇唱曲矣。」關於文中「吾」與賣餅者，何者最恰當？',
+        opts:['(A) 「吾」喜歡吃賣餅者的餅，日日光顧','(B) 賣餅者生意資本擴增後，工作更繁忙','(C) 「吾」勸他以歌聲招攬生意','(D) 賣餅者經濟改善後不想再賣餅'], ans:1,
+        trap:'關鍵字「不暇」＝沒有空閒，不是不想賣餅！',
+        steps:['步驟1：直譯「本流既大，所謀益增，不暇唱曲矣」。','步驟2：本錢變大→操心事務變多→忙到沒空唱歌，選(B)！'],
+        exp:'賣餅者資本擴大後事務繁忙，因而無暇謳歌。'
+      },
+      { id:'114_Q24', year:'114年', category:'文言單題', isBoss:true,
+        q:'世傳《碧雲騢》為梅聖俞作，皆歷詆公卿隱過。後聞之，乃魏泰所為，嫁之聖俞也。歐陽文忠《歸田錄》自言不記人之過惡，君子之用心當如此也。何者最符合本文觀點？',
+        opts:['(A) 范文正也曾揭發公卿的過錯','(B) 《碧雲騢》應非梅聖俞所作','(C) 魏泰因官運不亨而怨懟梅聖俞','(D) 《歸田錄》反對替賢者隱諱'], ans:1,
+        trap:'文言字義：「嫁之聖俞」＝假託、嫁禍給梅聖俞！',
+        steps:['步驟1：抓核心句「乃魏泰所為，嫁之聖俞也」。','步驟2：明確指出《碧雲騢》是魏泰冒名所寫，選(B)！'],
+        exp:'作者為梅聖俞平反，說明該書實非梅聖俞所作。'
+      },
+      // 113年 (10)
+      { id:'113_Q02', year:'113年', category:'形音義', isBoss:false,
+        q:'下列文句，何者用字完全正確？',
+        opts:['(A) 國寶真跡被竊，至今不知所衷','(B) 他只知言襲前人作法，毫無創新','(C) 我遺失了水壺，去失誤招領處詢問','(D) 樹欲靜而風不止，為人子女盡孝要及時'], ans:3,
+        trap:'同音錯字：不知所「蹤」、「沿」襲、失「物」招領！',
+        steps:['步驟1：抓錯字：(A)衷→蹤、(B)言→沿、(C)誤→物。','步驟2：確認(D)完全正確！'],
+        exp:'僅(D)無錯別字。'
+      },
+      { id:'113_Q03', year:'113年', category:'語文常識', isBoss:false,
+        q:'下列文句中的謙詞，何者使用最恰當？',
+        opts:['(A) 亞軍向冠軍道賀：「真是承讓了！」','(B) 班長自告奮勇：「如果大家不嫌棄，我就獻醜了。」','(C) 主席感謝各位來賓今天提供的「淺見」','(D) 他對宴會主人說：「謝謝您準備的薄酌。」'], ans:1,
+        trap:'謙詞只能用在「自己」身上，絕不能稱呼對方！',
+        steps:['步驟1：承讓＝勝者對敗者說；淺見、薄酌皆謙詞，不可稱他人。','步驟2：(B)班長自謙「獻醜」，對象正確！'],
+        exp:'唯(B)符合謙詞使用對象。'
+      },
+      { id:'113_Q04', year:'113年', category:'圖表邏輯', isBoss:true,
+        q:'某問卷設計了四道關於「禁止校內使用手機」的題目，若受訪者「贊成禁止校內使用手機」，應勾選哪一題的「同意」？',
+        tableHtml:`<div class="data-table-wrap"><table class="data-table"><thead><tr><th>題號</th><th>問卷敘述（含否定詞陷阱）</th></tr></thead><tbody><tr><td>甲</td><td>我反對禁止校內使用手機。</td></tr><tr><td>乙</td><td>我不反對禁止校內使用手機。</td></tr><tr><td>丙</td><td>我不贊成禁止校內使用手機。</td></tr><tr><td>丁</td><td>我贊成不禁止校內使用手機。</td></tr></tbody></table></div>`,
+        opts:['(A) 甲','(B) 乙','(C) 丙','(D) 丁'], ans:1,
+        trap:'雙重否定「負負得正」：「不反對」＋「禁止」＝贊成禁止！',
+        steps:['步驟1：拆解否定詞——乙「不(－)反對(－)」＝負負得正(＋)，即贊成禁止！','步驟2：甲(反對禁止)、丙(不贊成禁止)、丁(贊成不禁止)皆為開放手機，故選(B)！'],
+        exp:'「不反對禁止」即「贊成禁止」，標準雙重否定邏輯題。'
+      },
+      { id:'113_Q17', year:'113年', category:'文言單題', isBoss:true,
+        q:'下列文句的斷句，何者最恰當？',
+        opts:[
+          '(A) 夫學者之欲至於聖賢猶射者，之求中夫正鵠也。不以聖賢為準的而學者是，不立正鵠而射者也。',
+          '(B) 夫學者之欲至於聖賢，猶射者之求中夫正鵠也。不以聖賢為準的而學者，是不立正鵠而射者也。',
+          '(C) 夫學者之欲，至於聖賢猶射者之求中。夫正鵠也，不以聖賢為準的，而學者是不立正鵠而射者也。',
+          '(D) 夫學者之欲至，於聖賢猶射者之求。中夫正鵠也不以聖賢為準，的而學者是不，立正鵠而射者也。'
+        ], ans:1,
+        trap:'斷句黃金律：「猶」前停頓、「也」後必斷、「……者，是……也」！',
+        steps:['步驟1：找譬喻詞「猶(好像)」，前面必斷。','步驟2：找判斷句「……者，是……也」，鎖定(B)！'],
+        exp:'(B)結構對稱且語意完整。'
+      },
+      { id:'113_Q18', year:'113年', category:'文言單題', isBoss:false,
+        q:'蔡邕亡命江海，遠跡吳郡。吳人有燒桐以爨者，邕聞火烈之聲，知其良木，因請而裁為琴，果有美音，而其尾猶焦，故時人名曰「焦尾琴」焉。敘述何者最恰當？',
+        opts:['(A) 焦尾琴因蔡邕識材而製成','(B) 吳人向來以燒桐製琴聞名','(C) 琴製成後經火烤而音色優美','(D) 蔡邕因罪遭流放至吳郡'], ans:0,
+        trap:'因果順序：先被火燒過才做成琴，不是做好琴再去烤！',
+        steps:['步驟1：亡命是逃亡非流放，刪(D)；吳人只是當柴燒，刪(B)。','步驟2：蔡邕聽火烈聲識良木製琴，選(A)！'],
+        exp:'蔡邕聽聲辨識良木並製成焦尾琴。'
+      },
+      { id:'113_Q19', year:'113年', category:'文言單題', isBoss:false,
+        q:'「蝸以涎見覓，蟬以聲見黏，螢以光見獲。故愛身者，不貴赫赫之名。」這段話的涵義與下列何者最接近？',
+        opts:['(A) 人過留名，雁過留聲','(B) 所榮者善行，所恥者惡名','(C) 名不可簡而成，譽不可巧而立','(D) 樹大招風風損樹，人為名高傷喪身'], ans:3,
+        trap:'「見」表被動：見覓＝被發現、見黏＝被黏捕、見獲＝被抓！',
+        steps:['步驟1：三種小生物皆因顯眼特徵招禍。','步驟2：「不貴赫赫之名」呼應「樹大招風、人為名高傷喪身」，選(D)！'],
+        exp:'勸戒世人莫貪求顯赫名聲以免招災。'
+      },
+      { id:'113_Q21', year:'113年', category:'文言單題', isBoss:true,
+        q:'鞠武〈報燕太子丹書〉言：秦強燕弱，不應收留秦國叛將樊於期以免給秦國出兵藉口，宜遣其入匈奴並聯齊楚三晉以抗秦。關於鞠武的進言，何者最恰當？',
+        opts:['(A) 主張立刻派兵突襲秦國','(B) 建議直接處死樊於期向秦求饒','(C) 主張審度敵我形勢，避秦鋒芒並結盟抗秦','(D) 認為燕國兵力足以單獨擊敗秦國'], ans:2,
+        trap:'看清策略核心：不是投降也不是硬拚，而是「避藉口＋合縱結盟」！',
+        steps:['步驟1：抓兩大對策——送走樊於期(消弭藉口)＋聯齊楚三晉(結盟)。','步驟2：符合審度形勢、結盟抗秦，選(C)！'],
+        exp:'鞠武冷靜分析秦強燕弱，主張外交結盟而非衝動招禍。'
+      },
+      { id:'113_Q22', year:'113年', category:'文言單題', isBoss:false,
+        q:'大雨雹，他田皆偃壞，獨張不量田無恙。蓋張氏平生貸粟與人，償時多寡不較，人皆呼為「張不量」。據本文，張氏農田無恙的原因最可能是？',
+        opts:['(A) 張氏行善積德，得到護佑','(B) 貧民祈願感動上天','(C) 田產太多看不出損失','(D) 賈人福澤深厚'], ans:0,
+        trap:'「蓋」＝因為，後文點出他寬厚行善！',
+        steps:['步驟1：借糧不計較歸還多寡＝寬厚樂善。','步驟2：筆記小說以天災獨免彰顯「善有善報」，選(A)！'],
+        exp:'宣揚行善積德、天佑善人的觀念。'
+      },
+      { id:'113_Q23', year:'113年', category:'語文常識', isBoss:false,
+        q:'關於嘉義「鰲鼓溼地」的介紹：原為台糖海埔新生地，因地層下陷積水成溼地，成為候鳥度冬天堂，每年秋冬吸引大批黑面琵鷺與賞鳥人潮。據此推論何者最恰當？',
+        opts:['(A) 鰲鼓溼地是人工刻意開挖的動物園','(B) 僅在夏季能看見黑面琵鷺','(C) 地層下陷導致當地完全失去生態價值','(D) 環境變遷意外造就豐富的溼地賞鳥生態'], ans:3,
+        trap:'正反轉折：原本負面的「地層下陷」，卻意外造就候鳥天堂！',
+        steps:['步驟1：原為海埔地→地層下陷積水→成候鳥度冬天堂。','步驟2：排除(A)(B)(C)錯誤細節，選(D)！'],
+        exp:'說明地層下陷意外轉化為珍貴溼地生態。'
+      },
+      { id:'113_Q24', year:'113年', category:'文言單題', isBoss:false,
+        q:'「夫繭，捨而不治，則腐蠹而棄。使女工繅之，以為美錦……身者，繭也，捨而不治，則智行腐蠹。使賢者教之，以為世士。」分析何者最恰當？',
+        opts:['(A) 以繭為喻，說明教化對修身的重要','(B) 暗指上位者奢靡誤國','(C) 以女工與賢者對照強調環境影響','(D) 嘲諷國政敗壞'], ans:0,
+        trap:'類比結構：繭＋女工→美錦；身＋賢者教化→世士！',
+        steps:['步驟1：抓核心譬喻「身者，繭也」。','步驟2：強調後天教化與修身的重要，選(A)！'],
+        exp:'以治繭喻修身，突顯賢者教化之功。'
+      },
+      // 112年 (10)
+      { id:'112_Q09', year:'112年', category:'語文常識', isBoss:true,
+        q:'小平欲致贈匾額祝賀下列四個單位，匾額上所使用的題辭何者「不恰當」？',
+        opts:['(A) 美滿家具店：版築有功','(B) 幸福大飯店：貴客盈門','(C) 健康醫院：仁心仁術','(D) 快樂國小：桃李滿門'], ans:0,
+        trap:'「版築」是築土牆建屋，專指建築／營造業，不是家具店！',
+        steps:['步驟1：檢視(A)版築有功＝建築業，不合家具店。','步驟2：(B)飯店、(C)醫院、(D)學校皆正確，選(A)！'],
+        exp:'版築有功用於建築營造業。'
+      },
+      { id:'112_Q10', year:'112年', category:'文言單題', isBoss:false,
+        q:'「夏七月，赤日停天如洪爐……忽然疾澍澎湃，如數百萬金鼓，身汗頓收，飯便得吃，不亦快哉！」作者心情轉變的關鍵是？',
+        opts:['(A) 發現美麗景致','(B) 遠離擾人蟲蠅','(C) 聽見悅耳鼓聲','(D) 驟降消暑的大雨'], ans:3,
+        trap:'「疾澍」＝突降大雨，「數百萬金鼓」只是比喻雨聲！',
+        steps:['步驟1：酷暑難耐→忽然疾澍(驟降大雨)→身汗頓收。','步驟2：關鍵是(D)消暑大雨！'],
+        exp:'金聖歎寫酷暑驟雨帶來的暢快。'
+      },
+      { id:'112_Q11', year:'112年', category:'形音義', isBoss:false,
+        q:'下列文句，何者用字完全正確？',
+        opts:['(A) 大考將近，更要懂得善用索碎的時間','(B) 來到默生的環境不免會令人感到緊張','(C) 我忘了帶錢，拜託你先幫我代墊報名費','(D) 這項工程是讓我國邁向現代化的里程盃'], ans:2,
+        trap:'形近音近錯字：「瑣」碎、「陌」生、里程「碑」！',
+        steps:['步驟1：改正(A)索→瑣、(B)默→陌、(D)盃→碑。','步驟2：(C)「代墊」完全正確！'],
+        exp:'僅(C)用字無誤。'
+      },
+      { id:'112_Q12', year:'112年', category:'文言單題', isBoss:true,
+        q:'少室周聞牛談有力，請與之戲，弗勝，致右焉。簡子曰：「知賢而讓，可以為訓矣。」句中「訓」字的意義最接近下列何者？',
+        opts:['(A) 典範','(B) 順從','(C) 教誨','(D) 解釋'], ans:0,
+        trap:'聯想成語「不足為訓」＝不值得作為典範、準則！',
+        steps:['步驟1：少室周知賢禮讓，簡子讚許可作為眾人「典範」。','步驟2：選(A)！'],
+        exp:'「訓」作典範、準則解。'
+      },
+      { id:'112_Q13', year:'112年', category:'文言單題', isBoss:false,
+        q:'茲鄭引輦上高梁而不能支，倚轅而歌，前者止，後者趨，輦乃上。作者評曰：「此有術以致人之故也。」主旨最接近何者？',
+        opts:['(A) 團結就是力量','(B) 做事要講究方法','(C) 堅持到底才能成功','(D) 沒有付出就沒有收穫'], ans:1,
+        trap:'直接看點題句：「有術（方法）以致人（吸引人幫忙）」！',
+        steps:['步驟1：「術」＝方法、巧思。','步驟2：唱歌吸引路人駐足幫忙推車，即(B)做事要講究方法！'],
+        exp:'強調運用巧思方法解決難題。'
+      },
+      { id:'112_Q14', year:'112年', category:'成語詞語', isBoss:false,
+        q:'下列文句「」中的詞語，何者使用最恰當？',
+        opts:['(A) 惡意丟棄生病寵物真是「若即若離」','(B) 他缺乏耐性總是「急公好義」','(C) 經過教訓後他「幡然悔悟」，痛改前非','(D) 期末將近大家都「庸庸碌碌」忙得不可開交'], ans:2,
+        trap:'「庸庸碌碌」是平庸無作為（貶義），不是「很忙碌」！',
+        steps:['步驟1：刪(A)忽近忽遠、(B)熱心公益、(D)平庸無能。','步驟2：(C)幡然悔悟＝徹底醒悟改過，正確！'],
+        exp:'(D)為最常見望文生義陷阱，唯(C)正確。'
+      },
+      { id:'112_Q15', year:'112年', category:'語文常識', isBoss:true,
+        q:'【甲】白居易〈魏王堤〉：花寒懶發鳥慵啼，信馬閑行到日西……【乙】晁沖之〈春日〉：陰陰溪曲綠交加……鵝鴨不知春去盡，爭隨流水趁桃花。分析何者最恰當？',
+        opts:['(A) 甲詩描寫清晨春寒','(B) 乙詩描寫春末溪邊所見的景致','(C) 兩詩首二句皆對仗','(D) 兩詩皆屬七絕，只有偶句用韻'], ans:1,
+        trap:'時間線索：甲「到日西」是傍晚；乙「春去盡」是春末！',
+        steps:['步驟1：甲日西非清晨，刪(A)；七絕首句常入韻(啼、西)，刪(D)。','步驟2：乙寫春末溪邊綠蔭桃花，選(B)！'],
+        exp:'(B)最符合乙詩內容。'
+      },
+      { id:'112_Q16', year:'112年', category:'文言單題', isBoss:false,
+        q:'「小人反覆無常，見利則趨，見害則避；唯君子守道不移，不以窮達易其節。」此段主旨在強調君子何種特質？',
+        opts:['(A) 隨機應變，明哲保身','(B) 追求富貴，廣結善緣','(C) 畏懼權勢，低調行事','(D) 堅守原則，不因處境改變節操'], ans:3,
+        trap:'對比結構：小人「反覆無常」 vs 君子「守道不移、不以窮達易其節」！',
+        steps:['步驟1：抓關鍵「不以窮達易其節」＝不因困頓或顯達改變節操。','步驟2：直接對應(D)！'],
+        exp:'以小人反覆對照君子堅守節操。'
+      },
+      { id:'112_Q20', year:'112年', category:'語文常識', isBoss:false,
+        q:'蘇軾〈西江月〉：「酒賤常愁客少，月明多被雲妨。中秋誰與共孤光，把盞淒然北望。」詞中「月明多被雲妨」最可能寄託何種感觸？',
+        opts:['(A) 抱怨中秋節酒價太貴','(B) 感慨世事難全、小人蔽賢或人生常有阻礙','(C) 讚嘆烏雲遮月的美景','(D) 慶幸天氣涼爽適合飲酒'], ans:1,
+        trap:'古典詩詞常見託喻：「明月」喻美好賢明，「浮雲」喻阻礙或小人！',
+        steps:['步驟1：看情緒字眼「常愁」「淒然」，刪(C)(D)。','步驟2：月明被雲遮蔽，寄託世事難全與仕途阻礙之嘆，選(B)！'],
+        exp:'蘇軾貶謫黃州中秋夜作，藉雲蔽明月抒發世事難全之慨。'
+      },
+      { id:'112_Q21', year:'112年', category:'圖表邏輯', isBoss:true,
+        q:'下表為 1866–1900 年「甲國茶葉出口歐洲略表」，根據表格數據，下列推論何者最恰當？',
+        tableHtml:`<div class="data-table-wrap"><table class="data-table"><thead><tr><th>年份</th><th>甲國出口量</th><th>歐洲總需求量</th><th>甲國市占率</th></tr></thead><tbody><tr><td>1866</td><td>120 萬擔</td><td>120 萬擔</td><td>100%</td></tr><tr><td>1886</td><td>240 萬擔</td><td>480 萬擔</td><td>50%</td></tr><tr><td>1900</td><td>120 萬擔</td><td>1200 萬擔</td><td>10%</td></tr></tbody></table></div>`,
+        opts:['(A) 歐洲人越來越不喜歡喝茶','(B) 甲國出口量在 1866–1900 年間持續直線下降','(C) 歐洲茶葉需求大增，但甲國面臨他國競爭導致市占率暴跌','(D) 1900 年甲國已完全退出歐洲市場'], ans:2,
+        trap:'數據陷阱：1866→1886 出口量其實「翻倍」了，不是直線下降！',
+        steps:['步驟1：歐洲需求 120→480→1200 萬擔(大增)，刪(A)。','步驟2：甲國出口先升後降，但市占率從 100% 跌到 10%，顯示他國茶葉搶市，選(C)！'],
+        exp:'歐洲需求暴增十倍，甲國市占率卻從 100% 降至 10%，反映他國強力競爭。'
+      },
+      // 111年 (6)
+      { id:'111_Q05', year:'111年', category:'語文常識', isBoss:false,
+        q:'漢朝刺史巡視有六要點：豪強恃強凌弱、郡守損公肥私、高官草菅人命、任人唯親、高官子弟仗勢欺人、官員勾結豪強。據此，刺史的職責最可能是？',
+        opts:['(A) 訪察薦舉人才','(B) 宣揚朝廷政策','(C) 反映地方民情','(D) 督察各級高官與地方豪強'], ans:3,
+        trap:'歸納六條共通對象：全是「郡守、高官、官員、豪強」！',
+        steps:['步驟1：六條皆查辦不法官員與地方惡霸。','步驟2：直接歸納為(D)！'],
+        exp:'漢代刺史「六條問事」專責監察地方高官與豪強。'
+      },
+      { id:'111_Q08', year:'111年', category:'語文常識', isBoss:false,
+        q:'作者參觀古董店，讚嘆古代木椅不用一根釘子宛如樂高積木，問老闆：「哪一種椅子最好坐？」老闆秒答：「沙發啊！」關於這段寫作手法，何者最適切？',
+        opts:['(A) 列舉工藝品凸顯珍稀','(B) 細寫製作流程','(C) 透過古今對比讚嘆巧手','(D) 以問答之間的期待落差營造趣味'], ans:3,
+        trap:'幽默反轉：前文狂誇古董木椅，老闆卻神回覆「沙發」！',
+        steps:['步驟1：前文鋪陳拉高期待，老闆回答出人意料。','步驟2：製造期待落差笑點，選(D)！'],
+        exp:'藉問答反差營造幽默趣味。'
+      },
+      { id:'111_Q24', year:'111年', category:'語文常識', isBoss:true,
+        q:'下列文句，何者有明顯的語病？',
+        opts:['(A) 車子駛向久別之地，我不禁近鄉情怯','(B) 昂首望去，眼前是一片萬丈深淵，令人心生畏懼','(C) 忙碌的現代人往往無暇尋幽訪勝','(D) 黑暗中，父親長長地嘆了一口氣'], ans:1,
+        trap:'畫面化抓語病：「昂首」是抬頭往上看，「萬丈深淵」在腳下！',
+        steps:['步驟1：抬頭怎麼看得見腳底的深淵？應改「俯首望去」。','步驟2：鎖定(B)！'],
+        exp:'視線方向邏輯矛盾。'
+      },
+      { id:'111_Q28', year:'111年', category:'文言單題', isBoss:false,
+        q:'塞翁失馬：馬亡入胡，翁曰「此何遽不為□乎？」將胡駿馬歸，曰「此何遽不為□乎？」子墜折髀，曰「其何不為□乎？」□依序應填入何者？',
+        opts:['(A) 福／禍／福','(B) 禍／福／禍','(C) 禍／禍／福','(D) 福／福／禍'], ans:0,
+        trap:'「何遽不為」＝怎麼就不會變成……呢（反問表轉機）！',
+        steps:['步驟1：壞事(失馬)→福；好事(得馬)→禍；壞事(斷腿)→福。','步驟2：依序為 福／禍／福，選(A)！'],
+        exp:'體現禍福相倚之理。'
+      },
+      { id:'111_Q30', year:'111年', category:'文言單題', isBoss:false,
+        q:'桃符仰視艾人，罵其居己上。艾人曰：「自元日至端午以來，汝已半截入土，猶爭高下乎？」門神解之曰：「吾輩不肖，方傍人門戶。」敘述何者正確？',
+        opts:['(A) 艾人以「半截入土」暗譏桃符有過時之嫌','(B) 門神指責桃符只能傍人門戶','(C) 位置由高而低為門神、桃符、艾人','(D) 為了元日端午重要性爭吵'], ans:0,
+        trap:'時間線：桃符是過年貼的，到端午已過半年快過時了！',
+        steps:['步驟1：門神說「吾輩(我們大家)」都傍人門戶，刪(B)。','步驟2：艾人諷桃符過時，選(A)！'],
+        exp:'艾人以時間過半暗譏桃符過時。'
+      },
+      { id:'111_Q31', year:'111年', category:'文言單題', isBoss:true,
+        q:'伍子胥逃亡遭邊候攔截，乃誑曰：「王所以索我者，以我有美珠也。今我已亡之矣，我且曰子取吞之。」邊候畏罪遂釋之。伍子胥脫困的關鍵是？',
+        opts:['(A) 謊稱將誣指邊候吞珠，令其畏罪放人','(B) 送給邊候一顆稀世美珠賄賂','(C) 武力擊敗邊候強行闖關','(D) 說服邊候一同逃亡吳國'], ans:0,
+        trap:'心理戰：伍子胥根本沒珠子，故意威脅說「我要跟楚王說你吞了我的珠子」！',
+        steps:['步驟1：抓「誑曰(欺騙說)」與「我且曰子取吞之」。','步驟2：邊候怕被楚王剖腹找珠，趕緊放人，選(A)！'],
+        exp:'伍子胥以機智心理戰化險為夷。'
+      },
+      // 110年 (6)
+      { id:'110_Q11', year:'110年', category:'語文常識', isBoss:false,
+        q:'下列文句「」中的稱謂，何者使用最恰當？',
+        opts:['(A) 謝謝您的蒞臨，「貴校」蓬蓽生輝','(B) 「小女」的于歸之宴，請您務必賞光','(C) 「家弟」近期要搬家，忙得不可開交','(D) 為了準備求職面試，「舍姐」緊張不已'], ans:1,
+        trap:'口訣「家大舍小，貴人敝己」：自校用敝校、弟用舍弟、姊用家姊！',
+        steps:['步驟1：改正(A)敝校、(C)舍弟、(D)家姊。','步驟2：(B)「小女」謙稱己女、「于歸」指女子出嫁，完全正確！'],
+        exp:'唯(B)稱謂與用詞完全正確。'
+      },
+      { id:'110_Q12', year:'110年', category:'語文常識', isBoss:false,
+        q:'森林中直挺高壯的樹全被砍伐作為建材，唯獨一棵畸形虛弱的劣木逃過一劫，歷經千年成為眾人敬仰的神木。這段故事意旨最接近何者？',
+        opts:['(A) 前事不忘，後事之師','(B) 無用之用，是為大用','(C) 一沙一世界','(D) 出淤泥而不染'], ans:1,
+        trap:'莊子哲理：看似無用（不被砍），反而保全性命成大用！',
+        steps:['步驟1：劣木因無用免遭砍伐而長成神木。','步驟2：呼應莊子(B)無用之用，是為大用！'],
+        exp:'典出《莊子》散木寓言。'
+      },
+      { id:'110_Q21', year:'110年', category:'成語詞語', isBoss:false,
+        q:'下列文句「」中的詞語，何者使用最恰當？',
+        opts:['(A) 他為人謙和有禮，總是「前倨後恭」','(B) 「曾幾何時」，家鄉的景物已完全改變','(C) 他一進車廂就「先入為主」搶靠窗座位','(D) 體育課後教室變得「汗牛充棟」'], ans:1,
+        trap:'「汗牛充棟」只形容藏書極多，不是流很多汗！',
+        steps:['步驟1：刪(A)勢利眼、(C)主觀成見、(D)藏書多。','步驟2：(B)曾幾何時＝才過沒多久，正確！'],
+        exp:'唯(B)語意準確。'
+      },
+      { id:'110_Q23', year:'110年', category:'形音義', isBoss:true,
+        q:'下列「」中的注音寫成國字後，何者兩兩相同？',
+        opts:['(A) 無「ㄨㄤˋ」之災／自大狂「ㄨㄤˋ」','(B) 信筆「ㄊㄨˊ」鴉／如火如「ㄊㄨˊ」','(C) 勞而無「ㄍㄨㄥ」／分「ㄍㄨㄥ」合作','(D) 遺珠之「ㄏㄢˋ」／震「ㄏㄢˋ」人心'], ans:0,
+        trap:'易混同音字：塗鴉/如荼、無功/分工、遺憾/震撼！',
+        steps:['步驟1：(A)無「妄」之災／自大狂「妄」，皆為「妄」！','步驟2：核對其餘三組皆不同字，選(A)！'],
+        exp:'(A)皆為「妄」字。'
+      },
+      { id:'110_Q26', year:'110年', category:'文言單題', isBoss:false,
+        q:'彭玉麟斥責武昌知府拍馬屁，知府說：「大人公正嚴明，卑職奉承也沒用。」彭公得意大笑：「我就知道你拍不了我的馬屁！」下列敘述何者「最不恰當」？',
+        opts:['(A) 彭公自認不喜歡被奉承','(B) 彭公被拍馬屁還不自知','(C) 武昌知府不會對公正之人逢迎','(D) 武昌知府逢迎能力極佳'], ans:2,
+        trap:'注意問「最不恰當」！知府嘴上說不拍，其實正在拍超大一記馬屁！',
+        steps:['步驟1：誇彭公「公正嚴明」正是最高級的拍馬屁。','步驟2：(C)「不會對公正之人逢迎」與事實完全相反，選(C)！'],
+        exp:'武昌知府以退為進暗中逢迎，(C)不恰當。'
+      },
+      { id:'110_Q28', year:'110年', category:'文言單題', isBoss:false,
+        q:'淳于恭見人盜刈其禾，念其愧，因伏草中，至去乃起。根據這段文字，下列敘述何者最恰當？',
+        opts:['(A) 五穀歉收，盜賊公然搶糧','(B) 淳于恭個性溫厚寬容，能體恤他人','(C) 盜賊兇悍，淳于恭不敢對抗','(D) 淳于恭心中有愧，不欲見人'], ans:1,
+        trap:'主語辨識：「念其愧」＝想到「偷稻者(其)」會感到羞愧！',
+        steps:['步驟1：怕撞見小偷讓對方羞愧難堪，於是自己躲草叢。','步驟2：展現(B)溫厚寬容、體恤他人！'],
+        exp:'體現淳于恭極高的仁厚修養。'
+      }
+    ];
+
+    // =========================================================================
+    // 4. TAB 2 DATA: 6 MODERN + 6 CLASSICAL + 4 MULTI-TEXT/TABLE + 10 PUZZLES
+    // =========================================================================
+    const MODERN_PASSAGES = [
+      { id:'m115', badge:'115年真題', title:'〈翰林的薪水〉',
+        paras:[
+          {n:1, t:'唐玄宗時期，宮裡的翰林分成三種：翰林待詔、翰林供奉與翰林學士。最早的「翰林待詔」由書畫家、棋手、醫師組成，負責陪皇帝下棋作畫，並不參與政務；後來政務繁忙，便挑選文筆極佳的文人任「翰林供奉」，協助起草詔書與處理日常奏章。'},
+          {n:2, t:'開元後期，又從翰林供奉中拔擢佼佼者稱為「翰林學士」。翰林學士不光文筆一流，還通曉政治，能與皇帝商議軍國大事，並享有獨立辦公的學士院。'},
+          {n:3, t:'有趣的是，三種翰林都沒有專門品級。翰林待詔的薪水參照九品京官，翰林供奉參照八品京官；地位最高的翰林學士反而「不領翰林薪水」，因為他們通常兼任戶部尚書、禮部侍郎等要職，靠本職就能領取不菲的薪水。'}
+        ],
+        qs:[
+          {id:'m115_1', tag:'115_Q33', q:'關於文中「翰林供奉」的敘述，何者最恰當？', opts:['(A) 可獨立辦公','(B) 有很多兼職收入','(C) 薪水比照八品京官','(D) 不能幫皇帝處理奏章'], ans:2, clue:3, tip:'定位第 3 段：「翰林供奉參照八品京官」，完全符合 (C)！獨立辦公與兼職高薪皆為翰林學士。'},
+          {id:'m115_2', tag:'115_Q34', q:'根據本文，下列推論何者最恰當？', opts:['(A) 尚書通常兼任翰林供奉','(B) 翰林學士處理政務的能力優於翰林供奉','(C) 翰林待詔是重要的行政幕僚','(D) 待詔與學士差別在專門品級高低'], ans:1, clue:2, tip:'定位第 2 段：「從翰林供奉中拔擢佼佼者稱為翰林學士，不光文筆一流，還通曉政治」，可見處理政務能力優於供奉，選 (B)！'}
+        ]
+      },
+      { id:'m114', badge:'114年真題', title:'〈公呆〉',
+        paras:[
+          {n:1, t:'高二的外孫跟我說了一顆蛤蜊的故事：科學家在冰島海底撈到一顆北極圓蛤，推算牠活了五百零七年，因出生於明朝而被取名為「明」。'},
+          {n:2, t:'我也想起年輕時家裡窮，退潮後常到潮間帶挖一種叫「公呆」的蛤蜊貼補家用。外孫直呼好辛苦，我笑說：那個年代抬頭一看大家都辛苦，也就不覺得自己特別苦。'},
+          {n:3, t:'為什麼叫「公呆」呢？牠們成群藏在泥沙裡，一有動物接近便一起噴水警示，反而正好暴露位置，勢眾又跑不快，被人笑稱蛤蜊呆，所以叫做「公呆」。'},
+          {n:4, t:'挖公呆也有訣竅：公呆的殼不像文蛤厚硬，用兩根手指一捏就碎，所以耙開土的動作要小，輕輕翻開土再慢慢撿，免得還沒帶回家就破光了。'}
+        ],
+        qs:[
+          {id:'m114_1', tag:'114_Q25', q:'這種蛤蜊被叫做「公呆」，主要原因是什麼？', opts:['(A) 活了五百年動作慢','(B) 殼像石頭一樣硬','(C) 遇警噴水暴露位置又跑不快','(D) 躲在深海泥底不見光'], ans:2, clue:3, tip:'定位第 3 段：「一有動物接近便一起噴水警示，反而正好暴露位置，勢眾又跑不快」，故選 (C)！'},
+          {id:'m114_2', tag:'114_Q26', q:'採拾「公呆」時「耙開土的動作要小」，原因是什麼？', opts:['(A) 怕驚動水鳥','(B) 公呆的殼很薄，一捏就碎','(C) 藏在很深的泥底','(D) 怕手被割傷'], ans:1, clue:4, tip:'定位第 4 段：「公呆的殼不像文蛤厚硬，用兩根手指一捏就碎」，選 (B)！'}
+        ]
+      },
+      { id:'m113', badge:'113年真題', title:'〈格理弗遊記〉',
+        paras:[
+          {n:1, t:'許多人以為《格理弗遊記》是童書，其實原書共有四冊，是作者史威夫特用來諷刺十八世紀英國時政的辛辣作品。例如小人國皇帝會拉起三條絲線，讓大臣們表演「凌波舞」，誰跳得最高或鑽得最低，就能獲賜絲線，藉此諷刺毫無骨氣、只懂巴結逢迎的英國高官。'},
+          {n:2, t:'原本這三條絲線是藍、紅、綠三色，正好影射當時英國最高貴的三種勳章。然而出版商害怕得罪權貴惹禍上身，偷偷把絲線顏色改成紫、黃、白，導致作者原本精準的政治寓意在改版後消散無蹤。'}
+        ],
+        qs:[
+          {id:'m113_1', tag:'113_Q27', q:'小人國裡的「凌波舞高手」，主要是用來影射下列哪一種人？', opts:['(A) 身手矯健的雜技演員','(B) 毫無骨氣、巴結權貴的高官','(C) 勇敢反抗皇帝的平民','(D) 熱愛音樂舞蹈的藝術家'], ans:1, clue:1, tip:'定位第 1 段：「藉此諷刺毫無骨氣、只懂巴結逢迎的英國高官」，直接對應 (B)！'},
+          {id:'m113_2', tag:'113_Q28', q:'出版商私自更改絲線顏色的主要原因是什麼？', opts:['(A) 印刷顏料不足','(B) 紫黃白三色比較受兒童歡迎','(C) 害怕影射勳章得罪權貴惹禍','(D) 作者忘記寫明原本顏色'], ans:2, clue:2, tip:'定位第 2 段：「出版商害怕得罪權貴惹禍上身，偷偷把絲線顏色改成紫、黃、白」，選 (C)！'}
+        ]
+      },
+      { id:'m111a', badge:'111年真題', title:'〈導盲犬 Q&A〉',
+        paras:[
+          {n:1, t:'臺灣常見的導盲犬多為拉不拉多或黃金獵犬。幼犬出生滿八週後會先住進「寄養家庭」學習社會化，直到滿一歲左右才回到導盲犬基金會接受專業訓練，通過測驗後再與視障人士配對共同生活。'},
+          {n:2, t:'導盲犬個性極為溫和，且受過嚴格訓練，不會隨意吠叫，也會在指定地點才定點便溺，因此依法可自由進出餐廳、捷運與各類公共場所。'},
+          {n:3, t:'在路上遇到穿著背心的導盲犬時，請務必遵守「四不一問」原則：不餵食、不撫摸、不呼叫、不拒絕（牠進入公共場所），以及主動詢問視障朋友是否需要協助。'}
+        ],
+        qs:[
+          {id:'m111a_1', tag:'111_Q32', q:'在路上遇到執勤中的導盲犬，下列哪一位同學的行為最合適？', opts:['(A) 小明拿餅乾餵牠吃','(B) 小帆保持適當距離，不打擾牠工作','(C) 小華大聲呼喊牠的名字','(D) 小美衝過去摸牠的頭'], ans:1, clue:3, tip:'定位第 3 段：「不餵食、不撫摸、不呼叫」，唯有 (B) 保持距離不打擾完全符合規範！'},
+          {id:'m111a_2', tag:'111_Q33', q:'下列哪一段週記內容與本文資訊有明顯破綻？', opts:['(A) 甲：寄養家庭照顧三個月大的拉不拉多幼犬','(B) 乙：視障人士牽著三個月大的導盲幼犬搭捷運','(C) 丙：餐廳老闆歡迎導盲犬入內用餐','(D) 丁：主動詢問視障者是否需要幫忙過馬路'], ans:1, clue:1, tip:'定位第 1 段：幼犬要「滿一歲左右」才回基金會受訓配對！三個月大的幼犬不可能已配對給視障者，選 (B)！'}
+        ]
+      },
+      { id:'m111b', badge:'111年真題', title:'〈愛愛寮施乾〉',
+        paras:[
+          {n:1, t:'日治時期的艋舺（今萬華）街頭有許多流離失所的乞丐。出身富裕家庭、原本在總督府擔任公務員的施乾，深感單純施捨金錢無法真正改變他們的命運，於是在 1923 年辭去公職，變賣家產創辦「愛愛寮」。'},
+          {n:2, t:'愛愛寮不只是收容所，施乾還教導院民編織草鞋、種菜、木工等一技之長，幫助他們重拾尊嚴與謀生能力。面對外界質疑與龐大經費壓力，他始終無怨無悔，被譽為「臺灣乞丐之父」。'}
+        ],
+        qs:[
+          {id:'m111b_1', tag:'111_Q34', q:'施乾創辦「愛愛寮」與一般施捨金錢最大的不同為何？', opts:['(A) 只收留有錢人家','(B) 透過傳授技藝讓院民能自力更生','(C) 靠政府全額補助不需募款','(D) 要求院民上街乞討繳交費用'], ans:1, clue:2, tip:'定位第 2 段：「教導院民編織草鞋、種菜、木工等一技之長，幫助他們重拾尊嚴與謀生能力」，選 (B)！'},
+          {id:'m111b_2', tag:'111_Q35', q:'從本文可以推知施乾具有何種人格特質？', opts:['(A) 貪圖名利、好大喜功','(B) 墨守成規、安於現狀','(C) 悲天憫人、勇於付出','(D) 優柔寡斷、半途而廢'], ans:2, clue:1, tip:'定位第 1 段：辭去公職、變賣家產救助弱勢且無怨無悔，展現 (C) 悲天憫人、勇於付出！'}
+        ]
+      },
+      { id:'m110', badge:'110年真題', title:'〈射鵰英雄傳・華山論劍〉',
+        paras:[
+          {n:1, t:'二次華山論劍時，北丐洪七公剛與西毒歐陽鋒大戰一場，氣力大損。東邪黃藥師生性高傲，不願趁洪七公疲憊時占便宜，兩人因而僵持不下，無法直接對決爭奪天下第一。'},
+          {n:2, t:'聰明的黃蓉見狀，提議改由洪七公與黃藥師兩人依序與郭靖過招，看看誰能用「較少的招數」贏過郭靖，誰就是天下第一。'},
+          {n:3, t:'這個方法既公平又不傷和氣，只是有個前提：如果兩人真的都沒辦法打贏郭靖，這場比試就分不出勝負了；反過來說，只要黃藥師最後奪得天下第一，就代表他一定打贏了郭靖！'}
+        ],
+        qs:[
+          {id:'m110_1', tag:'110_Q42', q:'黃蓉提議的比試方式，其優點「不包含」下列何者？', opts:['(A) 減少比賽場次','(B) 避免黃藥師占疲憊者的便宜','(C) 讓兩位前輩不必直接對決傷和氣','(D) 藉郭靖作為公平的衡量標準'], ans:0, clue:2, tip:'定位第 2 段：原本洪、黃直接打只要 1 場，現在兩人都要跟郭靖打變成 2 場，並未減少場次，選 (A)！'},
+          {id:'m110_2', tag:'110_Q43', q:'依照黃蓉的規則，若最後「黃藥師成為天下第一」，下列何者一定會發生？', opts:['(A) 洪七公的招數比黃藥師少','(B) 黃藥師打贏了郭靖','(C) 郭靖打贏了黃藥師','(D) 歐陽鋒中途棄權'], ans:1, clue:3, tip:'定位第 3 段：「只要黃藥師最後奪得天下第一，就代表他一定打贏了郭靖」，直接選 (B)！'}
+        ]
+      }
+    ];
+
+    const CLASSICAL_PASSAGES = [
+      { id:'c115_1', badge:'115年文言真題', title:'林紓〈僮遂小傳〉',
+        notes:'① 餺飥（ㄅㄛˊ ㄊㄨㄛ）：湯餅、麵食。 ② 客：動詞，作客、客居。 ③ 志：記錄。',
+        trans:'【第1段】僕人阿遂極忠厚，逢主母忌日必清晨買湯餅祭拜。曾隨我客居荔城，過山路時常先探路，遇險便責成轎夫走平路。\n【第2段】後來我去杭州，阿遂哭著想跟去，我勸阻了他。後得家書知他染疫過世，定是家裡照顧不周，寫此傳也是記錄我的過失。',
+        paras:[
+          {n:1, t:'僮僕遂者，性至忠。每值主母忌日，侵曉必購餺飥以祭。嘗從余客荔城，過綿亭山，輿翻幾墜，遂咎輿夫擇平地而行。'},
+          {n:2, t:'余來杭城，遂哭，將從余，余止之。後得家書，遂乃以今年五月十八日被疫死矣。是必吾家役之無方耳，傳之亦所以志余過也。'}
+        ],
+        qs:[
+          {id:'c115_1_1', tag:'115_Q39', q:'下列「」中的字，何者當動詞使用？', opts:['(A) 性「至」忠','(B) 吾「家」役之無方','(C) 嘗從余「客」荔城','(D) 志余「過」也'], ans:2, clue:1, tip:'定位第 1 段：「客」放於地名「荔城」前，名詞轉動詞表「作客、客居」，選 (C)！'},
+          {id:'c115_1_2', tag:'115_Q40', q:'關於僮僕遂的敘述，何者最恰當？', opts:['(A) 託人買湯餅祭母','(B) 怕自己受傷才責怪轎夫','(C) 雖想跟從主人去杭城，最終仍聽命留下','(D) 隨主人到杭城後染疫過世'], ans:2, clue:2, tip:'定位第 2 段：「將從余，余止之。後得家書……被疫死矣」，可知他聽從勸阻留下，選 (C)！'}
+        ]
+      },
+      { id:'c115_2', badge:'115年文言真題', title:'〈田饒去魯（雞之五德）〉',
+        notes:'① 不見察：不被賞識。 ② 傅距：腳有爪距。 ③ 黃鵠：天鵝。 ④ 去之燕：離開魯國前往燕國。',
+        trans:'【第1段】田饒侍奉魯哀公不被賞識，說：「雞頭戴冠是文、腳有距是武、敢鬥是勇、見食相告是仁、守夜報曉是信，有五德君王卻天天煮來吃，只因牠來自近處。」\n【第2段】「黃鵠一飛千里，無此五德，君王卻珍視牠，只因來自遠方！」於是離開魯國前往燕國當宰相。',
+        paras:[
+          {n:1, t:'田饒事魯哀公，而不見察。謂哀公曰：「君獨不見夫雞乎？頭戴冠者文也，足傅距者武也，敵在前敢鬥者勇也，見食相告者仁也，守夜不失時者信也。雞雖有此五者，君猶日瀹而食之，以其所從來者近也。」'},
+          {n:2, t:'「夫黃鵠一舉千里，止君園池，食君魚鱉，無此五者，君猶貴之，以其所從來者遠也！故臣將去君，黃鵠舉矣。」遂去之燕，燕以為相。'}
+        ],
+        qs:[
+          {id:'c115_2_1', tag:'115_Q41', q:'下列「」中文字的解釋，何者最恰當？', opts:['(A) 「不見察」：不懂自我反省','(B) 「見食相告」者仁也：看到食物就通知夥伴','(C) 「一舉千里」：高踞樹頂','(D) 「遂去之燕」：離開燕國'], ans:1, clue:1, tip:'定位第 1 段：「見食相告」＝看到食物就呼叫同伴共享，展現仁德，選 (B)！'},
+          {id:'c115_2_2', tag:'115_Q42', q:'田饒認為魯哀公用人的態度，與下列何者最接近？', opts:['(A) 肥水不落外人田','(B) 遠來的和尚會念經','(C) 不求有功但求無過','(D) 內舉不避親'], ans:1, clue:2, tip:'定位第 2 段：雞來自近處被吃，黃鵠來自遠方受貴，正是「遠來的和尚會念經」，選 (B)！'}
+        ]
+      },
+      { id:'c113', badge:'113年文言真題', title:'《列女傳》〈江乙之母〉',
+        notes:'① 坐：因罪受罰。 ② 黜（ㄔㄨˋ）：罷免官職。 ③ 令尹：楚國宰相。',
+        trans:'【第1段】江乙因王宮失竊受罰遭罷免。後來江母丟了八尋布，進宮告楚王：「令尹偷了我的布！」楚王說：「令尹不知情，怎會有罪？」\n【第2段】江母說：「上位者不明則下不治，王宮失盜罰江乙，我丟布難道不該罰令尹？」楚王恍然大悟，立刻復職江乙。',
+        paras:[
+          {n:1, t:'江乙為郢大夫，有入王宮中盜者，令尹以罪乙，請於王而黜之。無幾何，其母亡布八尋，乃往言於王曰：「妾夜亡布八尋，令尹盜之。」王曰：「令尹在上，寇盜在下，令尹不知，有何罪焉？」'},
+          {n:2, t:'母曰：「昔日孫叔敖為令尹，路不拾遺；周武王時，道不拾遺。今上不明則下不治，王宮失盜而坐乙，妾亡布，令尹豈得無罪？」王悟，乃復召江乙而用之。'}
+        ],
+        qs:[
+          {id:'c113_1', tag:'113_Q40', q:'「王宮失盜而坐乙」的「坐」字，意思最接近何者？', opts:['(A) 坐下','(B) 佔據','(C) 因罪受罰','(D) 訴訟'], ans:2, clue:2, tip:'定位第 2 段：「坐」在古代法律用語中表示「因某事獲罪受罰」，選 (C)！'},
+          {id:'c113_2', tag:'113_Q41', q:'根據第 1 段，楚王一開始的反應顯示他認為？', opts:['(A) 令尹應賠償八尋布','(B) 江母故意誣告應受罰','(C) 盜賊必躲在王宮','(D) 不知情者不應承擔下屬偷竊之罪'], ans:3, clue:1, tip:'定位第 1 段：「令尹不知，有何罪焉？」楚王認為不知情就不該定罪，選 (D)！'},
+          {id:'c113_3', tag:'113_Q42', q:'江母進宮告狀的真正目的是什麼？', opts:['(A) 真的想討回八尋布','(B) 藉此反諷，表達江乙被懲處的不公','(C) 推薦孫叔敖當宰相','(D) 炫耀熟讀歷史'], ans:1, clue:2, tip:'定位第 2 段：江母拿楚王自己的邏輯反將一軍，凸顯江乙被罷免不公，選 (B)！'}
+        ]
+      },
+      { id:'c112', badge:'112年文言真題', title:'《列子》〈楊朱見梁王〉',
+        notes:'① 耘：除草。 ② 支流：小溪流。 ③ 治大者不治細：做大事的人不拘泥小節。',
+        trans:'【第1段】楊朱說治天下如運諸掌。梁王反問：「先生連三畝菜園都除不好草，怎能治天下？」\n【第2段】楊朱說：「百隻羊一個童子就能趕走；讓堯牽一隻、舜趕一隻反而寸步難行！吞舟大魚不游小溪，做大事者不拘小節！」',
+        paras:[
+          {n:1, t:'楊朱見梁王，言治天下如運諸掌。梁王曰：「先生有一妻一妾而不能治，三畝之園而不能耘，而言治天下如運諸掌，何也？」'},
+          {n:2, t:'對曰：「君見其牧羊者乎？百羊而群，使五尺童子荷箠而隨之，欲東而東，欲西而西。使堯牽一羊，舜荷箠而隨之，則不能前矣。且臣聞之：吞舟之魚，不游支流；鴻鵠高飛，不集汙池。治大者不治細，成大功者不成小。」'}
+        ],
+        qs:[
+          {id:'c112_1', tag:'112_Q41', q:'梁王提及「三畝之園而不能耘」，主要用意為何？', opts:['(A) 稱讚楊朱專心做學問','(B) 質疑楊朱治理天下的能力','(C) 打算派人幫楊朱除草','(D) 嘲笑楊朱家境貧窮'], ans:1, clue:1, tip:'定位第 1 段：梁王認為連小菜園都管不好，怎可能治天下，明顯在質疑其能力，選 (B)！'},
+          {id:'c112_2', tag:'112_Q42', q:'下列何句涵義最能呼應「吞舟之魚，不游支流」？', opts:['(A) 滴水穿石，非一日之功','(B) 欲窮千里目，更上一層樓','(C) 近朱者赤，近墨者黑','(D) 剖三寸之蚌，難得明月之珠'], ans:3, clue:2, tip:'定位第 2 段：大格局者不在小處發揮，與 (D) 小蚌產不出大明珠同為格局大小之喻！'}
+        ]
+      },
+      { id:'c111', badge:'111年文言真題', title:'〈宋高宗玉孩兒扇墜〉',
+        notes:'① 扇墜：掛在扇柄的玉飾。 ② 鋪家：商店老闆。 ③ 破魚腹：剖開魚肚子。',
+        trans:'【第1段】宋高宗曾遺失心愛的玉孩兒扇墜。宴會時竟見張循王扇子上掛著它！張循王說在清河坊商店買的。\n【第2段】高宗派人層層追查：商店向提籃小販買的，小販向陳家廚娘買的，廚娘是在河邊剖黃花魚肚子得到的！高宗大喜，原來當年渡水時掉進水裡被魚吞了，遂厚賞循王。',
+        paras:[
+          {n:1, t:'宋高宗嘗失羊脂玉孩兒扇墜，甚惜之。一日宴大臣，見張循王扇墜即所失者。詰之，對曰：「得之清河坊鋪家。」'},
+          {n:2, t:'上命追查：鋪家云得之提籃人，提籃人云得之陳宅廚娘。召廚娘問之，曰：「頃於河畔破黃花魚腹得之。」上大悅，蓋昔日渡水所墜也，遂厚賞循王。'}
+        ],
+        qs:[
+          {id:'c111_1', tag:'111_Q43', q:'根據本文，廚娘的話最能佐證下列哪一件事？', opts:['(A) 張循王私下偷了扇墜','(B) 商店老闆故意哄抬價格','(C) 玉孩兒扇墜當年的確掉進水中','(D) 黃花魚是御膳房特製的'], ans:2, clue:2, tip:'定位第 2 段：廚娘從魚腹剖出扇墜，正好印證高宗當年「渡水所墜」，選 (C)！'},
+          {id:'c111_2', tag:'111_Q44', q:'本文的敘事筆法最符合下列何種特色？', opts:['(A) 借古諷今，暗批朝政','(B) 夾敘夾議，抒發感慨','(C) 以抽絲剝繭方式層層鋪敘','(D) 運用大量譬喻誇飾'], ans:2, clue:2, tip:'定位第 2 段：循王→鋪家→提籃人→廚娘→魚腹，標準抽絲剝繭層層追查，選 (C)！'}
+        ]
+      },
+      { id:'c110', badge:'110年文言真題', title:'歐陽脩〈大明水記〉',
+        notes:'① 嘗：曾經。 ② 品：評定等級。 ③ 浮槎（ㄔㄚˊ）：地名。',
+        trans:'【第1段】世人傳言陸羽《茶經》把揚州大明寺水評為天下第一，但張又新寫的《煎茶水記》名次卻與陸羽不同，讓後人困惑到底誰才對。\n【第2段】歐陽脩親自品嘗後認為：水味甘美與否因人而異，且名山大川的水質會隨時代變遷，不必盲目迷信古書排名，親自品味才最真實。',
+        paras:[
+          {n:1, t:'世傳陸羽《茶經》品天下水味，以揚州大明寺水為第一；然張又新《煎茶水記》所載次第，往往與羽不同，學者多惑之。'},
+          {n:2, t:'余嘗過揚州，親汲其水烹茶而飲之，味誠甘美。然山水之味，隨地勢時序而易，豈可悉信前人之說而不自驗乎？'}
+        ],
+        qs:[
+          {id:'c110_1', tag:'110_Q44', q:'根據第 1 段，後世學者感到困惑的原因是什麼？', opts:['(A) 大明寺水已經乾涸','(B) 陸羽與張又新對天下名水的排名記載不一致','(C) 沒人買得到茶葉','(D) 揚州地名已經更改'], ans:1, clue:1, tip:'定位第 1 段：「所載次第，往往與羽不同，學者多惑之」，直接對應 (B)！'},
+          {id:'c110_2', tag:'110_Q45', q:'歐陽脩在末句「豈可悉信前人之說而不自驗乎」最想表達何種態度？', opts:['(A) 全盤否定陸羽的茶經','(B) 應親自驗證，不可盲目迷信古書記載','(C) 只有揚州的水適合泡茶','(D) 喝茶不必講究水質'], ans:1, clue:2, tip:'定位第 2 段：「悉」＝全部，「不自驗」＝不親自驗證，強調實證精神，選 (B)！'}
+        ]
+      }
+    ];
+
+    // NEW PHASE 3A: 4 HIGH-DIFFICULTY MULTI-TEXT & TABLE SETS
+    const MULTI_SETS = [
+      { id:'mt110', badge:'110年 Q46–48', title:'【甲乙丙三料對讀】柳開與張景', isClassical:true,
+        paras:[
+          {n:1, t:'【甲】沈括《夢溪筆談》：柳開文章自負，嘗見張景文，歎曰：「吾千軸不如張景一書。」'},
+          {n:2, t:'【乙】宋祁〈張公墓誌銘〉：張景少往從柳開，開奇其才，厚饋之，使如京師舉進士。'},
+          {n:3, t:'【丙】史料生卒與中舉對照表（宋祁為張景門生，所撰墓誌銘最接近當時事實）：',
+            tableHtml:`<div class="data-table-wrap"><table class="data-table"><thead><tr><th>人物</th><th>生卒年</th><th>中進士年份</th><th>與事件關係</th></tr></thead><tbody><tr><td>柳開</td><td>947–1000</td><td>973 年</td><td>北宋古文先驅（前輩）</td></tr><tr><td>張景</td><td>970–1018</td><td>1000 年</td><td>少往從柳開（後輩）</td></tr><tr><td>宋祁</td><td>998–1061</td><td>1024 年</td><td>張景門生，撰墓誌銘</td></tr><tr><td>沈括</td><td>1031–1095</td><td>1063 年</td><td>後世筆記作者</td></tr></tbody></table></div>`
+          }
+        ],
+        qs:[
+          {id:'mt110_1', tag:'110_Q46', q:'乙文「使如京師」的「如」字，意思最接近何者？', opts:['(A) 好像','(B) 如果','(C) 依照','(D) 前往'], ans:3, clue:2, tip:'定位第 2 段：「如」後接地點「京師」，當動詞「前往、到」解，選 (D)！'},
+          {id:'mt110_2', tag:'110_Q47', q:'關於甲、乙兩文的比較，下列何者「最不恰當」？', opts:['(A) 兩文都提到柳開賞識張景的文才','(B) 乙文呈現兩人如同師長與後輩的關係','(C) 兩文皆凸顯柳開個性狂妄自大','(D) 甲文出自筆記，乙文出自墓誌銘'], ans:2, clue:2, tip:'定位第 2 段：乙文寫柳開愛才並厚饋資助張景，完全沒有凸顯柳開狂妄自大，故 (C) 最不恰當！'},
+          {id:'mt110_3', tag:'110_Q48', q:'結合丙表資料，下列哪一項推論最合理？', opts:['(A) 甲文比乙文更具歷史可信度','(B) 柳開與張景是同年考中進士的好友','(C) 宋祁從未見過張景','(D) 乙文記載的情節比甲文更可信'], ans:3, clue:3, tip:'定位第 3 段表格：柳開與張景相差 23 歲，且宋祁是張景門生，所撰墓誌銘最接近事實，故乙文較可信，選 (D)！'}
+        ]
+      },
+      { id:'mt113', badge:'113年 Q38–39', title:'【甲乙雙文對讀】讀書與處事', isClassical:true,
+        paras:[
+          {n:1, t:'【甲】呂祖謙《東萊集》：今之學者，讀書雖多，然未能體察其義以應世務；一旦遇事，茫然不知所措，與里巷不學者無異也。'},
+          {n:2, t:'【乙】《左宗棠全集》：讀書須設身處地，見古人處事接物之法，便思「若吾當此，將如何處之？」久之，則古人之智悉為吾用矣。'}
+        ],
+        qs:[
+          {id:'mt113_1', tag:'113_Q38', q:'根據甲文，呂祖謙批評當時的讀書人有什麼毛病？', opts:['(A) 讀書太少、不愛背誦','(B) 讀死書不能活用於實務，遇事與沒讀書的人沒兩樣','(C) 只喜歡待在里巷聊天','(D) 刻意模仿古人說話'], ans:1, clue:1, tip:'定位第 1 段：「未能體察其義以應世務；一旦遇事，與里巷不學者無異」，選 (B)！'},
+          {id:'mt113_2', tag:'113_Q39', q:'綜合甲、乙兩文，兩位作者對「讀書」的共同主張是什麼？', opts:['(A) 讀書應與實際處事結合，融會貫通為己所用','(B) 讀書只為考取功名','(C) 歷史書籍對現代毫無幫助','(D) 遇到困難應全部照抄古人做法'], ans:0, clue:2, tip:'定位第 1、2 段：呂祖謙批不能應世務，左宗棠教設身處地化為己用，共同主張即 (A) 學以致用！'}
+        ]
+      },
+      { id:'mt112', badge:'112年 Q21 延伸', title:'【圖表＋說明推論】甲國茶葉出口歐洲略表', isClassical:false,
+        paras:[
+          {n:1, t:'十九世紀中葉起，歐洲飲茶風氣大盛，茶葉總需求量在三十餘年間暴增十倍。下表為 1866–1900 年甲國茶葉出口歐洲的統計數據：',
+            tableHtml:`<div class="data-table-wrap"><table class="data-table"><thead><tr><th>年份</th><th>甲國出口量</th><th>歐洲總需求量</th><th>甲國市占率</th></tr></thead><tbody><tr><td>1866</td><td>120 萬擔</td><td>120 萬擔</td><td>100%</td></tr><tr><td>1886</td><td>240 萬擔</td><td>480 萬擔</td><td>50%</td></tr><tr><td>1900</td><td>120 萬擔</td><td>1200 萬擔</td><td>10%</td></tr></tbody></table></div>`
+          },
+          {n:2, t:'史家指出：1880 年代以後，印度與錫蘭引入機械化種茶與製茶技術，成本大幅降低且品質穩定，迅速搶占歐洲市場；反觀甲國仍維持傳統手工小農製茶，導致市占率節節敗退。'}
+        ],
+        qs:[
+          {id:'mt112_1', tag:'圖表題1', q:'比較 1866 年與 1900 年的數據，甲國茶葉出口量與市占率的變化為何？', opts:['(A) 出口量相同，但市占率大幅下滑','(B) 出口量翻倍，市占率不變','(C) 出口量歸零，市占率暴跌','(D) 出口量與市占率皆創歷史新高'], ans:0, clue:1, tip:'定位第 1 段表格：1866 與 1900 年甲國出口量皆為 120 萬擔(相同)，但市占率由 100% 驟降至 10%，選 (A)！'},
+          {id:'mt112_2', tag:'圖表題2', q:'1886 年時，歐洲市場除了甲國茶葉外，其他國家約供應了多少萬擔？', opts:['(A) 120 萬擔','(B) 240 萬擔','(C) 480 萬擔','(D) 1080 萬擔'], ans:1, clue:1, tip:'定位第 1 段表格：1886 年總需求 480 萬擔 － 甲國 240 萬擔 ＝ 其他國家 240 萬擔，選 (B)！'},
+          {id:'mt112_3', tag:'圖表題3', q:'根據第 2 段，甲國市占率從 100% 跌至 10% 的主因是？', opts:['(A) 歐洲人改喝咖啡不喝茶','(B) 印度與錫蘭機械化製茶搶市，甲國仍守傳統手工','(C) 甲國禁止茶葉出口','(D) 歐洲發生嚴重茶葉蟲害'], ans:1, clue:2, tip:'定位第 2 段：印度與錫蘭機械化降成本，甲國仍維持手工小農，選 (B)！'}
+        ]
+      },
+      { id:'mt111', badge:'111年 Q14 延伸', title:'【三則文獻考據】蚊母鳥真相追查', isClassical:false,
+        paras:[
+          {n:1, t:'【文獻一】《唐國史補》：江東有鳥名「蚊母」，形如青鷂，每至夜鳴，則口中吐出蚊子數千，飛散傷人。'},
+          {n:2, t:'【文獻二】《清稗類鈔》：俗傳蚊母鳥吐蚊，實則不然。此鳥乃夜鷹之屬，晝伏夜出，夜飛時大張其口，專門捕食空中蚊蟻。'},
+          {n:3, t:'【文獻三】《國語辭典》：夜鷹，鳥綱夜鷹科，嘴短而口裂極大，夜間飛行時張口捕食飛蟲，益鳥也。'}
+        ],
+        qs:[
+          {id:'mt111_1', tag:'考據題1', q:'綜合三則文獻，古人誤稱夜鷹為「吐蚊鳥」的最可能原因是？', opts:['(A) 夜鷹叫聲像蚊子嗡嗡響','(B) 夜鷹在夜間張大口捕食飛蟲，被古人誤看成吐出蚊子','(C) 夜鷹翅膀會孵出蚊子','(D) 夜鷹專門把蚊子帶進民宅'], ans:1, clue:2, tip:'定位第 2、3 段：夜鷹夜間大張其口捕食蚊蟻，古人在昏暗中誤以為牠在「吐蚊」，選 (B)！'},
+          {id:'mt111_2', tag:'考據題2', q:'比較文獻一與文獻三對這種鳥類的評價，下列何者正確？', opts:['(A) 兩者都認為牠是害鳥','(B) 文獻一視其為招致蚊患的怪鳥，文獻三則肯定其為益鳥','(C) 文獻三支持文獻一的吐蚊說法','(D) 兩者描寫的完全不是同一種生物'], ans:1, clue:3, tip:'定位第 1 與第 3 段：文獻一說牠吐蚊傷人，文獻三明確稱其為「益鳥」，選 (B)！'}
+        ]
+      }
+    ];
+
+    const PUZZLE_LEVELS = [
+      { badge:'113年文言斷句', title:'拼出「學習與射箭」判斷句', hint:'先說學者欲至聖賢，再接「猶」射者求中正鵠，最後「……者，是……也」。', ans:['夫學者之欲至於聖賢，','猶射者之求中夫正鵠也。','不以聖賢為準的而學者，','是不立正鵠而射者也。'] },
+      { badge:'115年雞有五德', title:'依序排列田饒的「雞之五德」', hint:'口訣順序：文 → 武 → 勇 → 仁 → 信！', ans:['頭戴冠者文也','足傅距者武也','敵在前敢鬥者勇也','見食相告者仁也','守夜不失時者信也'] },
+      { badge:'111年對聯格律', title:'拼出「仄起平收」酒店名聯', hint:'上聯尾字要仄聲（大），下聯尾字要平聲（長）！', ans:['上聯(仄收)','甕裡乾坤大','下聯(平收)','清樽日月長'] },
+      { badge:'112年茲鄭引輦', title:'拼出「有術以致人」事件順序', hint:'拉車上橋撐不住 → 靠著車轅唱歌 → 路人幫忙 → 車上去了！', ans:['茲鄭引輦上高梁','而不能支','倚轅而歌','前者止後者趨','輦乃上'] },
+      { badge:'110年稱謂口訣', title:'拼出應用文「家大舍小」禮儀', hint:'順序：家（父兄）→ 舍（弟妹）→ 小（兒女）→ 尊（師長）。', ans:['稱己父兄用家','稱己弟妹用舍','稱己兒女用小','稱人師長用尊'] },
+      { badge:'114年賣餅者', title:'拼出賣餅者不再唱歌的因果', hint:'貧窮 → 給萬錢 → 增加本錢 → 操心變多 → 沒空唱歌。', ans:['貧窘可憐','因與萬錢','令多其本','所謀益增','不暇唱曲矣'] },
+      { badge:'111年塞翁失馬', title:'拼出「禍福相倚」轉折順序', hint:'失馬(福) → 帶駿馬歸(禍) → 摔斷腿(福) → 打仗父子相保。', ans:['馬亡入胡(何遽不為福)','將駿馬歸(何遽不為禍)','子墜折髀(何不為福)','胡人大入(父子相保)'] },
+      { badge:'113年焦尾琴', title:'拼出蔡邕「焦尾琴」由來', hint:'逃亡吳郡 → 聽燒桐聲 → 識良材 → 削琴有美音 → 尾焦名焦尾琴。', ans:['亡命江海遠跡吳郡','聞燒桐火烈聲','曰此良材也','削之以琴果有美音','其尾焦因名焦尾琴'] },
+      { badge:'112年題辭配對', title:'拼出四大行業必考題辭', hint:'順序：醫院 → 學校 → 飯店 → 建築業。', ans:['醫院用仁心仁術','學校用桃李滿門','飯店用貴客盈門','建築業用版築有功'] },
+      { badge:'110年淳于恭', title:'拼出淳于恭體恤偷稻者的經過', hint:'見人偷割稻 → 想到對方會羞愧 → 躲進草叢 → 等人走了才起身。', ans:['人有盜刈恭禾者','恭見之','念其愧','因伏草中','至去乃起'] }
+    ].map(l => ({ ...l, shuffled: [...l.ans].sort((a, b) => ((a.length * 3 + a.charCodeAt(0)) % 11) - ((b.length * 3 + b.charCodeAt(0)) % 11)) }));
+
+    // =========================================================================
+    // 5. TAB 3 DATA: 155 GENUINE HIGH-FREQUENCY VOCABULARY ENTRIES
+    //    45 易錯形音義 + 45 望文生義成語 + 40 文言實虛詞 + 25 應用文與常識 = 155
+    // =========================================================================
+    const VOCAB_RAW = [
+      // --- 易錯形音義 (45) ---
+      ['瑣碎','易錯形音義','ㄙㄨㄛˇ ㄙㄨㄟˋ','細小繁雜','易誤寫為「索」碎','112年：善用瑣碎時間'],
+      ['陌生','易錯形音義','ㄇㄛˋ ㄕㄥ','生疏不熟悉','易誤寫為「默」生','112年：來到陌生環境'],
+      ['代墊','易錯形音義','ㄉㄞˋ ㄉㄧㄢˋ','暫時替人先付款項','易誤寫為「代店」','112年：先幫我代墊報名費'],
+      ['里程碑','易錯形音義','ㄌㄧˇ ㄔㄥˊ ㄅㄟ','發展過程的重要標誌','易誤寫為「里程盃」','112年：現代化的里程碑'],
+      ['不知所蹤','易錯形音義','ㄅㄨˋ ㄓ ㄙㄨㄛˇ ㄗㄨㄥ','不知道去向','易誤寫為「不知所衷」','113年：真跡被竊不知所蹤'],
+      ['沿襲','易錯形音義','ㄧㄢˊ ㄒㄧˊ','照舊例承襲','易誤寫為「言」襲','113年：只知沿襲前人作法'],
+      ['失物招領','易錯形音義','ㄕ ㄨˋ ㄓㄠ ㄌㄧㄥˇ','公告遺失物待失主認領','易誤寫為「失誤」招領','113年：去失物招領處詢問'],
+      ['無妄之災','易錯形音義','ㄨˊ ㄨㄤˋ ㄓ ㄗㄞ','平白無故遭受的災禍','「妄」非「忘」','110年：無妄之災'],
+      ['自大狂妄','易錯形音義','ㄗˋ ㄉㄚˋ ㄎㄨㄤˊ ㄨㄤˋ','極度驕傲放肆','「妄」與無妄之災同字','110年：自大狂妄'],
+      ['信筆塗鴉','易錯形音義','ㄒㄧㄣˋ ㄅㄧˇ ㄊㄨˊ ㄧㄚ','隨意塗抹書寫','「塗」非「荼」','110年：信筆塗鴉'],
+      ['如火如荼','易錯形音義','ㄖㄨˊ ㄏㄨㄛˇ ㄖㄨˊ ㄊㄨˊ','形容氣勢旺盛熱烈','「荼」非「塗」或「茶」','110年：比賽進行得如火如荼'],
+      ['勞而無功','易錯形音義','ㄌㄠˊ ㄦˊ ㄨˊ ㄍㄨㄥ','花費力氣卻沒有成效','「功」非「工」','110年：切勿勞而無功'],
+      ['遺珠之憾','易錯形音義','ㄧˊ ㄓㄨ ㄓ ㄏㄢˋ','人才被埋沒的遺憾','「憾」心部，非「撼」','110年：成為評審遺珠之憾'],
+      ['震撼人心','易錯形音義','ㄓㄣˋ ㄏㄢˋ ㄖㄣˊ ㄒㄧㄣ','使人心靈強烈震動','「撼」手部，非「憾」','110年：演出震撼人心'],
+      ['再接再厲','易錯形音義','ㄗㄞˋ ㄐㄧㄝ ㄗㄞˋ ㄌㄧˋ','繼續努力不懈','「厲」非「勵」','會考高頻：失敗後再接再厲'],
+      ['破釜沉舟','易錯形音義','ㄆㄛˋ ㄈㄨˇ ㄔㄣˊ ㄓㄡ','下定決心不留退路','「釜」非「斧」','會考高頻：抱持破釜沉舟決心'],
+      ['按部就班','易錯形音義','ㄢˋ ㄅㄨˋ ㄐㄧㄡˋ ㄅㄢ','照步驟秩序進行','「部」非「步」','會考高頻：複習要按部就班'],
+      ['迫不及待','易錯形音義','ㄆㄛˋ ㄅㄨˋ ㄐㄧˊ ㄉㄞˋ','急切得無法等待','「及」非「急」','會考高頻：迫不及待拆開禮物'],
+      ['墨守成規','易錯形音義','ㄇㄛˋ ㄕㄡˇ ㄔㄥˊ ㄍㄨㄟ','固守舊法不知變通','「墨」非「默」','會考高頻：不可墨守成規'],
+      ['名列前茅','易錯形音義','ㄇㄧㄥˊ ㄌㄧㄝˋ ㄑㄧㄢˊ ㄇㄠˊ','成績或名次排在前面','「茅」草部，非「矛」','會考高頻：模擬考名列前茅'],
+      ['穿鑿附會','易錯形音義','ㄔㄨㄢ ㄗㄠˊ ㄈㄨˋ ㄏㄨㄟˋ','牽強解釋拉扯關係','「鑿」讀ㄗㄠˊ非ㄗㄨㄛˋ','會考高頻：切忌穿鑿附會'],
+      ['草菅人命','易錯形音義','ㄘㄠˇ ㄐㄧㄢ ㄖㄣˊ ㄇㄧㄥˋ','輕視人命如野草','「菅」讀ㄐㄧㄢ非ㄍㄨㄢˇ','111年：高官草菅人命'],
+      ['餺飥','易錯形音義','ㄅㄛˊ ㄊㄨㄛ','古代的湯餅、麵食','罕見形聲字注意讀音','115年：侵曉必購餺飥以祭'],
+      ['鏨','易錯形音義','ㄗㄢˋ','用工具雕鑿金石','易誤讀為「斬」','115年：石可碎，鐵可鏨'],
+      ['悁悁','易錯形音義','ㄩㄢ ㄩㄢ','憤怒、憂鬱的樣子','易誤讀為「捐」','會考高頻：心中悁悁不平'],
+      ['蹉跌','易錯形音義','ㄘㄨㄛ ㄉㄧㄝˊ','失足、失誤挫敗','「蹉」讀ㄘㄨㄛ','會考高頻：偶有蹉跌切勿氣餒'],
+      ['剛愎自用','易錯形音義','ㄍㄤ ㄅㄧˋ ㄗˋ ㄩㄥˋ','固執己見不聽勸告','「愎」讀ㄅㄧˋ非ㄈㄨˋ','會考高頻：領袖不可剛愎自用'],
+      ['稗官野史','易錯形音義','ㄅㄞˋ ㄍㄨㄢ ㄧㄝˇ ㄕˇ','民間流傳的雜記故事','「稗」讀ㄅㄞˋ非ㄅㄧˋ','111年：《清稗類鈔》'],
+      ['緋聞','易錯形音義','ㄈㄟ ㄨㄣˊ','男女感情的傳聞','「緋」讀ㄈㄟ非ㄈㄟˇ','會考高頻：澄清緋聞'],
+      ['剖析','易錯形音義','ㄆㄡˇ ㄒㄧ','分析解剖事理','「剖」讀ㄆㄡˇ非ㄆㄡ','會考高頻：層層剖析案情'],
+      ['瞠目結舌','易錯形音義','ㄔㄥ ㄇㄨˋ ㄐㄧㄝˊ ㄕㄜˊ','驚訝得說不出話','「瞠」讀ㄔㄥ非ㄊㄤˊ','會考高頻：魔術令人瞠目結舌'],
+      ['戛然而止','易錯形音義','ㄐㄧㄚˊ ㄖㄢˊ ㄦˊ ㄓˇ','聲音突然停止','「戛」讀ㄐㄧㄚˊ非ㄍㄚ','會考高頻：樂聲戛然而止'],
+      ['雋永','易錯形音義','ㄐㄩㄢˋ ㄩㄥˇ','言語文章意味深長','「雋」讀ㄐㄩㄢˋ非ㄐㄩㄣˋ','會考高頻：文章韻味雋永'],
+      ['鞭辟入裡','易錯形音義','ㄅㄧㄢ ㄆㄧˋ ㄖㄨˋ ㄌㄧˇ','分析深刻切中要害','「辟」讀ㄆㄧˋ，非「闢」','會考高頻：評論鞭辟入裡'],
+      ['如法炮製','易錯形音義','ㄖㄨˊ ㄈㄚˇ ㄆㄠˊ ㄓˋ','照現成方法仿製','「炮」讀ㄆㄠˊ非ㄆㄠˋ','會考高頻：依樣如法炮製'],
+      ['病入膏肓','易錯形音義','ㄅㄧㄥˋ ㄖㄨˋ ㄍㄠ ㄏㄨㄤ','病重難以救治','「肓」讀ㄏㄨㄤ非ㄇㄤˊ','會考高頻：積弊已病入膏肓'],
+      ['良莠不齊','易錯形音義','ㄌㄧㄤˊ ㄧㄡˇ ㄅㄨˋ ㄑㄧˊ','好壞參雜不整齊','「莠」讀ㄧㄡˇ非ㄒㄧㄡˋ','會考高頻：網路資訊良莠不齊'],
+      ['提綱挈領','易錯形音義','ㄊㄧˊ ㄍㄤ ㄑㄧㄝˋ ㄌㄧㄥˇ','抓住要點簡明扼要','「挈」讀ㄑㄧㄝˋ非ㄑㄧˋ','會考高頻：筆記要提綱挈領'],
+      ['膾炙人口','易錯形音義','ㄎㄨㄞˋ ㄓˋ ㄖㄣˊ ㄎㄡˇ','詩文美味廣受讚賞','「膾」讀ㄎㄨㄞˋ非ㄏㄨㄟˋ','會考高頻：經典歌曲膾炙人口'],
+      ['鬼鬼祟祟','易錯形音義','ㄍㄨㄟˇ ㄍㄨㄟˇ ㄙㄨㄟˋ ㄙㄨㄟˋ','舉止隱密不正大光明','「祟」非「崇」','會考高頻：門外有人鬼鬼祟祟'],
+      ['肆無忌憚','易錯形音義','ㄙˋ ㄨˊ ㄐㄧˋ ㄉㄢˋ','放肆毫無顧忌','「憚」心部，非「彈」','會考高頻：詐騙集團肆無忌憚'],
+      ['一蹴可幾','易錯形音義','ㄧ ㄘㄨˋ ㄎㄜˇ ㄐㄧ','一步就能達到（常配否定）','「蹴」讀ㄘㄨˋ非ㄐㄧㄡˋ','會考高頻：成功非一蹴可幾'],
+      ['鍥而不捨','易錯形音義','ㄑㄧㄝˋ ㄦˊ ㄅㄨˋ ㄕㄜˇ','堅持不懈雕刻不止','「鍥」讀ㄑㄧㄝˋ非ㄑㄧˋ','會考高頻：鍥而不捨終能成功'],
+      ['同仇敵愾','易錯形音義','ㄊㄨㄥˊ ㄔㄡˊ ㄉㄧˊ ㄎㄞˋ','團結一致對抗敵人','「愾」讀ㄎㄞˋ非ㄍㄞˋ','會考高頻：全國上下同仇敵愾'],
+      ['自怨自艾','易錯形音義','ㄗˋ ㄩㄢˋ ㄗˋ ㄧˋ','悔恨並自我改正（今多指怨嘆）','「艾」讀ㄧˋ非ㄞˋ','會考高頻：別總是自怨自艾'],
+
+      // --- 望文生義成語 (45) ---
+      ['庸庸碌碌','望文生義成語','ㄩㄥ ㄩㄥ ㄌㄨˋ ㄌㄨˋ','平庸無作為（貶義）','絕非「非常忙碌」！','112年：不願庸庸碌碌度日'],
+      ['汗牛充棟','望文生義成語','ㄏㄢˋ ㄋㄧㄡˊ ㄔㄨㄥ ㄉㄨㄥˋ','形容藏書極多','絕非「流很多汗」！','110年：家中藏書汗牛充棟'],
+      ['不置可否','望文生義成語','ㄅㄨˋ ㄓˋ ㄎㄜˇ ㄈㄡˇ','不表贊成也不表反對','並非「明確反對」或「明確指示」','114年：長官對此不置可否'],
+      ['不以為意','望文生義成語','ㄅㄨˋ ㄧˇ ㄨㄟˊ ㄧˋ','不放在心上、毫不在乎','常與「不以為然(不贊成)」混淆','114年：表面不在乎，心裡不以為意(誤)'],
+      ['不言而喻','望文生義成語','ㄅㄨˋ ㄧㄢˊ ㄦˊ ㄩˋ','不用說出來就能明白','並非「說不出來」！','114年：道理不言而喻'],
+      ['不可名狀','望文生義成語','ㄅㄨˋ ㄎㄜˇ ㄇㄧㄥˊ ㄓㄨㄤˋ','無法用言語形容描繪','「名」＝說出、形容','114年：戰爭場面慘烈不可名狀'],
+      ['差強人意','望文生義成語','ㄔㄚ ㄑㄧㄤˊ ㄖㄣˊ ㄧˋ','大體上還能讓人滿意','並非「讓人很不滿意」！','會考高頻：這次表現尚稱差強人意'],
+      ['首當其衝','望文生義成語','ㄕㄡˇ ㄉㄤ ㄑㄧˊ ㄔㄨㄥ','最先受到衝擊或災難','並非「衝鋒陷陣當領頭羊」！','會考高頻：颱風登陸東海岸首當其衝'],
+      ['炙手可熱','望文生義成語','ㄓˋ ㄕㄡˇ ㄎㄜˇ ㄖㄜˋ','氣勢權勢極盛（多含貶義）','並非「商品很熱門搶手」','會考高頻：權臣當道一時炙手可熱'],
+      ['前倨後恭','望文生義成語','ㄑㄧㄢˊ ㄐㄩˋ ㄏㄡˋ ㄍㄨㄥ','先傲慢後恭敬，形容勢利眼','貶義詞，不可形容謙和有禮','110年：不可前倨後恭'],
+      ['曾幾何時','望文生義成語','ㄘㄥˊ ㄐㄧˇ ㄏㄜˊ ㄕˊ','才過沒多久（感嘆變遷）','表時間極短，非「很久以前」','110年：曾幾何時家鄉已變'],
+      ['先入為主','望文生義成語','ㄒㄧㄢ ㄖㄨˋ ㄨㄟˊ ㄓㄨˇ','先聽進去的成為主觀成見','並非「先進入車廂搶座位」！','110年：看人不可先入為主'],
+      ['幡然悔悟','望文生義成語','ㄈㄢ ㄖㄢˊ ㄏㄨㄟˇ ㄨˋ','徹底改變態度真心悔改','「幡然」＝迅速徹底改變','112年：經過教訓後幡然悔悟'],
+      ['若即若離','望文生義成語','ㄖㄨㄛˋ ㄐㄧˊ ㄖㄨㄛˋ ㄌㄧˊ','關係忽近忽遠、不明朗','不可形容「惡意丟棄寵物」','112年：兩人態度若即若離'],
+      ['急公好義','望文生義成語','ㄐㄧˊ ㄍㄨㄥ ㄏㄠˋ ㄧˋ','熱心公益、樂於助人','「急」＝熱心，非「性急沒耐性」！','112年：他向來急公好義'],
+      ['目無全牛','望文生義成語','ㄇㄨˋ ㄨˊ ㄑㄩㄢˊ ㄋㄧㄡˊ','技藝純熟出神入化（庖丁解牛）','褒義！絕非「缺乏全局觀」','會考高頻：外科醫師技術目無全牛'],
+      ['安土重遷','望文生義成語','ㄢ ㄊㄨˇ ㄓㄨㄥˋ ㄑㄧㄢ','安居故土不願輕易搬遷','「重」讀ㄓㄨㄥˋ＝看重、不輕易','會考高頻：老農夫安土重遷'],
+      ['文不加點','望文生義成語','ㄨㄣˊ ㄅㄨˋ ㄐㄧㄚ ㄉㄧㄢˇ','文思敏捷一氣呵成不用修改','「點」＝塗改，非「不加標點符號」！','會考高頻：他寫作才思敏捷文不加點'],
+      ['七月流火','望文生義成語','ㄑㄧ ㄩㄝˋ ㄌㄧㄡˊ ㄏㄨㄛˇ','夏去秋來天氣轉涼','「火」指大火星西沉，非炎熱！','會考高頻：七月流火暑氣漸消'],
+      ['空穴來風','望文生義成語','ㄎㄨㄥ ㄒㄩㄝˋ ㄌㄞˊ ㄈㄥ','傳聞並非完全沒有根據','原意是「事出有因」，常誤作毫無根據','會考高頻：這消息絕非空穴來風'],
+      ['明日黃花','望文生義成語','ㄇㄧㄥˊ ㄖˋ ㄏㄨㄤˊ ㄏㄨㄚ','比喻過時的事物','指重陽節過後的菊花，非「昨日黃花」','會考高頻：舊款手機已成明日黃花'],
+      ['不刊之論','望文生義成語','ㄅㄨˋ ㄎㄢ ㄓ ㄌㄨㄣˋ','正確不可更改的言論','「刊」＝刪改，非「不能刊登」！','會考高頻：先賢名言實乃不刊之論'],
+      ['登堂入室','望文生義成語','ㄉㄥ ㄊㄤˊ ㄖㄨˋ ㄕˋ','學問技藝循序漸進達到高深','褒義，非「小偷闖空門」','會考高頻：他的琴藝已登堂入室'],
+      ['具體而微','望文生義成語','ㄐㄩˋ ㄊㄧˇ ㄦˊ ㄨㄟ','規模雖小但五臟俱全','「具體」＝形體完備，非「很微小」','會考高頻：這座小博物館具體而微'],
+      ['美輪美奐','望文生義成語','ㄇㄟˇ ㄌㄨㄣˊ ㄇㄟˇ ㄏㄨㄢˋ','形容建築物高大華美','只用於「建築」，不可形容服裝美食！','會考高頻：新落成的歌劇院美輪美奐'],
+      ['罄竹難書','望文生義成語','ㄑㄧㄥˋ ㄓㄨˊ ㄋㄢˊ ㄕㄨ','形容罪惡多得寫不完','貶義詞！不可形容「好人好事」','會考高頻：這名罪犯惡行罄竹難書'],
+      ['始作俑者','望文生義成語','ㄕˇ ㄗㄨㄛˋ ㄩㄥˇ ㄓㄜˇ','開創壞風氣的頭號人物','貶義詞！不可形容好活動發起人','會考高頻：他是這場亂象的始作俑者'],
+      ['推波助瀾','望文生義成語','ㄊㄨㄟ ㄅㄛ ㄓㄨˋ ㄌㄢˊ','助長壞事聲勢擴大','貶義詞！不可形容熱心幫忙','會考高頻：謠言在網民推波助瀾下擴大'],
+      ['無所不為','望文生義成語','ㄨˊ ㄙㄨㄛˇ ㄅㄨˋ ㄨㄟˊ','什麼壞事都幹得出來','貶義詞！常與「無所不能」混淆','會考高頻：貪官為了私利無所不為'],
+      ['彈冠相慶','望文生義成語','ㄊㄢˊ ㄍㄨㄢ ㄒㄧㄤ ㄑㄧㄥˋ','壞人得意準備做官互相慶賀','今多含貶義，慎用！','會考高頻：奸臣得勢後群小彈冠相慶'],
+      ['瓜田李下','望文生義成語','ㄍㄨㄚ ㄊㄧㄢˊ ㄌㄧˇ ㄒㄧㄚˋ','容易引起嫌疑的場合','指避嫌，非「田園風光」','會考高頻：處事須避開瓜田李下之嫌'],
+      ['望其項背','望文生義成語','ㄨㄤˋ ㄑㄧˊ ㄒㄧㄤˋ ㄅㄟˋ','能夠趕得上（多用於否定句）','常作「難以望其項背」＝差距極大','會考高頻：他的成就令同儕難以望其項背'],
+      ['相敬如賓','望文生義成語','ㄒㄧㄤ ㄐㄧㄥˋ ㄖㄨˊ ㄅㄧㄣ','專指夫妻互相敬重如賓客','只用於夫妻，不可用於朋友師生！','會考高頻：爸媽結婚三十年仍相敬如賓'],
+      ['破鏡重圓','望文生義成語','ㄆㄛˋ ㄐㄧㄥˋ ㄔㄨㄥˊ ㄩㄢˊ','專指夫妻失散或離異後復合','不可用於普通同學吵架和好！','會考高頻：兩人歷經波折終於破鏡重圓'],
+      ['莫逆之交','望文生義成語','ㄇㄛˋ ㄋㄧˋ ㄓ ㄐㄧㄠ','心意相投的知心好友','「莫逆」＝沒有違逆，褒義！','會考高頻：兩人相識半生已是莫逆之交'],
+      ['忘年之交','望文生義成語','ㄨㄤˋ ㄋㄧㄢˊ ㄓ ㄐㄧㄠ','不拘年齡輩分的好朋友','指老少相交，非「忘記年齡」','會考高頻：爺爺與小孫子鄰居成忘年之交'],
+      ['付諸東流','望文生義成語','ㄈㄨˋ ㄓㄨ ㄉㄨㄥ ㄌㄧㄡˊ','心血希望全部落空消逝','「諸」＝之於','會考高頻：一時大意讓努力付諸東流'],
+      ['揚湯止沸','望文生義成語','ㄧㄤˊ ㄊㄤ ㄓˇ ㄈㄟˋ','比喻治標不治本','反義詞為「釜底抽薪」','會考高頻：此舉無異揚湯止沸'],
+      ['抽絲剝繭','望文生義成語','ㄔㄡ ㄙ ㄅㄛ ㄐㄧㄢˇ','形容分析事物由淺入深層層剖析','常用於敘事筆法或辦案','111年：以抽絲剝繭方式鋪敘'],
+      ['近鄉情怯','望文生義成語','ㄐㄧㄣˋ ㄒㄧㄤ ㄑㄧㄥˊ ㄑㄧㄝˋ','久別返鄉既期待又忐忑的心情','並非「害怕家鄉」','111年：駛向久別之地近鄉情怯'],
+      ['尋幽訪勝','望文生義成語','ㄒㄩㄣˊ ㄧㄡ ㄈㄤˇ ㄕㄥˋ','探訪幽靜美麗的名勝古蹟','「勝」＝名勝風景','111年：現代人無暇尋幽訪勝'],
+      ['赫赫之名','望文生義成語','ㄏㄜˋ ㄏㄜˋ ㄓ ㄇㄧㄥˊ','顯赫盛大的名聲','113年提醒名高易招禍','113年：愛身者不貴赫赫之名'],
+      ['無用之用','望文生義成語','ㄨˊ ㄩㄥˋ ㄓ ㄩㄥˋ','看似無用反能保全自我的大用','典出《莊子》散木寓言','110年：無用之用，是為大用'],
+      ['一傅眾咻','望文生義成語','ㄧ ㄈㄨˋ ㄓㄨㄥˋ ㄒㄧㄡ','一人教導眾人干擾，難有成效','強調學習環境的重要','會考高頻：環境嘈雜如一傅眾咻'],
+      ['杯弓蛇影','望文生義成語','ㄅㄟ ㄍㄨㄥ ㄕㄜˊ ㄧㄥˇ','將虛幻誤當真實而疑神疑鬼','形容過度恐懼多疑','會考高頻：別自己嚇自己杯弓蛇影'],
+
+      // --- 文言實虛詞 (40) ---
+      ['客','文言實虛詞','ㄎㄜˋ','動詞，作客、客居他鄉','名詞轉動詞用法','115年：嘗從余客荔城'],
+      ['過','文言實虛詞','ㄍㄨㄛˋ','名詞「過失」／動詞「經過」','須依上下文判斷詞性','115年：傳之亦所以志余過也'],
+      ['見','文言實虛詞','ㄐㄧㄢˋ','助詞，表「被動」（相當於「被」）','會考第一高頻虛詞！','115年：不見察／113年：以涎見覓'],
+      ['去','文言實虛詞','ㄑㄩˋ','動詞，離開（非前往）','古今詞義相反陷阱！','115年：故臣將去君，遂去之燕'],
+      ['之','文言實虛詞','ㄓ','動詞「前往」／代詞「他」／助詞「的」','一詞多義必考','115年：遂去之燕／余止之'],
+      ['亡','文言實虛詞','ㄨㄤˊ','動詞，遺失、逃亡','非僅指「死亡」','113年：其母亡布八尋／111年：馬亡入胡'],
+      ['信','文言實虛詞','ㄒㄧㄣˋ','名詞「守信」／副詞「確實、隨意」','「信馬」＝隨意讓馬走','115年：守夜不失時者信也'],
+      ['坐','文言實虛詞','ㄗㄨㄛˋ','動詞，因罪受罰、獲罪','古代法律專用語','113年：王宮失盜而坐乙'],
+      ['其','文言實虛詞','ㄑㄧˊ','代詞「他的」／語氣詞「難道」','句首常表反問或祈使','111年：其何不為福乎'],
+      ['易','文言實虛詞','ㄧˋ','動詞，更換、改變（或形容詞「容易」）','「易柱」「易節」皆為更換','114年：是如易柱，須得大木'],
+      ['猶','文言實虛詞','ㄧㄡˊ','副詞「仍然」／動詞「好像」','「猶」前常為斷句點！','115年：君猶日瀹而食之／113年：猶射者'],
+      ['嘗','文言實虛詞','ㄔㄤˊ','副詞，曾經','敘事時間詞，非品嘗','115年：嘗從余客荔城'],
+      ['遂','文言實虛詞','ㄙㄨㄟˋ','副詞，於是、就','承接連詞高頻字','115年：遂去之燕／111年：遂厚賞循王'],
+      ['乃','文言實虛詞','ㄋㄞˇ','副詞「於是、才」／判斷詞「是」','「乃魏泰所為」＝是','113年：乃復召江乙／114年：乃魏泰所為'],
+      ['悉','文言實虛詞','ㄒㄧ','副詞，全部、都','相當於「皆、盡」','110年：豈可悉信前人之說'],
+      ['如','文言實虛詞','ㄖㄨˊ','動詞，前往、到（後接地點）','「使如京師」＝派去京城','110年：厚饋之，使如京師'],
+      ['卒','文言實虛詞','ㄗㄨˊ','副詞，終於、最終','「後卒為名臣」＝最後','115年：後卒為名臣'],
+      ['致','文言實虛詞','ㄓˋ','動詞，禮讓、交還、招致','「致右」＝禮讓右座','112年：弗勝，致右焉／有術以致人'],
+      ['訓','文言實虛詞','ㄒㄩㄣˋ','名詞，典範、準則','同「不足為訓」之訓','112年：知賢而讓，可以為訓矣'],
+      ['尤','文言實虛詞','ㄧㄡˊ','副詞「特別、尤其」／動詞「責怪」','「怨天尤人」＝責怪','會考高頻：尤為珍貴'],
+      ['刈','文言實虛詞','ㄧˋ','動詞，割取、收割','易誤讀為「艾」','110年：見人盜刈其禾'],
+      ['爨','文言實虛詞','ㄘㄨㄢˋ','動詞，升火煮食','筆畫多常考字義','113年：吳人有燒桐以爨者'],
+      ['繅','文言實虛詞','ㄙㄠ','動詞，煮繭抽絲','「繅絲」專用語','113年：使女工繅之以為美錦'],
+      ['輦','文言實虛詞','ㄋㄧㄢˇ','名詞，人拉的車子','「引輦」＝拉車','112年：茲鄭引輦上高梁'],
+      ['輟','文言實虛詞','ㄔㄨㄛˋ','動詞，停止、中斷','「輟學」「輟歌」','114年：爾何輟歌之遽乎'],
+      ['延譽','文言實虛詞','ㄧㄢˊ ㄩˋ','替人傳揚美名、稱讚推薦','「延」＝傳揚','115年：遂為之延譽'],
+      ['蓋','文言實虛詞','ㄍㄞˋ','連詞，因為、原來是（或發語詞）','句首常引出原因！','113年：蓋張氏平生貸粟與人'],
+      ['或','文言實虛詞','ㄏㄨㄛˋ','代詞，有人、有的人（非「或者」）','文言超高頻陷阱！','115年：或問世間何物最硬'],
+      ['顧','文言實虛詞','ㄍㄨˋ','動詞「回頭看、拜訪」／副詞「反而」','「三顧茅廬」＝拜訪','會考高頻：顧念舊情'],
+      ['殆','文言實虛詞','ㄉㄞˋ','副詞「大概、幾乎」／形容詞「危險」','「思而不學則殆」＝危險','會考高頻：百戰不殆'],
+      ['固','文言實虛詞','ㄍㄨˋ','副詞「本來、當然」／形容詞「堅固」','「固然」「固辭」','會考高頻：人固有一死'],
+      ['微','文言實虛詞','ㄨㄟˊ','連詞「如果沒有」／形容詞「微小」','「微斯人，吾誰與歸」','會考高頻：微服出巡'],
+      ['徒','文言實虛詞','ㄊㄨˊ','副詞「只、白白地」／名詞「同黨」','「徒勞無功」＝白白地','會考高頻：家徒四壁'],
+      ['咸','文言實虛詞','ㄒㄧㄢˊ','副詞，全部、都','同「悉、皆」','會考高頻：村中聞有此人，咸來問訊'],
+      ['遽','文言實虛詞','ㄐㄩˋ','副詞，立刻、突然、竟然','「何遽不為福」＝怎麼就','111年：此何遽不為福乎'],
+      ['詰','文言實虛詞','ㄐㄧㄝˊ','動詞，追問、責問','「詰問」＝追問','115年：或詰秋夏諸水並入何以受之'],
+      ['黜','文言實虛詞','ㄔㄨˋ','動詞，罷免官職、貶退','「黜免」','113年：請於王而黜之'],
+      ['厚饋','文言實虛詞','ㄏㄡˋ ㄎㄨㄟˋ','豐厚的贈禮或資助','「饋」＝贈送','110年：開奇其才，厚饋之'],
+      ['誑','文言實虛詞','ㄎㄨㄤˊ','動詞，欺騙、說謊','易誤讀為「狂」','111年：伍子胥乃誑曰'],
+      ['疾澍','文言實虛詞','ㄐㄧˊ ㄕㄨˋ','突然降下的大雨','「澍」＝及時雨','112年：忽然疾澍澎湃'],
+
+      // --- 應用文與常識 (25) ---
+      ['小女','應用文與常識','ㄒㄧㄠˇ ㄋㄩˇ','謙稱自己的女兒','尊稱他人女兒用「令嬡」','110年：小女的于歸之宴'],
+      ['于歸','應用文與常識','ㄩˊ ㄍㄨㄟ','專指女子出嫁','男娶用「完婚／授室」','110年：小女的于歸之宴'],
+      ['家父','應用文與常識','ㄐㄧㄚ ㄈㄨˋ','謙稱自己的父親','口訣「家大舍小」','應用文：家父身體康健'],
+      ['家兄','應用文與常識','ㄐㄧㄚ ㄒㄩㄥ','謙稱自己的哥哥','不可說「舍兄」','應用文：家兄任職於銀行'],
+      ['舍弟','應用文與常識','ㄕㄜˋ ㄉㄧˋ','謙稱自己的弟弟','不可說「家弟」！','110年：舍弟近期要搬家'],
+      ['舍妹','應用文與常識','ㄕㄜˋ ㄇㄟˋ','謙稱自己的妹妹','不可說「家妹」','應用文：舍妹今年考高中'],
+      ['貴校','應用文與常識','ㄍㄨㄟˋ ㄒㄧㄠˋ','尊稱對方的學校','稱自己學校用「敝校」','110年：敝校蓬蓽生輝'],
+      ['足下','應用文與常識','ㄗㄨˊ ㄒㄧㄚˋ','對平輩的敬稱（相當於「您」）','絕非稱呼自己！','115年：足下面皮更老'],
+      ['獻醜','應用文與常識','ㄒㄧㄢˋ ㄔㄡˇ','謙詞，自謙才疏學淺出醜','只能用在自己身上','113年：不嫌棄我就獻醜了'],
+      ['淺見','應用文與常識','ㄑㄧㄢˇ ㄐㄧㄢˋ','謙詞，自謙淺薄的見解','不可用來稱呼來賓意見！','113年：這只是我的淺見'],
+      ['薄酌','應用文與常識','ㄅㄛˊ ㄓㄨㄛˊ','謙詞，自謙簡陋的酒菜宴席','主人自謙用，客人不可說','113年：略備薄酌敬請光臨'],
+      ['承讓','應用文與常識','ㄔㄥˊ ㄖㄤˋ','謙詞，勝者對敗者說蒙您相讓','亞軍不可對冠軍說承讓！','113年：冠軍謙稱承讓了'],
+      ['版築有功','應用文與常識','ㄅㄢˇ ㄓㄨˊ ㄧㄡˇ ㄍㄨㄥ','祝賀建築業、營造業題辭','不可贈給家具店！','112年：建築公司版築有功'],
+      ['仁心仁術','應用文與常識','ㄖㄣˊ ㄒㄧㄣ ㄖㄣˊ ㄕㄨˋ','讚美醫院、醫師醫德醫術','同義：杏林春暖、華佗再世','112年：健康醫院仁心仁術'],
+      ['桃李滿門','應用文與常識','ㄊㄠˊ ㄌㄧˇ ㄇㄢˇ ㄇㄣˊ','祝賀學校、老師學生眾多','同義：春風化雨、杏壇之光','112年：快樂國小桃李滿門'],
+      ['貴客盈門','應用文與常識','ㄍㄨㄟˋ ㄎㄜˋ ㄧㄥˊ ㄇㄣˊ','祝賀飯店、餐廳、商店賓客雲集','同義：近悅遠來、高朋滿座','112年：幸福大飯店貴客盈門'],
+      ['弄璋之喜','應用文與常識','ㄋㄨㄥˋ ㄓㄤ ㄓ ㄒㄧˇ','祝賀生男孩的題辭','「璋」＝玉器；生女用「弄瓦」','應用文：恭賀生子弄璋之喜'],
+      ['喬遷之喜','應用文與常識','ㄑㄧㄠˊ ㄑㄧㄢ ㄓ ㄒㄧˇ','祝賀搬家、新居落成','同義：鶯遷喬木、里仁為美','應用文：賀新居喬遷之喜'],
+      ['金風','應用文與常識','ㄐㄧㄣ ㄈㄥ','秋風（五行中秋屬金）','春＝東風、夏＝薰風、冬＝朔風','114年：金風盪，飄動桂枝香'],
+      ['杏壇／杏林','應用文與常識','ㄒㄧㄥˋ ㄊㄢˊ／ㄌㄧㄣˊ','杏壇＝教育界；杏林＝醫界','會考最愛考一字之差！','應用文：杏壇春暖／杏林之光'],
+      ['仄起平收','應用文與常識','ㄗㄜˋ ㄑㄧˇ ㄆㄧㄥˊ ㄕㄡ','對聯格律：上聯尾字仄聲，下聯尾字平聲','仄＝三四聲；平＝一二聲','111年：甕裡乾坤大(上)／清樽日月長(下)'],
+      ['小梁州','應用文與常識','ㄒㄧㄠˇ ㄌㄧㄤˊ ㄓㄡ','元曲的「曲牌名」（非題目）','元曲特色為一韻到底','114年：貫雲石〈小梁州〉秋'],
+      ['象形／指事','應用文與常識','ㄒㄧㄤˋ ㄒㄧㄥˊ／ㄓˇ ㄕˋ','獨體造字法：象形畫實物，指事加抽象符號','象形：日月木；指事：本末刃','六書：日(象形)／本(指事)'],
+      ['會意／形聲','應用文與常識','ㄏㄨㄟˋ ㄧˋ／ㄒㄧㄥˊ ㄕㄥ','合體造字法：會意合義，形聲＝形符＋聲符','漢字八成以上為形聲字','六書：休(會意)／江(形聲)'],
+      ['桃符／艾人','應用文與常識','ㄊㄠˊ ㄈㄨˊ／ㄞˋ ㄖㄣˊ','桃符＝春節門聯前身；艾人＝端午節懸掛艾草','節慶時間軸考點','111年：自元日至端午以來']
+    ];
+    const VOCAB_DATA = VOCAB_RAW.map((r, i) => ({
+      id: 'v' + String(i + 1).padStart(3, '0'),
+      word: r[0], cat: r[1], zy: r[2], def: r[3], trap: r[4], ex: r[5]
+    }));
+
+    // =========================================================================
+    // 6. TAB 4 DATA: 6 INTERACTIVE 60-SECOND MINI-COURSES
+    // =========================================================================
+    const LESSONS_DATA = [
+      { icon:'📜', title:'文言文「主語省略」與斷句秒殺法', sub:'60 秒搞定會考最愛考的人物與斷句陷阱',
+        steps:[
+          '【觀念 1】文言文超愛省略主語！讀到動詞（如「後卒為名臣」）時，一定要往前確認是「誰」做的動作。',
+          '【觀念 2】斷句兩大法寶：① 句尾語氣詞「也、矣、乎、哉」後幾乎必斷；② 譬喻詞「猶（好像）」前必停頓！',
+          '【實戰心法】看到「……者，是……也」就是標準判斷句，中間逗號穩穩切下去！'
+        ],
+        quiz:{ q:'⏸️ 課中暫停闖關：下列「猶」字前後斷句何者正確？', opts:['(A) 夫學者之欲至於聖賢猶射者，之求中夫正鵠也。','(B) 夫學者之欲至於聖賢，猶射者之求中夫正鵠也。'], ans:1, exp:'答對了！「猶」前停頓，前後形成完美對稱！' }
+      },
+      { icon:'🏮', title:'應用文「稱謂與題辭」速記口訣', sub:'家大舍小、貴人敝己，3 秒零失分',
+        steps:[
+          '【稱謂口訣】稱自己長輩用「家」（家父、家兄）；稱自己晚輩用「舍」（舍弟、舍妹）；稱女兒用「小女」。',
+          '【謙敬口訣】尊稱對方用「貴」（貴校）；謙稱自己用「敝」（敝校）。謙詞（獻醜、淺見、薄酌）絕不可用來稱對方！',
+          '【高頻題辭】建築用「版築有功」、醫院用「仁心仁術」、學校用「桃李滿門」、飯店用「貴客盈門」。'
+        ],
+        quiz:{ q:'⏸️ 課中暫停闖關：贈匾額給新開幕的「建築營造公司」，應用哪個題辭？', opts:['(A) 版築有功','(B) 桃李滿門'], ans:0, exp:'太棒了！「版築」正是古代築牆建屋工程，專用於建築營造業！' }
+      },
+      { icon:'🌸', title:'近體詩「格律、對仗與季節判斷」破題術', sub:'曲牌不是題目！一秒抓出春夏秋冬',
+        steps:[
+          '【元曲陷阱】〈小梁州〉秋中，「小梁州」是曲牌名，「秋」才是題目！且元曲特色為一韻到底。',
+          '【對聯格律】上聯尾字必須是「仄聲（三、四聲）」，下聯尾字必須是「平聲（一、二聲）」，口訣「仄起平收」。',
+          '【季節密碼】春＝東風、桃花；夏＝薰風、荷花；秋＝金風、菊花、桂花；冬＝朔風、梅花、霜雪。'
+        ],
+        quiz:{ q:'⏸️ 課中暫停闖關：「甕裡乾坤大／清樽日月長」哪一句是上聯？', opts:['(A) 甕裡乾坤大（大為仄聲）','(B) 清樽日月長（長為平聲）'], ans:0, exp:'賓果！仄起平收，「大」是四聲仄聲，穩穩當上聯！' }
+      },
+      { icon:'✍️', title:'六書造字（象形／指事／會意／形聲）辨識法', sub:'先分獨體合體，3 秒判出正確六書',
+        steps:[
+          '【第一步：看獨體或合體】拆不開的獨體字只有兩種：畫具體實物＝象形（日、月、木）；加抽象符號＝指事（本、末、刃）。',
+          '【第二步：合體字看聲符】兩個字合起來表新意義＝會意（人倚木＝休、日月＝明）。',
+          '【第三步：形聲字最多】一邊表意義（形符）、一邊表讀音（聲符）＝形聲（江、河、梅、清），佔漢字八成以上！'
+        ],
+        quiz:{ q:'⏸️ 課中暫停闖關：「休（人倚木休息）」與「江（水＋工聲）」分別屬於哪種造字法？', opts:['(A) 會意／形聲','(B) 象形／指事'], ans:0, exp:'完全正確！合體無聲符表意為會意，有形符與聲符為形聲！' }
+      },
+      { icon:'🧨', title:'【新】望文生義成語防雷指南', sub:'破解 6 大會考最常誤用成語陷阱',
+        steps:[
+          '【地雷 1】「不置可否」＝不表態（非反對）；「差強人意」＝大體上還算滿意（非很不滿意）！',
+          '【地雷 2】「首當其衝」＝最先遭受衝擊災難（非衝鋒領頭）；「炙手可熱」＝權勢極盛貶義（非商品熱賣）！',
+          '【地雷 3】「汗牛充棟」＝藏書極多（非流很多汗）；「前倨後恭」＝勢利眼（非謙和有禮）；「庸庸碌碌」＝平庸（非很忙）！'
+        ],
+        quiz:{ q:'⏸️ 課中暫停闖關：下列哪一句成語使用「完全正確」？', opts:['(A) 這次模擬考雖然沒滿分，但表現尚稱「差強人意」','(B) 體育課跑完八百公尺，全班熱得「汗牛充棟」'], ans:0, exp:'太神了！「差強人意」是尚能令人滿意；汗牛充棟只能形容藏書多！' }
+      },
+      { icon:'📊', title:'【新】雙重否定與圖表陷阱破題術', sub:'負負得正拆解否定詞＋三步驟看穿數據',
+        steps:[
+          '【否定詞算術】把句子裡的否定詞標上「－」號！例如「我不(－)反對(－)禁止手機」＝負負得正(＋)＝贊成禁止！',
+          '【圖表三步驟】① 先看標題與單位（萬擔 vs 百分比％）；② 找極值與轉折點（先升後降不等於直線下降）；③ 算出隱藏差額。',
+          '【防雷心法】像 112 年茶葉出口表：甲國出口量 1866 與 1900 都是 120 萬擔，但市占率從 100% 跌到 10%，代表總需求暴增且他國搶市！'
+        ],
+        quiz:{ q:'⏸️ 課中暫停闖關：若你「贊成戴安全帽」，應該勾選下列哪一句的「同意」？', opts:['(A) 我不反對戴安全帽','(B) 我反對不禁止戴安全帽'], ans:0, exp:'漂亮！「不反對」負負得正＝贊成！' }
+      }
+    ];
+
+    // =========================================================================
+    // 7. UTILITIES: SPEECH, COUNTDOWN, TOAST, MODAL, CLEAN DOWNLOAD
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function speakText(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-TW';
+        u.rate = state.speechRate;
+        const vs = window.speechSynthesis.getVoices();
+        const zh = vs.find(v => v.lang && v.lang.toLowerCase().includes('zh-tw')) ||
+                   vs.find(v => v.lang && v.lang.toLowerCase().includes('zh'));
+        if (zh) u.voice = zh;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function stopSpeech() {
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      showToast('⏹️ 已停止語音播放');
+    }
+
+    function toggleSpeechRate() {
+      state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
+      document.getElementById('speedBtn').textContent = state.speechRate === 0.75 ? '🐢 0.75x' : '🐇 1.0x';
+      showToast(state.speechRate === 0.75 ? '已切換 0.75x 慢速清晰語音' : '已切換 1.0x 標準語速');
+    }
+
+    function updateHeaderBadges() {
+      const diff = Math.ceil((new Date('2027-05-15T00:00:00+08:00') - new Date()) / 86400000);
+      document.getElementById('countdownBadge').textContent = diff > 0 ? `⏳ 距離 2027 會考 ${diff} 天` : '🎉 2027 會考加油！';
+      document.getElementById('streakBadge').textContent = `🔥 連勝 ${state.streak.count || 0} 天`;
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      if (window._flashTimer) { clearInterval(window._flashTimer); window._flashTimer = null; }
+      if (window._mockTimer) { clearInterval(window._mockTimer); window._mockTimer = null; }
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function closeModalBackdrop(e) {
+      if (e.target.id === 'modalOverlay') closeModal();
+    }
+
+    function generateBackupCode() {
+      try {
+        const payload = {
+          wrongQuiz: state.wrongQuiz,
+          streak: state.streak,
+          learnedVocab: state.learnedVocab,
+          wrongVocab: state.wrongVocab,
+          readDone: state.readDone,
+          quizStats: state.quizStats,
+          mockHistory: state.mockHistory
+        };
+        const json = JSON.stringify(payload);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return 'CAP2027CH::' + btoa(bin);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function copyBackupCode() {
+      const code = generateBackupCode();
+      const box = document.getElementById('backupOutBox');
+      if (box) {
+        box.value = code;
+        box.select();
+        box.setSelectionRange(0, 999999);
+        try {
+          document.execCommand('copy');
+          showToast('✅ 已複製進度備份碼！請妥善保存');
+        } catch (e) {
+          showToast('已產生備份碼，請長按文字框手動複製');
+        }
+      }
+    }
+
+    function restoreBackupCode() {
+      const inp = document.getElementById('backupInBox');
+      if (!inp) return;
+      const raw = inp.value.trim();
+      if (!raw.startsWith('CAP2027CH::')) {
+        showToast('⚠️ 格式錯誤：備份碼必須以 CAP2027CH:: 開頭');
+        return;
+      }
+      try {
+        const b64 = raw.slice('CAP2027CH::'.length);
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        const data = JSON.parse(json);
+        if (typeof data !== 'object' || !data) throw new Error('Invalid');
+
+        state.wrongQuiz = data.wrongQuiz || {};
+        state.streak = data.streak || { count: 0, lastDate: '' };
+        state.learnedVocab = Array.isArray(data.learnedVocab) ? data.learnedVocab : [];
+        state.wrongVocab = data.wrongVocab || {};
+        state.readDone = data.readDone || {};
+        state.quizStats = data.quizStats || defaultQuizStats();
+        state.mockHistory = Array.isArray(data.mockHistory) ? data.mockHistory : [];
+
+        writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+        writeLS(LS.STREAK, state.streak);
+        writeLS(LS.LEARNED_VOCAB, state.learnedVocab);
+        writeLS(LS.WRONG_VOCAB, state.wrongVocab);
+        writeLS(LS.READ_DONE, state.readDone);
+        writeLS(LS.QUIZ_STATS, state.quizStats);
+        writeLS(LS.MOCK_HISTORY, state.mockHistory);
+
+        updateHeaderBadges();
+        closeModal();
+        render();
+        showToast('🎉 學習進度已成功還原並即時同步！');
+      } catch (e) {
+        showToast('❌ 備份碼解析失敗，請確認是否完整貼上');
+      }
+    }
+
+    function openInstallModal() {
+      const currentCode = generateBackupCode();
+      openModal(`
+        <div class="modal-head">
+          <h3 style="margin:0;font-size:17px;font-weight:900;">📲 裝進手機 ＆ 💾 進度備份還原</h3>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          <div style="padding:12px;border-radius:15px;background:#eef2ff;border:1.5px solid #c7d2fe;">
+            <strong style="color:#3730a3;">💾 學習進度備份碼（換手機／防遺失）</strong>
+            <div style="font-size:11.5px;color:#4b5563;margin:4px 0 6px;">包含錯題本、155 組字詞進度、弱點診斷與模考紀錄：</div>
+            <textarea id="backupOutBox" class="backup-area" readonly>${currentCode}</textarea>
+            <button class="btn btn-purple btn-full" style="margin-top:6px;padding:8px;font-size:12.5px;" onclick="copyBackupCode()">📋 一鍵複製進度備份碼</button>
+          </div>
+          <div style="padding:12px;border-radius:15px;background:#f0fdfa;border:1.5px solid #99f6e4;">
+            <strong style="color:#0f766e;">🔄 還原學習進度</strong>
+            <textarea id="backupInBox" class="backup-area" style="margin-top:6px;" placeholder="請在此貼上 CAP2027CH:: 開頭的備份碼..."></textarea>
+            <button class="btn btn-mint btn-full" style="margin-top:6px;padding:8px;font-size:12.5px;" onclick="restoreBackupCode()">🔄 立即還原進度</button>
+          </div>
+          <div style="padding:12px;border-radius:15px;background:#e0f2fe;border:1.5px solid #bae6fd;">
+            <strong style="color:#075985;">🚀 4 步驟上線 GitHub Pages ＋ iPhone 桌面 App</strong><br/>
+            1. 點下方按鈕下載乾淨的 <code>index.html</code>。<br/>
+            2. 進入 GitHub 專案（如 <code>cap2027-chinese</code>）→ Add file → Upload files 拖曳上傳。<br/>
+            3. Settings → Pages → Branch 選 <code>main</code> 並 Save，等待 1 分鐘取得專屬網址。<br/>
+            4. 用 iPhone Safari 開啟網址 → 點「分享 ⬆️」→「加入主畫面」即完成！
+          </div>
+          <button class="btn btn-sky btn-full" onclick="downloadCleanHtml()">⬇️ 立即下載乾淨的 index.html</button>
+        </div>
+      `);
+    }
+
+    function downloadCleanHtml() {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        const mv = clone.querySelector('#mainView');
+        if (mv) mv.innerHTML = '';
+        const mo = clone.querySelector('#modalOverlay');
+        if (mo) mo.classList.remove('open');
+        clone.querySelectorAll('script[src]').forEach(s => s.remove());
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('✅ 已打包下載乾淨的 index.html！');
+      } catch (e) {
+        showToast('下載失敗，請再試一次');
+      }
+    }
+
+    // =========================================================================
+    // 8. ROUTER
+    // =========================================================================
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const active = document.getElementById('nav-' + tab);
+      if (active) active.classList.add('active');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+      const el = document.getElementById('mainView');
+      if (state.tab === 'quiz') renderQuiz(el);
+      else if (state.tab === 'reading') renderReading(el);
+      else if (state.tab === 'vocab') renderVocab(el);
+      else if (state.tab === 'lessons') renderLessons(el);
+      else renderDiag(el);
+    }
+
+    // =========================================================================
+    // 9. TAB 1: 🎯 刷題闖關 (42 題 + 雙層篩選 + 破案彈窗 + 每日 5 題快閃)
+    // =========================================================================
+    const CAT_PILLS = ['全部', '🔥 A++ 魔王題', '🔁 只練錯題', '📜 文言單題', '✍️ 形音義', '🏮 成語詞語', '📖 語文常識', '📊 圖表邏輯'];
+    const YEAR_PILLS = ['全年度', '115年', '114年', '113年', '112年', '111年', '110年'];
+
+    function setQuizCat(i) { state.quizCat = CAT_PILLS[i]; render(); }
+    function setQuizYear(i) { state.quizYear = YEAR_PILLS[i]; render(); }
+
+    function getFilteredQuiz() {
+      return QUIZ_DATA.filter(q => {
+        if (state.quizYear !== '全年度' && q.year !== state.quizYear) return false;
+        const c = state.quizCat;
+        if (c === '全部') return true;
+        if (c === '🔥 A++ 魔王題') return q.isBoss;
+        if (c === '🔁 只練錯題') return (state.wrongQuiz[q.id] || 0) > 0;
+        const clean = c.replace(/^[^\u4e00-\u9fff]+/, '');
+        return q.category === clean;
+      });
+    }
+
+    function pickQuizOpt(qid, idx) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (!q) return;
+      const firstTry = state.quizAns[qid] === undefined;
+      state.quizAns[qid] = idx;
+      if (firstTry) recordStat(q.category, idx === q.ans);
+      if (idx === q.ans) showToast('🎉 答對了！書童小柴給你按讚！');
+      else {
+        state.wrongQuiz[qid] = (state.wrongQuiz[qid] || 0) + 1;
+        writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+        showToast('💡 答錯了，已自動存進錯題本！');
+      }
+      render();
+    }
+
+    function openDetective(qid) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (!q) return;
+      const stepsHtml = q.steps.map(s => `<div style="padding:9px 11px;border-radius:12px;background:#fffbeb;border:1.5px solid #fde68a;font-size:13px;">${s}</div>`).join('');
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <div style="font-size:16px;font-weight:900;">🕵️‍♂️ 書童小柴・國文破案</div>
+            <div style="font-size:12px;font-weight:800;color:#0f766e;">${q.id} ｜ ${q.year} ｜ ${q.category}</div>
+          </div>
+          <button class="close-x" onclick="closeModal()">✕</button>
+        </div>
+        <div style="padding:10px 12px;border-radius:14px;background:#d1fae5;color:#065f46;font-size:13px;font-weight:800;margin-bottom:10px;">
+          ✅ 正確答案：${q.opts[q.ans]}
+        </div>
+        <div style="padding:10px 12px;border-radius:14px;background:#fee2e2;border:1.5px solid #fca5a5;color:#991b1b;font-size:13px;font-weight:700;margin-bottom:10px;">
+          ⚠️ 陷阱雷達：${q.trap}
+        </div>
+        <div class="flex-between mb-2">
+          <span style="font-size:13px;font-weight:900;color:#92400e;">🎯 解題技巧步驟</span>
+          <button class="btn btn-amber btn-sm" onclick="speakDetective('${q.id}')">🔊 語音教學</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">${stepsHtml}</div>
+        <div style="padding:10px 12px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0;font-size:13px;color:#4b5563;">
+          <strong>📖 解析：</strong>${q.exp}
+        </div>
+      `);
+    }
+
+    function speakDetective(qid) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (q) speakText(`陷阱提醒：${q.trap}。解題步驟：${q.steps.join('。')}。${q.exp}`);
+    }
+
+    function speakQuizQ(qid) {
+      const q = QUIZ_DATA.find(x => x.id === qid);
+      if (q) speakText(q.q);
+    }
+
+    function renderQuiz(el) {
+      const list = getFilteredQuiz();
+      const catRow = CAT_PILLS.map((p, i) => `<button class="pill ${state.quizCat === p ? 'active' : ''}" onclick="setQuizCat(${i})">${p}</button>`).join('');
+      const yearRow = YEAR_PILLS.map((p, i) => `<button class="pill ${state.quizYear === p ? 'year-active' : ''}" onclick="setQuizYear(${i})">${p}</button>`).join('');
+
+      let cards = '';
+      if (!list.length) {
+        cards = `<div class="clay-card" style="text-align:center;padding:28px 16px;">
+          <div style="font-size:36px;">🐕✨</div>
+          <div style="font-weight:900;margin-top:6px;">這個篩選條件目前沒有題目喔！</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:4px;">如果是「只練錯題」，代表你目前零錯題超強的！</div>
+        </div>`;
+      } else {
+        cards = list.map((q, idx) => {
+          const picked = state.quizAns[q.id];
+          const wc = state.wrongQuiz[q.id] || 0;
+          const opts = q.opts.map((o, oi) => {
+            let cls = '';
+            if (picked !== undefined) {
+              if (oi === q.ans) cls = 'correct';
+              else if (oi === picked) cls = 'wrong';
+            }
+            return `<button class="opt-btn ${cls}" onclick="pickQuizOpt('${q.id}', ${oi})">${o}</button>`;
+          }).join('');
+          return `
+            <article class="clay-card">
+              <div class="flex-between mb-2" style="flex-wrap:wrap;">
+                <div class="flex-wrap">
+                  <span class="badge badge-mint">${q.year}</span>
+                  <span class="badge badge-sky">${q.category}</span>
+                  ${q.isBoss ? '<span class="badge badge-amber">🔥 A++魔王</span>' : ''}
+                  ${wc > 0 ? `<span class="badge badge-red">錯 ${wc} 次</span>` : ''}
+                </div>
+                <button class="btn btn-soft btn-sm" onclick="speakQuizQ('${q.id}')">🔊 朗讀</button>
+              </div>
+              <div style="font-size:15px;font-weight:600;line-height:1.68;">${idx + 1}. ${q.q}</div>
+              ${q.tableHtml || ''}
+              <div class="opt-list">${opts}</div>
+              <div class="flex-between" style="padding-top:8px;border-top:1.5px solid #f0fdfa;">
+                <span style="font-size:11px;font-weight:800;color:#9ca3af;">題號：${q.id}</span>
+                <button class="btn btn-amber btn-sm" onclick="openDetective('${q.id}')">🕵️‍♂️ 國文破案</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      el.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button class="btn btn-purple btn-md" style="padding:10px 8px;font-size:13px;" onclick="startFlashQuiz()">⚡ 每日 5 題快閃</button>
+          <button class="btn btn-mint btn-md" style="padding:10px 8px;font-size:13px;" onclick="startMockExam()">⏱️ 15 題限時模考</button>
+        </div>
+        <div class="pill-row">${catRow}</div>
+        <div class="pill-row">${yearRow}</div>
+        <div style="font-size:12px;font-weight:800;color:#0f766e;margin:0 4px 10px;">共顯示 ${list.length} / ${QUIZ_DATA.length} 題（110–115年全真題）</div>
+        ${cards}
+      `;
+    }
+
+    // --- DAILY 5-QUESTION FLASH CHALLENGE ---
+    let flash = { qs: [], idx: 0, res: [], sec: 0 };
+
+    function startFlashQuiz() {
+      const wrongIds = Object.keys(state.wrongQuiz).filter(k => state.wrongQuiz[k] > 0);
+      const wPool = QUIZ_DATA.filter(q => wrongIds.includes(q.id)).sort(() => Math.random() - 0.5);
+      const oPool = QUIZ_DATA.filter(q => !wrongIds.includes(q.id)).sort(() => Math.random() - 0.5);
+      flash = { qs: [...wPool, ...oPool].slice(0, 5), idx: 0, res: [], sec: 0 };
+      if (window._flashTimer) clearInterval(window._flashTimer);
+      window._flashTimer = setInterval(() => {
+        flash.sec++;
+        const c = document.getElementById('flashClock');
+        if (c) c.textContent = fmtClock(flash.sec);
+      }, 1000);
+      renderFlash();
+    }
+
+    function fmtClock(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+
+    function ansFlash(oi) {
+      const cur = flash.qs[flash.idx];
+      const ok = oi === cur.ans;
+      flash.res.push(ok);
+      recordStat(cur.category, ok);
+      if (!ok) {
+        state.wrongQuiz[cur.id] = (state.wrongQuiz[cur.id] || 0) + 1;
+        writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+      }
+      flash.idx++;
+      if (flash.idx >= flash.qs.length) {
+        clearInterval(window._flashTimer);
+        window._flashTimer = null;
+        const today = new Date().toISOString().slice(0, 10);
+        if (state.streak.lastDate !== today) {
+          state.streak = { count: (state.streak.count || 0) + 1, lastDate: today };
+          writeLS(LS.STREAK, state.streak);
+          updateHeaderBadges();
+        }
+      }
+      renderFlash();
+    }
+
+    function renderFlash() {
+      const dots = [0, 1, 2, 3, 4].map(i => {
+        let bg = '#e5e7eb', fg = '#6b7280', txt = i + 1;
+        if (i < flash.res.length) {
+          bg = flash.res[i] ? '#10b981' : '#ef4444'; fg = '#fff'; txt = flash.res[i] ? '✓' : '✕';
+        } else if (i === flash.idx) { bg = '#4f46e5'; fg = '#fff'; }
+        return `<span style="width:26px;height:26px;border-radius:50%;background:${bg};color:${fg};font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">${txt}</span>`;
+      }).join('');
+
+      if (flash.idx >= flash.qs.length) {
+        const sc = flash.res.filter(Boolean).length;
+        openModal(`
+          <div style="text-align:center;padding:8px 0;">
+            <div style="font-size:46px;">${sc >= 4 ? '🏆🐕' : '💪🐕'}</div>
+            <h3 style="margin:6px 0;font-size:20px;font-weight:900;">每日 5 題快閃通關！</h3>
+            <div style="display:flex;justify-content:center;gap:8px;margin:12px 0;">${dots}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;">
+              <div style="padding:12px;border-radius:16px;background:#f0fdfa;border:1.5px solid #99f6e4;">
+                <div style="font-size:11px;font-weight:800;color:#4b5563;">本次答對</div>
+                <div style="font-size:24px;font-weight:900;color:#0f766e;">${sc} / 5</div>
+              </div>
+              <div style="padding:12px;border-radius:16px;background:#eef2ff;border:1.5px solid #c7d2fe;">
+                <div style="font-size:11px;font-weight:800;color:#4b5563;">花費時間</div>
+                <div style="font-size:24px;font-weight:900;color:#4338ca;">${fmtClock(flash.sec)}</div>
+              </div>
+            </div>
+            <p style="font-size:12px;color:#4b5563;margin-bottom:14px;">🔥 目前已連續挑戰 ${state.streak.count} 天！錯題已自動存檔。</p>
+            <button class="btn btn-mint btn-full" onclick="closeModal();render();">太棒了，返回刷題</button>
+          </div>
+        `);
+        return;
+      }
+
+      const cur = flash.qs[flash.idx];
+      const opts = cur.opts.map((o, i) => `<button class="opt-btn" onclick="ansFlash(${i})">${o}</button>`).join('');
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:#4338ca;font-size:14px;">⚡ 每日 5 題快閃</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="flashClock" class="badge badge-purple" style="font-family:monospace;">${fmtClock(flash.sec)}</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px;">${dots}</div>
+        <div style="font-size:12px;font-weight:800;color:#0f766e;margin-bottom:6px;">${cur.year} ｜ ${cur.category}</div>
+        <div style="font-size:14px;font-weight:600;line-height:1.65;">${cur.q}</div>
+        ${cur.tableHtml || ''}
+        <div class="opt-list">${opts}</div>
+      `);
+    }
+
+    // =========================================================================
+    // 10. TAB 2: 📚 閱讀特訓 (4 Sub-tabs: 白話 / 文言點字 / 雙文圖表 / 斷句積木)
+    // =========================================================================
+    function setReadSub(s) { state.readSub = s; render(); }
+
+    function renderReading(el) {
+      const seg = [
+        ['modern', '📰 白話閱讀(6)'],
+        ['classical', '📜 文言閱讀(6)'],
+        ['multi', '⚖️ 雙文與圖表(4)'],
+        ['puzzle', '🧩 斷句積木(10)']
+      ].map(([id, lbl]) => `<button class="seg-btn ${state.readSub === id ? 'active' : ''}" onclick="setReadSub('${id}')">${lbl}</button>`).join('');
+
+      let body = '';
+      if (state.readSub === 'modern') body = buildPassageHTML('modern');
+      else if (state.readSub === 'classical') body = buildPassageHTML('classical');
+      else if (state.readSub === 'multi') body = buildPassageHTML('multi');
+      else body = buildPuzzleHTML();
+
+      el.innerHTML = `<div class="seg-bar">${seg}</div>${body}`;
+    }
+
+    function getReadCfg(type) {
+      if (type === 'modern') return { list: MODERN_PASSAGES, idxK:'modernIdx', pageK:'modernPage', ansK:'modernAns', tipK:'modernTips', hlK:'modernHL' };
+      if (type === 'classical') return { list: CLASSICAL_PASSAGES, idxK:'classIdx', pageK:'classPage', ansK:'classAns', tipK:'classTips', hlK:'classHL' };
+      return { list: MULTI_SETS, idxK:'multiIdx', pageK:'multiPage', ansK:'multiAns', tipK:'multiTips', hlK:'multiHL' };
+    }
+
+    function pickPassage(type, idx) {
+      const c = getReadCfg(type);
+      state[c.idxK] = idx; state[c.pageK] = 1; state[c.hlK] = null;
+      if (type === 'classical') { state.classShowNotes = false; state.classShowTrans = false; }
+      render();
+    }
+
+    function toggleClassExtra(k) {
+      if (k === 'notes') state.classShowNotes = !state.classShowNotes;
+      else state.classShowTrans = !state.classShowTrans;
+      render();
+    }
+
+    function ansReading(type, pid, qid, oi, ans) {
+      const c = getReadCfg(type);
+      const firstTry = state[c.ansK][qid] === undefined;
+      state[c.ansK][qid] = oi;
+      if (firstTry) recordStat(type === 'classical' ? '文言文' : '白話閱讀', oi === ans);
+      if (oi === ans) {
+        state.readDone[qid] = true;
+        writeLS(LS.READ_DONE, state.readDone);
+        showToast('🎉 答對了！精準抓到線索！');
+      } else {
+        showToast('💡 點下方解題技巧看看線索段落在哪裡喔！');
+      }
+      render();
+    }
+
+    function toggleTip(type, qid, clueP) {
+      const c = getReadCfg(type);
+      const p = c.list[state[c.idxK]];
+      const q = p.qs.find(x => x.id === qid);
+      const open = !state[c.tipK][qid];
+      state[c.tipK][qid] = open;
+      state[c.hlK] = open ? clueP : null;
+      if (open && q) speakText(q.tip);
+      render();
+    }
+
+    function jumpPara(type, pNum) {
+      const c = getReadCfg(type);
+      state[c.hlK] = pNum;
+      render();
+      setTimeout(() => {
+        const el = document.getElementById(`para-${type}-${pNum}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+
+    function pageReading(type, d) {
+      const c = getReadCfg(type);
+      state[c.pageK] = Math.max(1, state[c.pageK] + d);
+      render();
+    }
+
+    function speakArticle(type) {
+      const c = getReadCfg(type);
+      const p = c.list[state[c.idxK]];
+      speakText(p.title + '。' + p.paras.map(x => x.t).join(''));
+    }
+
+    function buildPassageHTML(type) {
+      const c = getReadCfg(type);
+      const idx = state[c.idxK];
+      const page = state[c.pageK];
+      const ansMap = state[c.ansK];
+      const tipMap = state[c.tipK];
+      const hl = state[c.hlK];
+      const p = c.list[idx];
+      const enableCW = (type === 'classical') || (type === 'multi' && p.isClassical);
+
+      const switcher = c.list.map((item, i) => `
+        <button class="pill ${i === idx ? 'year-active' : ''}" onclick="pickPassage('${type}', ${i})">${item.badge.slice(0, 5)} ${item.title}</button>
+      `).join('');
+
+      const paras = p.paras.map(pr => `
+        <div id="para-${type}-${pr.n}" class="para-box ${hl === pr.n ? 'clue-highlight' : ''}">
+          <span class="para-num">第${pr.n}段</span>${enableCW ? wrapCW(pr.t) : pr.t}
+          ${pr.tableHtml || ''}
+        </div>
+      `).join('');
+
+      const cwBanner = enableCW ? `<div style="font-size:11.5px;font-weight:800;color:#0f766e;background:#f0fdfa;border:1.5px dashed #5eead4;padding:6px 10px;border-radius:11px;margin-bottom:8px;">👆 提示：點擊文中有「虛線底線」的文言字詞，即可彈出字義小卡並加入複習區！</div>` : '';
+
+      const extras = type === 'classical' ? `
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-soft btn-sm" style="flex:1" onclick="toggleClassExtra('notes')">📖 ${state.classShowNotes ? '隱藏重點注釋' : '重點注釋'}</button>
+          <button class="btn btn-soft btn-sm" style="flex:1" onclick="toggleClassExtra('trans')">🔄 ${state.classShowTrans ? '隱藏白話語譯' : '顯示白話語譯'}</button>
+        </div>
+        ${state.classShowNotes ? `<div style="margin-top:8px;padding:10px;border-radius:14px;background:#fffbeb;border:1.5px solid #fde68a;font-size:12.5px;"><strong>【重點注釋】</strong>${p.notes}</div>` : ''}
+        ${state.classShowTrans ? `<div style="margin-top:8px;padding:10px;border-radius:14px;background:#e0f2fe;border:1.5px solid #bae6fd;font-size:12.5px;white-space:pre-line;"><strong>【白話語譯】</strong>\n${p.trans}</div>` : ''}
+      ` : '';
+
+      const perPage = 3;
+      const totalP = Math.max(1, Math.ceil(p.qs.length / perPage));
+      const safeP = Math.min(page, totalP);
+      const qs = p.qs.slice((safeP - 1) * perPage, safeP * perPage);
+
+      const qCards = qs.map((q, qi) => {
+        const picked = ansMap[q.id];
+        const tipOpen = !!tipMap[q.id];
+        const done = !!state.readDone[q.id];
+        const opts = q.opts.map((o, oi) => {
+          let cls = '';
+          if (picked !== undefined) {
+            if (oi === q.ans) cls = 'correct';
+            else if (oi === picked) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" onclick="ansReading('${type}', '${p.id}', '${q.id}', ${oi}, ${q.ans})">${o}</button>`;
+        }).join('');
+
+        return `
+          <div class="clay-card">
+            <div class="flex-between mb-2">
+              <div class="flex-wrap">
+                <span class="badge badge-mint">${q.tag}</span>
+                ${done ? '<span class="badge badge-sky">✅ 已答對</span>' : ''}
+              </div>
+              <span style="font-size:11px;font-weight:800;color:#9ca3af;">第 ${(safeP - 1) * perPage + qi + 1} 題</span>
+            </div>
+            <div style="font-size:14px;font-weight:800;line-height:1.6;">${q.q}</div>
+            <div class="opt-list">${opts}</div>
+            <button class="btn btn-amber btn-full" style="font-size:12px;padding:9px;" onclick="toggleTip('${type}', '${q.id}', ${q.clue})">
+              🎯 解題技巧（文字＋語音教學＋高亮段落）
+            </button>
+            ${tipOpen ? `
+              <div class="tip-box">
+                <div class="flex-between mb-2">
+                  <strong style="color:#92400e;">🐕 小柴破題線索</strong>
+                  <button class="btn btn-amber btn-sm" style="padding:4px 9px;font-size:11px;" onclick="jumpPara('${type}', ${q.clue})">📍 看第 ${q.clue} 段</button>
+                </div>
+                <div>${q.tip}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="pill-row">${switcher}</div>
+        <section class="clay-card">
+          <div class="flex-between mb-2">
+            <div>
+              <span class="badge badge-amber">${p.badge}</span>
+              <h2 style="margin:5px 0 0;font-size:16px;font-weight:900;">${p.title}</h2>
+            </div>
+            <button class="btn btn-soft btn-sm" onclick="speakArticle('${type}')">🔊 朗讀全文</button>
+          </div>
+          ${cwBanner}
+          ${paras}
+          ${extras}
+        </section>
+        ${qCards}
+        <div class="pager">
+          <button class="btn btn-soft btn-sm" ${safeP <= 1 ? 'disabled' : ''} onclick="pageReading('${type}', -1)">← 上一頁</button>
+          <span class="pager-info">第 ${safeP} / ${totalP} 頁（每頁最多 3 題）</span>
+          <button class="btn btn-soft btn-sm" ${safeP >= totalP ? 'disabled' : ''} onclick="pageReading('${type}', 1)">下一頁 →</button>
+        </div>
+      `;
+    }
+
+    // --- PUZZLE (10 LEVELS, 1 PER PAGE) ---
+    function pagePuzzle(d) {
+      const n = state.puzzlePage + d;
+      if (n < 1 || n > PUZZLE_LEVELS.length) return;
+      state.puzzlePage = n; state.puzzlePicked = []; state.puzzleStatus = null; state.puzzleHint = false;
+      render();
+    }
+    function tapBank(i) {
+      if (state.puzzlePicked.includes(i)) return;
+      state.puzzlePicked.push(i); state.puzzleStatus = null;
+      speakText(PUZZLE_LEVELS[state.puzzlePage - 1].shuffled[i]);
+      render();
+    }
+    function tapTray(pos) { state.puzzlePicked.splice(pos, 1); state.puzzleStatus = null; render(); }
+    function togglePuzzleHint() { state.puzzleHint = !state.puzzleHint; render(); }
+    function checkPuzzle() {
+      const lvl = PUZZLE_LEVELS[state.puzzlePage - 1];
+      const u = state.puzzlePicked.map(i => lvl.shuffled[i]);
+      const ok = u.length === lvl.ans.length && u.every((t, i) => t === lvl.ans[i]);
+      state.puzzleStatus = ok ? 'ok' : 'no';
+      if (ok) { showToast('🎆 太棒了！完全正確過關！'); speakText(lvl.ans.join('，')); }
+      else showToast('💡 順序還差一點點，點上方積木可退回重排！');
+      render();
+    }
+
+    function buildPuzzleHTML() {
+      const lvl = PUZZLE_LEVELS[state.puzzlePage - 1];
+      const tray = state.puzzlePicked.length === 0
+        ? '<span style="font-size:12px;color:#94a3b8;">點選下方積木依序拼出正確文句...</span>'
+        : state.puzzlePicked.map((ti, pos) => `<button class="tile in-tray" onclick="tapTray(${pos})">${lvl.shuffled[ti]}</button>`).join('');
+      const bank = lvl.shuffled.map((txt, i) => `<button class="tile" ${state.puzzlePicked.includes(i) ? 'disabled' : ''} onclick="tapBank(${i})">${txt}</button>`).join('');
+
+      return `
+        <div class="clay-card">
+          <div class="flex-between mb-2">
+            <span class="badge badge-purple">${lvl.badge}</span>
+            <span style="font-size:12px;font-weight:800;color:#6b7280;">第 ${state.puzzlePage} / ${PUZZLE_LEVELS.length} 關</span>
+          </div>
+          <h3 style="margin:0 0 12px;font-size:16px;font-weight:900;">🧩 ${lvl.title}</h3>
+          <div class="puzzle-tray">${tray}</div>
+          <div class="flex-wrap" style="gap:8px;margin-bottom:14px;">${bank}</div>
+          ${state.puzzleHint ? `<div class="tip-box" style="margin:0 0 12px;">💡 提示：${lvl.hint}</div>` : ''}
+          ${state.puzzleStatus === 'ok' ? '<div style="padding:11px;border-radius:14px;background:#d1fae5;color:#065f46;font-weight:900;text-align:center;margin-bottom:12px;">🎆 恭喜過關！語感滿分！</div>' : ''}
+          ${state.puzzleStatus === 'no' ? '<div style="padding:10px;border-radius:14px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:800;text-align:center;margin-bottom:12px;">順序還差一點喔！點擊已選區積木可移除重排。</div>' : ''}
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-soft btn-sm" onclick="speakText('${lvl.ans.join('，')}')">🔊 朗讀</button>
+            <button class="btn btn-amber btn-sm" onclick="togglePuzzleHint()">💡 提示</button>
+            <button class="btn btn-mint btn-md" style="flex:1" onclick="checkPuzzle()">✅ 檢查過關</button>
+          </div>
+        </div>
+        <div class="pager">
+          <button class="btn btn-soft btn-sm" ${state.puzzlePage <= 1 ? 'disabled' : ''} onclick="pagePuzzle(-1)">← 上一關</button>
+          <span class="pager-info">第 ${state.puzzlePage} / ${PUZZLE_LEVELS.length} 關（每頁 1 題）</span>
+          <button class="btn btn-soft btn-sm" ${state.puzzlePage >= PUZZLE_LEVELS.length ? 'disabled' : ''} onclick="pagePuzzle(1)">下一關 →</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. TAB 3: 🐾 字詞錯題 (155 組、16 頁 × 10 組、複習區、自動 10 字測驗)
+    // =========================================================================
+    const VCATS = ['全部 (155)', '✍️ 易錯形音義 (45)', '🏮 望文生義成語 (45)', '📜 文言實虛詞 (40)', '📖 應用文與常識 (25)'];
+
+    function setVocabSub(s) { state.vocabSub = s; state.vocabPage = 1; render(); }
+    function setVocabCat(i) { state.vocabCat = VCATS[i]; state.vocabPage = 1; render(); }
+    function onVocabSearch(v) {
+      state.vocabSearch = v.trim(); state.vocabPage = 1; render();
+      const inp = document.getElementById('vSearch');
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }
+    function pageVocab(d) { state.vocabPage = Math.max(1, state.vocabPage + d); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function toggleLearned(vid) {
+      const idx = state.learnedVocab.indexOf(vid);
+      const added = idx === -1;
+      if (added) { state.learnedVocab.push(vid); showToast('✅ 已學習完成並收入複習區！'); }
+      else state.learnedVocab.splice(idx, 1);
+      writeLS(LS.LEARNED_VOCAB, state.learnedVocab);
+      render();
+
+      if (added && state.vocabSub === 'all' && state.vocabCat === VCATS[0] && !state.vocabSearch) {
+        const start = (state.vocabPage - 1) * 10;
+        const pageItems = VOCAB_DATA.slice(start, start + 10);
+        if (pageItems.length === 10 && pageItems.every(v => state.learnedVocab.includes(v.id))) {
+          setTimeout(() => {
+            showToast('🎮 本頁 10 組全部學會！自動啟動測驗小遊戲！');
+            startVocabGame(pageItems);
+          }, 420);
+        }
+      }
+    }
+
+    function removeWrongVocab(vid) {
+      delete state.wrongVocab[vid];
+      writeLS(LS.WRONG_VOCAB, state.wrongVocab);
+      showToast('🗑️ 已從字詞錯題區移除');
+      render();
+    }
+
+    function getVocabPool() {
+      let pool = VOCAB_DATA;
+      if (state.vocabSub === 'review') pool = pool.filter(v => state.learnedVocab.includes(v.id));
+      else if (state.vocabSub === 'wrong') pool = pool.filter(v => (state.wrongVocab[v.id] || 0) > 0);
+      if (state.vocabCat !== VCATS[0]) {
+        const key = state.vocabCat.replace(/^[^\u4e00-\u9fff]+/, '').replace(/\s*\(\d+\)$/, '');
+        pool = pool.filter(v => v.cat === key);
+      }
+      if (state.vocabSearch) {
+        const kw = state.vocabSearch.toLowerCase();
+        pool = pool.filter(v => v.word.toLowerCase().includes(kw) || v.zy.includes(kw) || v.def.toLowerCase().includes(kw) || v.trap.toLowerCase().includes(kw));
+      }
+      return pool;
+    }
+
+    function renderVocab(el) {
+      const total = VOCAB_DATA.length;
+      const learned = state.learnedVocab.length;
+      const unlearned = total - learned;
+      const pct = Math.round((learned / total) * 100);
+      const wrongCount = Object.keys(state.wrongVocab).length;
+
+      const subSeg = [
+        ['all', `📚 全部字詞 (${total})`],
+        ['review', `🔄 複習區 (${learned})`],
+        ['wrong', `🚨 字詞錯題 (${wrongCount})`]
+      ].map(([id, lbl]) => `<button class="seg-btn ${state.vocabSub === id ? 'active' : ''}" onclick="setVocabSub('${id}')">${lbl}</button>`).join('');
+
+      const catPills = VCATS.map((c, i) => `<button class="pill ${state.vocabCat === c ? 'active' : ''}" onclick="setVocabCat(${i})">${c}</button>`).join('');
+
+      const pool = getVocabPool();
+      const totalP = Math.max(1, Math.ceil(pool.length / 10));
+      const safeP = Math.min(state.vocabPage, totalP);
+      const pageItems = pool.slice((safeP - 1) * 10, safeP * 10);
+      const pageDone = pageItems.filter(v => state.learnedVocab.includes(v.id)).length;
+
+      const cards = pageItems.length === 0
+        ? `<div class="clay-card" style="text-align:center;padding:24px;color:#6b7280;font-weight:800;">目前沒有符合條件的字詞喔！</div>`
+        : pageItems.map((v, i) => {
+            const isL = state.learnedVocab.includes(v.id);
+            const wc = state.wrongVocab[v.id] || 0;
+            const no = (safeP - 1) * 10 + i + 1;
+            return `
+              <div class="clay-card vocab-card ${isL ? 'learned' : ''}" style="padding:13px;">
+                <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
+                  <div style="flex:1;">
+                    <div class="flex-wrap">
+                      <span style="font-size:11px;font-weight:900;color:#9ca3af;">#${no}</span>
+                      <span class="vocab-word">${v.word}</span>
+                      <span class="badge badge-mint">${v.zy}</span>
+                      <span class="badge badge-sky">${v.cat}</span>
+                      ${wc > 0 ? `<span class="badge badge-red">錯 ${wc} 次</span>` : ''}
+                    </div>
+                    <div style="font-size:13.5px;font-weight:700;margin-top:6px;">${v.def}</div>
+                    <div style="font-size:12px;color:#b45309;font-weight:700;margin-top:3px;">⚠️ 陷阱：${v.trap}</div>
+                    <div style="font-size:12px;color:#6b7280;margin-top:2px;">📖 出處：${v.ex}</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+                    <button class="btn btn-soft btn-sm" onclick="speakText('${v.word}。${v.def}。陷阱提醒：${v.trap}')">🔊 朗讀</button>
+                    <button class="btn btn-sm ${isL ? 'btn-mint' : 'btn-soft'}" onclick="toggleLearned('${v.id}')">${isL ? '✅ 已學會' : '○ 標記學會'}</button>
+                    ${state.vocabSub === 'wrong' ? `<button class="btn btn-red-soft btn-sm" onclick="removeWrongVocab('${v.id}')">✕ 移除</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      el.innerHTML = `
+        <section class="clay-card">
+          <div class="stats-grid">
+            <div class="stat-box" style="background:#f0fdfa;border-color:#ccfbf1;"><div class="stat-label" style="color:#4b5563;">全部字詞</div><div class="stat-val">${total}</div></div>
+            <div class="stat-box" style="background:#ecfdf5;border-color:#a7f3d0;"><div class="stat-label" style="color:#047857;">✅ 已學會</div><div class="stat-val" style="color:#047857;">${learned}</div></div>
+            <div class="stat-box" style="background:#fffbeb;border-color:#fde68a;"><div class="stat-label" style="color:#b45309;">⏳ 尚未學習</div><div class="stat-val" style="color:#b45309;">${unlearned}</div></div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <input id="vSearch" class="search-input" type="text" value="${state.vocabSearch}" oninput="onVocabSearch(this.value)" placeholder="🔍 搜尋國字、注音、釋義或陷阱提示..." />
+        </section>
+        <div class="seg-bar">${subSeg}</div>
+        <div class="pill-row">${catPills}</div>
+        ${pool.length > 0 ? `
+          <div class="flex-between" style="margin:2px 4px 10px;">
+            <span style="font-size:12px;font-weight:800;color:#0f766e;">第 ${safeP}/${totalP} 頁 ｜ 本頁完成 ${pageDone}/${pageItems.length}</span>
+            <button class="btn btn-purple btn-sm" onclick="manualVocabQuiz()">🎮 ${state.vocabSub === 'review' ? '隨機抽考 10 字' : state.vocabSub === 'wrong' ? '重測錯題' : '測驗本頁 10 字'}</button>
+          </div>
+        ` : ''}
+        ${cards}
+        <div class="pager">
+          <button class="btn btn-soft btn-sm" ${safeP <= 1 ? 'disabled' : ''} onclick="pageVocab(-1)">← 上一頁</button>
+          <span class="pager-info">第 ${safeP} / ${totalP} 頁</span>
+          <button class="btn btn-soft btn-sm" ${safeP >= totalP ? 'disabled' : ''} onclick="pageVocab(1)">下一頁 →</button>
+        </div>
+      `;
+    }
+
+    // --- 10-WORD QUIZ MINI-GAME ---
+    let vGame = { items: [], idx: 0, score: 0, wrongs: 0 };
+
+    function manualVocabQuiz() {
+      const pool = getVocabPool();
+      let items = [];
+      if (state.vocabSub === 'review') items = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
+      else if (state.vocabSub === 'wrong') items = [...pool].slice(0, 10);
+      else items = pool.slice((state.vocabPage - 1) * 10, state.vocabPage * 10);
+      if (!items.length) return showToast('目前沒有可測驗的字詞喔！');
+      startVocabGame(items);
+    }
+
+    function startVocabGame(items) {
+      vGame = { items: [...items].sort(() => Math.random() - 0.5), idx: 0, score: 0, wrongs: 0 };
+      renderVocabGame();
+    }
+
+    function ansVocabGame(ok, vid) {
+      if (ok) { vGame.score++; showToast('✅ 答對了！'); }
+      else {
+        vGame.wrongs++;
+        state.wrongVocab[vid] = (state.wrongVocab[vid] || 0) + 1;
+        writeLS(LS.WRONG_VOCAB, state.wrongVocab);
+        showToast('🚨 答錯了，已記錄至字詞錯題區！');
+      }
+      vGame.idx++;
+      renderVocabGame();
+    }
+
+    function renderVocabGame() {
+      if (vGame.idx >= vGame.items.length) {
+        openModal(`
+          <div style="text-align:center;padding:8px 0;">
+            <div style="font-size:46px;">🎮🐕</div>
+            <h3 style="margin:6px 0;font-size:20px;font-weight:900;">字詞測驗完成！</h3>
+            <div style="font-size:32px;font-weight:900;color:#0d9488;margin:10px 0;">${vGame.score} / ${vGame.items.length}</div>
+            <p style="font-size:12px;color:#4b5563;margin-bottom:14px;">${vGame.wrongs > 0 ? `有 ${vGame.wrongs} 題答錯，已自動存入「🚨 字詞錯題區」！` : '太強啦！全部答對零失誤！'}</p>
+            <button class="btn btn-mint btn-full" onclick="closeModal();render();">完成並返回</button>
+          </div>
+        `);
+        return;
+      }
+      const cur = vGame.items[vGame.idx];
+      const others = VOCAB_DATA.filter(v => v.id !== cur.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const choices = [cur, ...others].sort(() => Math.random() - 0.5);
+      const opts = choices.map(c => `<button class="opt-btn" onclick="ansVocabGame(${c.id === cur.id}, '${cur.id}')">${c.def}</button>`).join('');
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:#4338ca;font-size:14px;">🎮 10 字測驗小遊戲</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge badge-mint">${vGame.idx + 1} / ${vGame.items.length}</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+        </div>
+        <div style="text-align:center;padding:16px;border-radius:18px;background:linear-gradient(135deg,#f0fdfa,#e0f2fe);border:2px solid #99f6e4;margin-bottom:12px;">
+          <div style="font-size:24px;font-weight:900;">${cur.word}</div>
+          <div style="font-size:12px;font-weight:800;color:#0f766e;margin-top:4px;">${cur.zy}</div>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:#6b7280;">請選出正確的釋義：</div>
+        <div class="opt-list">${opts}</div>
+      `);
+    }
+
+    // =========================================================================
+    // 12. TAB 4: 🎬 互動微課 (6 套 60 秒語音導讀 + 進度條 + 暫停闖關)
+    // =========================================================================
+    function pickLessonStep(li, si) {
+      state.lessonStep[li] = si;
+      speakText(LESSONS_DATA[li].steps[si]);
+      render();
+    }
+    function playLesson(li) {
+      const l = LESSONS_DATA[li];
+      speakText(l.title + '。' + l.steps.join('。'));
+      showToast('🔊 開始播放 60 秒語音導讀');
+    }
+    function ansLesson(li, oi) {
+      state.lessonQuiz[li] = oi;
+      showToast(oi === LESSONS_DATA[li].quiz.ans ? '🎉 答對了！觀念完全打通！' : '💡 再看一次上方重點喔！');
+      render();
+    }
+
+    function renderLessons(el) {
+      const cards = LESSONS_DATA.map((l, li) => {
+        const s = state.lessonStep[li] || 0;
+        const pct = Math.round(((s + 1) / l.steps.length) * 100);
+        const picked = state.lessonQuiz[li];
+        const sBtns = l.steps.map((_, si) => `<button class="seg-btn ${s === si ? 'active' : ''}" onclick="pickLessonStep(${li}, ${si})">重點 ${si + 1}</button>`).join('');
+        const qOpts = l.quiz.opts.map((o, oi) => {
+          let cls = '';
+          if (picked !== undefined) {
+            if (oi === l.quiz.ans) cls = 'correct';
+            else if (oi === picked) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" style="padding:9px 11px;font-size:13px;" onclick="ansLesson(${li}, ${oi})">${o}</button>`;
+        }).join('');
+
+        return `
+          <article class="clay-card">
+            <div class="flex-between mb-2" style="flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:26px;">${l.icon}</span>
+                <div>
+                  <h3 style="margin:0;font-size:15px;font-weight:900;">${l.title}</h3>
+                  <div style="font-size:11.5px;color:#6b7280;">${l.sub}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button class="btn btn-mint btn-sm" onclick="playLesson(${li})">🔊 導讀</button>
+                <button class="btn btn-soft btn-sm" onclick="stopSpeech()">⏹️</button>
+              </div>
+            </div>
+            <div class="progress-track" style="height:7px;margin-bottom:8px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="seg-bar" style="margin-bottom:10px;">${sBtns}</div>
+            <div style="padding:12px;border-radius:16px;background:#f0fdfa;border:1.5px solid #99f6e4;font-size:14px;line-height:1.68;margin-bottom:12px;">
+              ${l.steps[s]}
+            </div>
+            <div class="tip-box" style="margin:0;">
+              <div style="font-weight:900;color:#92400e;margin-bottom:6px;">${l.quiz.q}</div>
+              <div class="opt-list" style="margin:6px 0;">${qOpts}</div>
+              ${picked !== undefined ? `<div style="font-size:12px;font-weight:800;color:#047857;margin-top:6px;">${l.quiz.exp}</div>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      el.innerHTML = `<div style="font-size:12px;font-weight:800;color:#0f766e;margin:0 4px 10px;">🎬 6 套 60 秒會考國文必考微課程（含望文生義防雷＋圖表破題術）</div>${cards}`;
+    }
+
+    // =========================================================================
+    // 13. TAB 5: 📈 考點弱點診斷儀表板 (階段 3B 新增)
+    // =========================================================================
+    function jumpToWeakest(coreCat) {
+      const catMap = {
+        '文言文': '📜 文言單題',
+        '白話閱讀': '📊 圖表邏輯',
+        '形音義': '✍️ 形音義',
+        '成語詞語': '🏮 成語詞語',
+        '語文常識': '📖 語文常識'
+      };
+      state.quizYear = '全年度';
+      state.quizCat = catMap[coreCat] || '全部';
+      switchTab('quiz');
+      showToast(`🎯 已切換至「${coreCat}」專攻刷題！`);
+    }
+
+    function renderDiag(el) {
+      let sumTotal = 0, sumCorrect = 0;
+      let weakestCat = CORE_CATS[0];
+      let lowestRate = 101;
+
+      const catRows = CORE_CATS.map(c => {
+        const st = state.quizStats[c] || { total: 0, correct: 0 };
+        sumTotal += st.total;
+        sumCorrect += st.correct;
+        const rate = st.total > 0 ? Math.round((st.correct / st.total) * 100) : null;
+        const scoreForMin = rate === null ? -1 : rate;
+        if (scoreForMin < lowestRate) { lowestRate = scoreForMin; weakestCat = c; }
+
+        let badge = '<span class="badge badge-sky">🌱 尚未作答</span>';
+        let barColor = '#94a3b8';
+        if (rate !== null) {
+          if (rate >= 85) { badge = '<span class="badge badge-mint">🏆 精熟 A++</span>'; barColor = '#10b981'; }
+          else if (rate >= 70) { badge = '<span class="badge badge-amber">👍 穩定</span>'; barColor = '#f59e0b'; }
+          else { badge = '<span class="badge badge-red">⚠️ 最需補強</span>'; barColor = '#ef4444'; }
+        }
+        return `
+          <div style="padding:10px 12px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0;margin-bottom:8px;">
+            <div class="flex-between" style="margin-bottom:6px;">
+              <div class="flex-wrap">
+                <strong style="font-size:14px;">${c}</strong>
+                ${badge}
+              </div>
+              <span style="font-size:12px;font-weight:900;color:#334155;">${st.total > 0 ? `${st.correct}/${st.total} 題（${rate}%）` : '0 題'}</span>
+            </div>
+            <div class="progress-track" style="height:9px;">
+              <div style="height:100%;width:${rate || 0}%;background:${barColor};border-radius:999px;transition:width 0.35s;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const overallRate = sumTotal > 0 ? Math.round((sumCorrect / sumTotal) * 100) : 0;
+      const vocabPct = Math.round((state.learnedVocab.length / VOCAB_DATA.length) * 100);
+
+      const historyHtml = state.mockHistory.length === 0
+        ? `<div style="text-align:center;padding:16px;color:#6b7280;font-size:12.5px;font-weight:700;">尚未進行 15 題限時模擬考，點擊上方按鈕挑戰第一次吧！</div>`
+        : state.mockHistory.slice(0, 8).map((h, i) => `
+            <div class="flex-between" style="padding:9px 11px;border-radius:13px;background:#f0fdfa;border:1.5px solid #ccfbf1;margin-bottom:6px;font-size:12.5px;">
+              <div>
+                <span class="badge badge-purple" style="margin-right:4px;">${h.grade}</span>
+                <strong>${h.score}/${h.total} 題（${h.rate}%）</strong>
+                <span style="color:#6b7280;margin-left:4px;">耗時 ${fmtClock(h.sec)}</span>
+              </div>
+              <span style="font-size:11px;color:#6b7280;font-weight:700;">${h.date}</span>
+            </div>
+          `).join('');
+
+      el.innerHTML = `
+        <section class="clay-card">
+          <div class="flex-between mb-2">
+            <h2 style="margin:0;font-size:16px;font-weight:900;">📈 總體衝刺儀表板</h2>
+            <button class="btn btn-soft btn-sm" onclick="openInstallModal()">💾 備份／還原</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;">
+            <div class="stat-box" style="background:#f0fdfa;border-color:#99f6e4;">
+              <div class="stat-label" style="color:#0f766e;">總刷題數 / 正確率</div>
+              <div class="stat-val" style="font-size:19px;color:#0f766e;">${sumTotal} 題 (${overallRate}%)</div>
+            </div>
+            <div class="stat-box" style="background:#eef2ff;border-color:#c7d2fe;">
+              <div class="stat-label" style="color:#4338ca;">155 字詞精熟度</div>
+              <div class="stat-val" style="font-size:19px;color:#4338ca;">${state.learnedVocab.length}/155 (${vocabPct}%)</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn btn-mint btn-md" style="font-size:12.5px;" onclick="startMockExam()">⏱️ 15 題限時模擬考</button>
+            <button class="btn btn-amber btn-md" style="font-size:12.5px;" onclick="jumpToWeakest('${weakestCat}')">🎯 專攻最弱項：${weakestCat}</button>
+          </div>
+        </section>
+
+        <section class="clay-card">
+          <h3 style="margin:0 0 10px;font-size:15px;font-weight:900;">🎯 五大核心考點弱點診斷</h3>
+          ${catRows}
+          <button class="btn btn-purple btn-full" style="margin-top:6px;" onclick="jumpToWeakest('${weakestCat}')">🎯 專攻最弱項「${weakestCat}」（立即刷題）</button>
+        </section>
+
+        <section class="clay-card">
+          <div class="flex-between mb-2">
+            <h3 style="margin:0;font-size:15px;font-weight:900;">🏆 歷次 15 題模擬考成績紀錄</h3>
+            <span class="badge badge-mint">共 ${state.mockHistory.length} 次</span>
+          </div>
+          ${historyHtml}
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 14. ⏱️ 15 題限時模擬考與等第預估 (階段 3B 新增)
+    // =========================================================================
+    let mock = { qs: [], idx: 0, ans: {}, remain: 900, submitted: false, imported: false };
+
+    function calcMockGrade(score) {
+      if (score >= 14) return 'A++';
+      if (score === 13) return 'A+';
+      if (score === 12) return 'A';
+      if (score >= 10) return 'B++';
+      if (score >= 8) return 'B+';
+      if (score >= 6) return 'B';
+      return 'C';
+    }
+
+    function startMockExam() {
+      const shuffled = [...QUIZ_DATA].sort(() => Math.random() - 0.5);
+      const selected = [];
+      const byCat = {};
+      CORE_CATS.forEach(c => { byCat[c] = []; });
+      shuffled.forEach(q => {
+        const cc = mapCoreCat(q.category);
+        if (byCat[cc]) byCat[cc].push(q);
+      });
+      // Balanced pick: up to 3 from each of the 5 core categories, then fill to 15
+      CORE_CATS.forEach(c => { selected.push(...byCat[c].slice(0, 3)); });
+      const usedIds = new Set(selected.map(x => x.id));
+      for (const q of shuffled) {
+        if (selected.length >= 15) break;
+        if (!usedIds.has(q.id)) { selected.push(q); usedIds.add(q.id); }
+      }
+
+      mock = { qs: selected.slice(0, 15).sort(() => Math.random() - 0.5), idx: 0, ans: {}, remain: 900, submitted: false, imported: false };
+      if (window._mockTimer) clearInterval(window._mockTimer);
+      window._mockTimer = setInterval(() => {
+        mock.remain--;
+        const clk = document.getElementById('mockClock');
+        if (clk) clk.textContent = fmtClock(Math.max(0, mock.remain));
+        if (mock.remain <= 0) {
+          submitMockExam(true);
+        }
+      }, 1000);
+      renderMockModal();
+    }
+
+    function pickMockOpt(oi) {
+      if (mock.submitted) return;
+      mock.ans[mock.idx] = oi;
+      renderMockModal();
+    }
+
+    function jumpMockQ(i) {
+      if (i < 0 || i >= mock.qs.length) return;
+      mock.idx = i;
+      renderMockModal();
+    }
+
+    function submitMockExam(auto = false) {
+      if (mock.submitted) return;
+      mock.submitted = true;
+      if (window._mockTimer) { clearInterval(window._mockTimer); window._mockTimer = null; }
+
+      let score = 0;
+      mock.qs.forEach((q, i) => {
+        const ok = mock.ans[i] === q.ans;
+        if (ok) score++;
+        recordStat(q.category, ok);
+      });
+      const elapsed = 900 - Math.max(0, mock.remain);
+      const rate = Math.round((score / mock.qs.length) * 100);
+      const grade = calcMockGrade(score);
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      state.mockHistory.unshift({ date: dateStr, score, total: mock.qs.length, rate, sec: elapsed, grade });
+      if (state.mockHistory.length > 20) state.mockHistory.pop();
+      writeLS(LS.MOCK_HISTORY, state.mockHistory);
+
+      if (auto) showToast('⏰ 時間到！已自動交卷批改');
+      renderMockResult(score, rate, elapsed, grade);
+    }
+
+    function importMockWrongs() {
+      let cnt = 0;
+      mock.qs.forEach((q, i) => {
+        if (mock.ans[i] !== q.ans) {
+          state.wrongQuiz[q.id] = (state.wrongQuiz[q.id] || 0) + 1;
+          cnt++;
+        }
+      });
+      writeLS(LS.WRONG_QUIZ, state.wrongQuiz);
+      mock.imported = true;
+      showToast(cnt > 0 ? `📥 已將本次 ${cnt} 題錯題全部匯入錯題本！` : '🎉 本次零錯題，太強了！');
+      const btn = document.getElementById('importMockBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '✅ 已匯入錯題本'; }
+    }
+
+    function renderMockModal() {
+      const cur = mock.qs[mock.idx];
+      const answeredCnt = Object.keys(mock.ans).length;
+      const grid = mock.qs.map((_, i) => {
+        const cls = i === mock.idx ? 'current' : (mock.ans[i] !== undefined ? 'answered' : '');
+        return `<button class="mock-num ${cls}" onclick="jumpMockQ(${i})">${i + 1}</button>`;
+      }).join('');
+
+      const opts = cur.opts.map((o, oi) => {
+        const sel = mock.ans[mock.idx] === oi;
+        return `<button class="opt-btn" style="${sel ? 'background:#ccfbf1;border-color:#0d9488;font-weight:800;color:#0f766e;' : ''}" onclick="pickMockOpt(${oi})">${o}</button>`;
+      }).join('');
+
+      openModal(`
+        <div class="modal-head">
+          <span style="font-weight:900;color:#0f766e;font-size:14px;">⏱️ 15 題限時模擬考</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="mockClock" class="badge badge-red" style="font-family:monospace;font-size:12px;">${fmtClock(mock.remain)}</span>
+            <button class="close-x" onclick="closeModal()">✕</button>
+          </div>
+        </div>
+        <div class="mock-grid">${grid}</div>
+        <div class="flex-between mb-2">
+          <span class="badge badge-mint">第 ${mock.idx + 1} / 15 題 ｜ ${cur.year}</span>
+          <span style="font-size:11.5px;font-weight:800;color:#6b7280;">已答 ${answeredCnt} / 15 題</span>
+        </div>
+        <div style="font-size:14px;font-weight:600;line-height:1.65;">${cur.q}</div>
+        ${cur.tableHtml || ''}
+        <div class="opt-list">${opts}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn btn-soft btn-sm" ${mock.idx <= 0 ? 'disabled' : ''} onclick="jumpMockQ(${mock.idx - 1})">← 上一題</button>
+          <button class="btn btn-soft btn-sm" ${mock.idx >= 14 ? 'disabled' : ''} onclick="jumpMockQ(${mock.idx + 1})">下一題 →</button>
+          <button class="btn btn-purple btn-md" style="flex:1;" onclick="submitMockExam(false)">📝 交卷批改</button>
+        </div>
+      `);
+    }
+
+    function renderMockResult(score, rate, elapsed, grade) {
+      const catBreakdown = {};
+      CORE_CATS.forEach(c => { catBreakdown[c] = { t: 0, ok: 0 }; });
+      mock.qs.forEach((q, i) => {
+        const cc = mapCoreCat(q.category);
+        catBreakdown[cc].t++;
+        if (mock.ans[i] === q.ans) catBreakdown[cc].ok++;
+      });
+
+      const catSummaryHtml = CORE_CATS.filter(c => catBreakdown[c].t > 0).map(c => {
+        const b = catBreakdown[c];
+        return `<span class="badge badge-sky" style="padding:4px 9px;">${c}：${b.ok}/${b.t}</span>`;
+      }).join('');
+
+      const reviewHtml = mock.qs.map((q, i) => {
+        const u = mock.ans[i];
+        const ok = u === q.ans;
+        return `
+          <div style="padding:11px;border-radius:14px;background:${ok ? '#ecfdf5' : '#fef2f2'};border:1.5px solid ${ok ? '#6ee7b7' : '#fca5a5'};margin-bottom:9px;font-size:12.5px;">
+            <div class="flex-between mb-2">
+              <span style="font-weight:900;color:${ok ? '#047857' : '#b91c1c'};">第 ${i + 1} 題 ${ok ? '✅ 答對' : '❌ 答錯'}（${q.year}・${q.category}）</span>
+              <button class="btn btn-amber btn-sm" style="padding:3px 8px;font-size:11px;" onclick="speakDetective('${q.id}')">🔊 語音解說</button>
+            </div>
+            <div style="font-weight:700;margin-bottom:5px;">${q.q}</div>
+            <div style="color:#4b5563;">你的作答：<strong>${u !== undefined ? q.opts[u] : '（未作答）'}</strong></div>
+            <div style="color:#065f46;font-weight:800;">正確答案：${q.opts[q.ans]}</div>
+            <div style="margin-top:5px;padding:7px 9px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;">
+              <strong>🕵️‍♂️ 破案技巧：</strong>${q.steps.join(' ')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="modal-head">
+          <h3 style="margin:0;font-size:16px;font-weight:900;">🏆 15 題限時模擬考結算</h3>
+          <button class="close-x" onclick="closeModal();render();">✕</button>
+        </div>
+        <div style="text-align:center;padding:12px;border-radius:18px;background:linear-gradient(135deg,#f0fdfa,#eef2ff);border:2px solid #99f6e4;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:800;color:#4338ca;">預估會考等第（15 題模擬估算）</div>
+          <div style="font-size:38px;font-weight:900;color:#0f766e;line-height:1.15;margin:4px 0;">${grade}</div>
+          <div style="font-size:13px;font-weight:800;color:#334155;">答對 ${score} / 15 題（${rate}%）｜ 耗時 ${fmtClock(elapsed)}</div>
+        </div>
+        <div class="flex-wrap mb-2" style="justify-content:center;">${catSummaryHtml}</div>
+        <button id="importMockBtn" class="btn btn-amber btn-full" style="margin-bottom:12px;" onclick="importMockWrongs()">📥 將本次錯題全部匯入錯題本</button>
+        <div style="font-size:13px;font-weight:900;margin-bottom:8px;">📖 逐題破案檢討</div>
+        ${reviewHtml}
+        <button class="btn btn-mint btn-full" onclick="closeModal();render();">完成檢討並返回</button>
+      `);
+    }
+
+    // =========================================================================
+    // 15. INIT
+    // =========================================================================
+    // 13. 選項隨機洗牌引擎 & INIT
+    // =========================================================================
+    function shuffleQuestionOptions(item) {
+      if (!item || !Array.isArray(item.opts) || item.opts.length < 2) return;
+      const letters = ['A', 'B', 'C', 'D'];
+      const cleaned = item.opts.map(o => String(o).replace(/^\s*[（(][A-D][)）]\s*/, ''));
+      // 若選項本身僅為表格代號 (A)(B)(C)(D)，維持原順序避免與表格錯位
+      if (cleaned.every(t => t.trim() === '')) return;
+
+      const order = item.opts.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+
+      const oldToNew = {};
+      order.forEach((oldIdx, newIdx) => {
+        if (letters[oldIdx] && letters[newIdx]) oldToNew[letters[oldIdx]] = letters[newIdx];
+      });
+
+      item.opts = order.map((oldIdx, newIdx) => `(${letters[newIdx]}) ${cleaned[oldIdx]}`);
+      item.ans = order.indexOf(item.ans);
+
+      const remap = str => typeof str === 'string'
+        ? str.replace(/[（(]([A-D])[)）]/g, (m, ch) => oldToNew[ch] ? `(${oldToNew[ch]})` : m)
+        : str;
+
+      if (item.exp) item.exp = remap(item.exp);
+      if (item.tip) item.tip = remap(item.tip);
+      if (item.fb) item.fb = remap(item.fb);
+      if (Array.isArray(item.steps)) item.steps = item.steps.map(remap);
+    }
+
+    function shuffleAllQuestionOptions() {
+      QUIZ_DATA.forEach(shuffleQuestionOptions);
+      MODERN_PASSAGES.forEach(p => (p.qs || []).forEach(shuffleQuestionOptions));
+      CLASSICAL_PASSAGES.forEach(p => (p.qs || []).forEach(shuffleQuestionOptions));
+      MULTI_SETS.forEach(p => (p.qs || []).forEach(shuffleQuestionOptions));
+      LESSONS_DATA.forEach(l => (l.steps || []).forEach(s => { if (s.quiz) shuffleQuestionOptions(s.quiz); }));
+    }
+
+    window.onload = function () {
+      shuffleAllQuestionOptions();
+      updateHeaderBadges();
+      switchTab('quiz');
+    };
+  </script>
+
+</body></html>
